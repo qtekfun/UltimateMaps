@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Daily check of the online data the app downloads (fuel prices, DGT, catalog, bikes, Renfe...). It keeps one open issue
+# with the label `feed-health` while something is broken or has changed. See docs/feed-monitor.md.
+name: Online data feeds
+
+on:
+  schedule:
+    - cron: "23 8 * * *" # every day 08:23 UTC
+  workflow_dispatch:
+  # Tries the check itself when it changes. It only prints the result: no issue is touched.
+  pull_request:
+    paths:
+      - scripts/check-feeds.py
+      - .github/workflows/feeds.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feeds-${{ github.ref }}
+
+jobs:
+  check:
+    name: check the feeds
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check
+        run: python3 scripts/check-feeds.py check --json results.json --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Report in the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/check-feeds.py report --json results.json

@@ -1417,3 +1417,9 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **Decision:** new default address, with the retired one migrated in `FuelSettings.normalized()` (it also covers restored backups); an empty list counts as a server failure for fuels sold everywhere or when there was data before.
 - **Discarded:** trying both hosts in turn (a second host in the policy and in the privacy text for one that is dead); rejecting every empty list (some fuels really have no station).
 - **Not verified:** a full current-price download from the new host; nothing was tested on a phone.
+
+## 2026-12-21 · Daily check of the online data
+- **Request (owner):** a daily pipeline that tries the endpoints and gives notice when something changes.
+- **Decision:** `scripts/check-feeds.py` (standard library only, addresses read from the Kotlin sources) and the workflow `feeds.yml`, which keeps one `feed-health` issue: opened on a problem, commented when the problems change, closed when all is fine. It also watches the catalog, whose missing `cameras` block went unnoticed for two weeks. See `docs/feed-monitor.md`.
+- **Discarded:** failing the workflow on a problem (one e-mail a day for as long as an outage lasts, and no state); running the Kotlin parsers against the live feeds (a Gradle build every day; the field checks cover the same); reporting the timeouts of the fuel service, which does not answer to GitHub's machines (a false alarm every day): it is listed as "not checked" there.
+- **Open:** the fuel service needs a check from a computer in Spain; there is none scheduled yet.
