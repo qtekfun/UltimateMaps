@@ -22,6 +22,7 @@ The addresses are read from the Kotlin sources. Levels: `broken`, `stale`, `chan
 
 ## Limits
 
+- **The fuel service is not checked from GitHub.** On 2026-12-21 every connection from its runners timed out (two runs), while a computer in Spain got all its answers. The run lists it as "not checked"; the script does check it when run on a computer.
 - AEMET and TomTom are not checked: they need a personal key.
 - It does not run the Kotlin parsers; it checks the fields they read.
 - GitHub turns scheduled workflows off in public repositories after 60 days without activity.

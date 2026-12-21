@@ -15,7 +15,8 @@ sources, so what is checked is what the app asks for. Each problem has a level:
 changes, closed when everything is fine again. Both commands exit 0 when they did their work, whatever the feeds say; a
 failure means that the monitor itself is broken.
 
-Not covered: AEMET and TomTom (they need a personal key).
+Not covered: AEMET and TomTom (they need a personal key). The fuel service does not answer to GitHub's machines (see
+UNREACHABLE_FROM_GITHUB): there it is listed as "not checked"; run `check` on a computer in Spain to check it.
 """
 import argparse
 import concurrent.futures
@@ -54,6 +55,9 @@ DGT_CAUSES = {  # the causes DatexIncidentParser.classify knows
 }
 FUEL_IGNORED_PRODUCTS = {7, 9, 10, 11, 12, 13, 14}  # not for cars, see FuelCatalog.kt
 FUEL_FIELDS = ("IDEESS", "Latitud", "Longitud (WGS84)", "PrecioProducto", "Rótulo", "Dirección", "Municipio", "Provincia", "Horario")
+# Every connection from a GitHub runner to this host timed out on 2026-12-21, while a computer in Spain got all its answers. A
+# timeout there says nothing about the feed, so it is not a problem. Any real answer (an error, an empty list) still is.
+UNREACHABLE_FROM_GITHUB = {"energia.serviciosmin.gob.es"}
 CATALOG_BLOCKS = ("cameras", "chargers", "zbe", "bikeshare", "routes", "transit")
 CATALOG_MAX_AGE_DAYS = 10  # the data job is weekly
 
@@ -355,7 +359,7 @@ def run_feed(feed, get=http_get, wait=time.sleep):
     for attempt in range(ATTEMPTS):
         if attempt:
             wait(RETRY_WAIT_S)
-        seen, problems = "", []
+        seen, problems, unchecked = "", [], False
         try:
             body, final = get(url)
             seen, problems = check(body, datetime.datetime.now(datetime.timezone.utc))
@@ -364,12 +368,16 @@ def run_feed(feed, get=http_get, wait=time.sleep):
             if got != asked and asked != "github.com":
                 problems = problems + [problem("broken", f"moved-{got}", f"redirects to another host: `{got}`")]
         except Unusable as e:
-            problems = [problem("broken", e.code, str(e))]
+            on_github = os.environ.get("GITHUB_ACTIONS") == "true"
+            if e.code == "network" and on_github and urllib.parse.urlsplit(url).hostname in UNREACHABLE_FROM_GITHUB:
+                unchecked = True
+            else:
+                problems = [problem("broken", e.code, str(e))]
         except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:  # valid JSON or XML of another shape
             problems = [problem("broken", "shape", f"unexpected structure ({type(e).__name__}: {e})")]
         if not any(p["level"] == "broken" for p in problems):
             break
-    return {"name": name, "used_by": used_by, "url": url, "seen": seen, "problems": problems}
+    return {"name": name, "used_by": used_by, "url": url, "seen": seen, "problems": problems, "unchecked": unchecked}
 
 
 # ------------------------------------------------------------------------------------------------ results
@@ -388,8 +396,11 @@ def markdown(results):
                 detail = p["detail"].replace("|", "\\|").replace("\n", " ")
                 lines.append(f"| [{r['name']}]({r['url']}) | {r['used_by']} | **{p['level']}** | {detail} |")
         lines.append("")
-    good = [f"{r['name']} ({r['seen']})" for r in results if not r["problems"]]
+    good = [f"{r['name']} ({r['seen']})" for r in results if not r["problems"] and not r["unchecked"]]
     lines.append("Fine: " + (", ".join(good) if good else "none") + ".")
+    unchecked = [r["name"] for r in results if r["unchecked"]]
+    if unchecked:
+        lines.append("\nNot checked (the server does not answer to GitHub's machines): " + ", ".join(unchecked) + ".")
     return "\n".join(lines)
 
 
@@ -399,7 +410,7 @@ def plan(results, issue):
     if issue is None:
         return ("open", None) if now else ("nothing", None)
     if not now:
-        return "close", "Every feed is fine again.\n\n" + markdown(results)
+        return "close", "Every feed that could be checked is fine again.\n\n" + markdown(results)
     m = re.search(r"<!-- state: (.*?) -->", issue["body"] or "")
     if m and m.group(1) == now:
         return "nothing", None
@@ -454,7 +465,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(max_workers=7) as pool:
         results = list(pool.map(run_feed, feeds()))
     for x in results:
-        print(f"{'PROBLEM' if x['problems'] else 'ok':8}{x['name']}: {x['seen']}")
+        print(f"{'PROBLEM' if x['problems'] else 'skipped' if x['unchecked'] else 'ok':8}{x['name']}: {x['seen']}")
         for p in x["problems"]:
             print(f"          {p['level']}: {p['detail']}")
     if args.json:

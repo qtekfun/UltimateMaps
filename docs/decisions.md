@@ -1421,4 +1421,5 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 ## 2026-12-21 · Daily check of the online data
 - **Request (owner):** a daily pipeline that tries the endpoints and gives notice when something changes.
 - **Decision:** `scripts/check-feeds.py` (standard library only, addresses read from the Kotlin sources) and the workflow `feeds.yml`, which keeps one `feed-health` issue: opened on a problem, commented when the problems change, closed when all is fine. It also watches the catalog, whose missing `cameras` block went unnoticed for two weeks. See `docs/feed-monitor.md`.
-- **Discarded:** failing the workflow on a problem (one e-mail a day for as long as an outage lasts, and no state); running the Kotlin parsers against the live feeds (a Gradle build every day; the field checks cover the same).
+- **Discarded:** failing the workflow on a problem (one e-mail a day for as long as an outage lasts, and no state); running the Kotlin parsers against the live feeds (a Gradle build every day; the field checks cover the same); reporting the timeouts of the fuel service, which does not answer to GitHub's machines (a false alarm every day): it is listed as "not checked" there.
+- **Open:** the fuel service needs a check from a computer in Spain; there is none scheduled yet.

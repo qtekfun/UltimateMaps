@@ -103,6 +103,20 @@ class Run(unittest.TestCase):
         r = self.run_feed([cf.Unusable("http-503", "HTTP 503")] * cf.ATTEMPTS)
         self.assertEqual(codes(r["problems"]), [("broken", "http-503")])
 
+    def test_a_host_that_ignores_github_is_not_checked_there_but_its_errors_count(self):
+        url = "https://" + min(cf.UNREACHABLE_FROM_GITHUB) + "/x"
+
+        def run(code, on_github):
+            get = mock.Mock(side_effect=cf.Unusable(code, code))
+            with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true" if on_github else ""}):
+                return cf.run_feed(("n", "app", url, None), get, wait=lambda s: None)
+        skipped = run("network", True)
+        self.assertEqual((skipped["problems"], skipped["unchecked"]), ([], True))
+        self.assertIn("Fine: none.", cf.markdown([skipped]))
+        self.assertIn("Not checked", cf.markdown([skipped]))
+        self.assertEqual(codes(run("network", False)["problems"]), [("broken", "network")])
+        self.assertEqual(codes(run("http-503", True)["problems"]), [("broken", "http-503")])
+
     def test_a_redirect_to_another_host_and_an_unexpected_shape_are_problems(self):
         r = self.run_feed([(b"", "https://b.example/x")] * cf.ATTEMPTS)
         self.assertEqual(codes(r["problems"]), [("broken", "moved-b.example")])
@@ -112,7 +126,7 @@ class Run(unittest.TestCase):
 
 class Issue(unittest.TestCase):
     def results(self, *problems):
-        return [{"name": "Fuel prices", "used_by": "app", "url": "https://a.example", "seen": "", "problems": list(problems)}]
+        return [{"name": "Fuel prices", "used_by": "app", "url": "https://a.example", "seen": "", "problems": list(problems), "unchecked": False}]
 
     def test_life_of_the_issue(self):
         fine, down = self.results(), self.results(cf.problem("broken", "empty", "no stations"))
