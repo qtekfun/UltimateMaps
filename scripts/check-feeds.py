@@ -60,6 +60,8 @@ FUEL_FIELDS = ("IDEESS", "Latitud", "Longitud (WGS84)", "PrecioProducto", "Rótu
 UNREACHABLE_FROM_GITHUB = {"energia.serviciosmin.gob.es"}
 CATALOG_BLOCKS = ("cameras", "chargers", "zbe", "bikeshare", "routes", "transit")
 CATALOG_MAX_AGE_DAYS = 10  # the data job is weekly
+TIMETABLE_WARNING_DAYS = 7  # the next data release may come too late
+REUSED_MAX_AGE_DAYS = 16  # a file reused once is at most 14 days old when the next release is due: older means that it failed twice
 
 
 class Unusable(Exception):
@@ -276,6 +278,37 @@ def check_fuel_prices(body, _now):
     return f"{len(stations)} stations", []
 
 
+def app_cities():
+    """The cities with a transit index: one configuration file each, read by the weekly data job."""
+    return {f[:-5] for f in os.listdir(os.path.join(HERE, "transit")) if f.endswith(".json")}
+
+
+def check_timetables(entries, now):
+    out = []
+    found = {t["id"]: t for t in entries}
+    for city in sorted(app_cities() - set(found)):
+        out.append(problem("broken", f"no-city-{city}", f"no public transport for `{city}` in the last data release"))
+    for city, t in sorted(found.items()):
+        left = (datetime.date.fromisoformat(t["validTo"]) - now.date()).days
+        if left < 0:
+            out.append(problem("broken", f"expired-{city}", f"the timetables of `{city}` ended on {t['validTo']}"))
+        elif left <= TIMETABLE_WARNING_DAYS:
+            out.append(problem("stale", f"expires-{city}-{t['validTo']}", f"the timetables of `{city}` end on {t['validTo']}"))
+    return out
+
+
+def check_reused(catalog_url, now):
+    """The data job lists in `reused.json` the files it could not build and took from an earlier release."""
+    try:
+        body, _ = http_get(urllib.parse.urljoin(catalog_url, "reused.json"))
+    except Unusable as e:
+        if e.code == "http-404":  # nothing was reused
+            return []
+        raise
+    return [problem("stale", f"reused-{name}-{built}", f"`{name}` is still the one built on {built}: its source keeps failing in the data job")
+            for name, built in sorted(as_json(body).items()) if age(built + "T00:00:00Z", now).days > REUSED_MAX_AGE_DAYS]
+
+
 def check_catalog(body, now):
     c = as_json(body)
     if c.get("schema") != 1:
@@ -294,6 +327,9 @@ def check_catalog(body, now):
                 http_get(item["url"], first_bytes=16)
             except Unusable as e:
                 out.append(problem("broken", f"file-{item['file']}-{e.code}", f"`{item['file']}` cannot be downloaded: {e}"))
+    if c.get("transit"):
+        out += check_timetables(c["transit"], now)
+    out += check_reused(app_urls()["catalog"], now)
     version = str(c.get("catalogVersion", ""))
     days = age(version[:10] + "T00:00:00Z", now).days
     if days > CATALOG_MAX_AGE_DAYS:

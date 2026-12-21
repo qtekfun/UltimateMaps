@@ -33,10 +33,27 @@ def incidents(count=200, profile=cf.DGT_PROFILE, published="2026-12-21T12:41:54.
             + rec * count + '</d:payload>').encode()
 
 
+def cities(**valid_to):
+    return [{"id": c, "url": "https://example.org/f", "file": "f", "validTo": valid_to.get(c, "2027-06-30")} for c in sorted(cf.app_cities())]
+
+
+def site(reused=None, files_ok=True):
+    """Stands in for http_get: the files of the release and its reused.json."""
+    def get(url, first_bytes=None):
+        if url.endswith("/reused.json"):
+            if reused is None:
+                raise cf.Unusable("http-404", "HTTP 404")
+            return json.dumps(reused).encode(), url
+        if not files_ok:
+            raise cf.Unusable("http-404", "HTTP 404")
+        return b"x", url
+    return mock.patch.object(cf, "http_get", get)
+
+
 def catalog(**changes):
     item = {"url": "https://example.org/f", "file": "f"}
     c = {"schema": 1, "catalogVersion": "2026-12-20", "base": {}, "regions": [{"assets": {}}] * 25}
-    c |= {b: item for b in cf.CATALOG_BLOCKS} | {"transit": [item]} | changes
+    c |= {b: item for b in cf.CATALOG_BLOCKS} | {"transit": cities()} | changes
     return json.dumps({k: v for k, v in c.items() if v is not None}).encode()
 
 
@@ -72,12 +89,27 @@ class Checks(unittest.TestCase):
         self.unusable("not-xml", cf.check_incidents, incidents()[:-20])
 
     def test_catalog(self):
-        with mock.patch.object(cf, "http_get", return_value=(b"x", "")):
+        with site():
             self.assertEqual(cf.check_catalog(catalog(), NOW)[1], [])
             self.assertEqual(codes(cf.check_catalog(catalog(cameras=None), NOW)[1]), [("broken", "no-cameras")])
             self.assertEqual(codes(cf.check_catalog(catalog(catalogVersion="2026-12-07"), NOW)[1]), [("stale", "catalog-2026-12-07")])
-        with mock.patch.object(cf, "http_get", side_effect=cf.Unusable("http-404", "HTTP 404")):
-            self.assertEqual(len(cf.check_catalog(catalog(), NOW)[1]), len(cf.CATALOG_BLOCKS))
+        with site(files_ok=False):
+            self.assertEqual(len(cf.check_catalog(catalog(), NOW)[1]), len(cf.CATALOG_BLOCKS) - 1 + len(cities()))
+
+    def test_catalog_cities(self):
+        self.assertIn("sevilla", cf.app_cities())
+        with site():
+            def found(transit):
+                return codes(cf.check_catalog(catalog(transit=transit), NOW)[1])
+            self.assertEqual(found([c for c in cities() if c["id"] != "barcelona"]), [("broken", "no-city-barcelona")])
+            self.assertEqual(found(cities(sevilla="2026-12-20")), [("broken", "expired-sevilla")])
+            self.assertEqual(found(cities(sevilla="2026-12-21")), [("stale", "expires-sevilla-2026-12-21")])
+            self.assertEqual(found(cities(sevilla="2026-12-28")), [("stale", "expires-sevilla-2026-12-28")])
+            self.assertEqual(found(cities(sevilla="2026-12-29")), [])
+
+    def test_a_file_reused_once_is_fine_and_a_source_that_keeps_failing_is_not(self):
+        with site(reused={"speedcams-es.bin": "2026-12-07", "zbe-es.bin": "2026-11-30"}):
+            self.assertEqual(codes(cf.check_catalog(catalog(), NOW)[1]), [("stale", "reused-zbe-es.bin-2026-11-30")])
 
     def test_the_addresses_are_found_in_the_sources(self):
         urls = [f[2] for f in cf.feeds()]
