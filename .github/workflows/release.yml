@@ -60,7 +60,10 @@ jobs:
           test -n "$UM_KEYSTORE_BASE64" || { echo "Missing the UM_KEYSTORE_BASE64 secret"; exit 1; }
           export UM_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
           echo "$UM_KEYSTORE_BASE64" | base64 -d > "$UM_KEYSTORE_FILE"
-          ./gradlew test :app:lintFossRelease :app:assembleFossRelease :app:assemblePlayRelease
+          # More memory than gradle.properties gives (3 GB, meant for a small computer): tests, lint and two APKs in one build ran
+          # out of heap while merging the dex files of 1.0.2. The Kotlin daemon would inherit the 6 GB, so it keeps its 3.
+          ./gradlew "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" -Pkotlin.daemon.jvmargs=-Xmx3g \
+            test :app:lintFossRelease :app:assembleFossRelease :app:assemblePlayRelease
           rm -f "$UM_KEYSTORE_FILE"
 
       - name: Publicar la GitHub Release
