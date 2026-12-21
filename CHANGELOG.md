@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- **Fuel prices download again from the Ministry's current address.** The old host (`sedeaplicaciones.minetur.gob.es`) answers "503 Service Unavailable"; the service is now at `energia.serviciosmin.gob.es`. A saved setting or a backup with the old default address moves to the new one by itself; an address you typed yourself is kept.
+- **An outage of the fuel service no longer wipes the prices.** The service can answer "OK" with an empty list; the app now treats that as a server error and keeps the last good prices.
+
 ## [1.0.1] - 2026-10-27
 
 ### Added

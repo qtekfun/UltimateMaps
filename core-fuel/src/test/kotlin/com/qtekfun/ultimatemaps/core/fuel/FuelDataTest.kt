@@ -256,6 +256,35 @@ class FuelDataTest {
         } finally { srv.stop() }
     }
 
+    @Test fun anEmptyAnswerDuringAnOutageNeverReplacesGoodData() = runBlocking {
+        var empty = false
+        val srv = Server { path, _ ->
+            val none = empty || path.endsWith("/29") // nobody sells methanol
+            Triple(200, if (none) product() else product(st("a", "40,0", "-3,0", "0,9")), emptyMap())
+        }
+        try {
+            val env = Env(srv, settings(FuelTypes.CNG, FuelTypes.METHANOL).copy(sourceUrl = srv.base))
+            assertTrue(env.manager.refresh(FuelTrigger.USER).all { it.failure == null }, "a fuel nobody sells is not a failure")
+            empty = true
+            val out = env.manager.refresh(FuelTrigger.USER)
+            assertEquals(FuelFailure.SERVER, out.single { it.fuelId == "gnc" }.failure)
+            assertNull(out.single { it.fuelId == "met" }.failure)
+            assertEquals(0.9, env.manager.repository.station("a")!!.prices["gnc"])
+            // with no earlier data, an empty answer for a fuel sold everywhere is still a failure, not "0 stations"
+            val fresh = Env(srv, settings(FuelTypes.DIESEL_A).copy(sourceUrl = srv.base))
+            assertEquals(FuelFailure.SERVER, fresh.manager.refresh(FuelTrigger.ENABLED).single().failure)
+            assertNull(fresh.manager.repository.lastUpdateMillis.value)
+        } finally { srv.stop() }
+    }
+
+    @Test fun theRetiredDefaultUrlMovesToTheNewOneAndACustomUrlIsKept() {
+        for (old in FuelSettings.RETIRED_SOURCE_URLS) {
+            assertEquals(FuelSettings.DEFAULT_SOURCE_URL, FuelSettings(sourceUrl = old).normalized().sourceUrl)
+            assertEquals(FuelSettings.DEFAULT_SOURCE_URL, FuelSettings(sourceUrl = old.trimEnd('/')).normalized().sourceUrl)
+        }
+        assertEquals("https://example.org/x/", FuelSettings(sourceUrl = "https://example.org/x/").normalized().sourceUrl)
+    }
+
     @Test fun enablingAndDisablingMovesTheHostInThePolicy() = runBlocking {
         val srv = Server { _, _ -> Triple(200, product(st("a", "40,0", "-3,0", "0,9")), emptyMap()) }
         try {

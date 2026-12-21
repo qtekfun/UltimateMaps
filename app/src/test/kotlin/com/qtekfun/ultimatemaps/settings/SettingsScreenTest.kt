@@ -111,7 +111,7 @@ class SettingsScreenTest {
     }
 
     @Test fun privacyShowsConnectionsOfflineSwitchAndAttribution() {
-        policy.addEndpoint(AllowedEndpoint("sedeaplicaciones.minetur.gob.es", ConnectionPurpose.OTHER, enabled = true))
+        policy.addEndpoint(AllowedEndpoint("energia.serviciosmin.gob.es", ConnectionPurpose.OTHER, enabled = true))
         store.update { it.copy(enabled = true) }
         show("network")
         rule.onNodeWithTag("privacy_connections_card").performScrollTo().assertIsDisplayed()

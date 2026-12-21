@@ -1410,3 +1410,10 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **Discarded:** packaging CJK glyphs (about 35 MB to 120 MB, and the system font does the job); a pinyin label (not in the tiles); a transit planner for China (no feed); making the weekly workflow build China (a workflow change and a job split, the owner's to approve); a new label-language setting (the style already has an English fallback).
 - **Not verified:** everything on a phone (the owner did not allow the device): how the bilingual labels look and whether `is-supported-script` accepts Han in the native renderer, the search in Chinese, routes and voice. Also the effect on search latency of many installed regions.
 - **Owner to decide:** whether the weekly workflow should build a list of extra countries (needs the job split); whether to build Taiwan (two regions, 481 MB of `.mwm`); the worldwide question is answered in `docs/phase2/china.md` (feasible by hand, about 300 GB; not on GitHub Releases as a permanent pipeline).
+
+## 2026-12-21 · Fuel service moved to a new host; an empty answer is an outage
+- **Report (owner):** the DGT and fuel downloads do not seem to work.
+- **Findings:** (1) the fuel host `sedeaplicaciones.minetur.gob.es` answers 503; the service lives at `energia.serviciosmin.gob.es`, which on this day answered "OK" with no stations. (2) The DGT incident feed works: the app's own client and parser read 1,314 incidents from it (profile version now `3.7_3.1`). (3) The speed cameras are missing because the catalog of 2026-12-07 has no `cameras` block: in the weekly data job the 1.5 GB OpenStreetMap download timed out four times.
+- **Decision:** new default address, with the retired one migrated in `FuelSettings.normalized()` (it also covers restored backups); an empty list counts as a server failure for fuels sold everywhere or when there was data before.
+- **Discarded:** trying both hosts in turn (a second host in the policy and in the privacy text for one that is dead); rejecting every empty list (some fuels really have no station).
+- **Not verified:** a full current-price download from the new host; nothing was tested on a phone.
