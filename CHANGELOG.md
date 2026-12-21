@@ -4,10 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-21
+
 ### Fixed
 
 - **Fuel prices download again from the Ministry's current address.** The old host (`sedeaplicaciones.minetur.gob.es`) answers "503 Service Unavailable"; the service is now at `energia.serviciosmin.gob.es`. A saved setting or a backup with the old default address moves to the new one by itself; an address you typed yourself is kept.
 - **An outage of the fuel service no longer wipes the prices.** The service can answer "OK" with an empty list; the app now treats that as a server error and keeps the last good prices.
+
+### Data
+
+- **Missing speed cameras:** the data published on 2026-12-07 came without the speed-camera file, because a download timed out in the weekly job. The job now downloads that source once, resumes it and checks it. The file comes back with the next complete data release, with no app update needed.
+
+### Tested and not tested
+
+- Tested: unit tests and requests to the new address from a computer.
+- Not tested: nothing was run on a phone, and no full price download was possible. On the release day the Ministry's service still answered with an empty station list, so prices will only appear once it serves them again.
 
 ## [1.0.1] - 2026-10-27
 

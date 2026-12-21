@@ -1,0 +1,1 @@
+Fuel prices use the Ministry's new address (the old one no longer answers), and an outage of the service no longer wipes the last good prices.
