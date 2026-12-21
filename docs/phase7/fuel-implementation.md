@@ -23,6 +23,12 @@ Two minimal requests to `sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburante
 
 **Not verified:** the real file size for the gasoline 95 E5 and gasóleo A products (estimated 3-10 MB, the 20 MB cap covers it); behaviour under many consecutive requests; the stability of `IDEESS`; that the service keeps this shape. The parser also accepts the national shape (23 `Precio …` fields, table `FuelTypes.nationalField`) in case it changes.
 
+## Change of host (2026-12-21)
+
+- `sedeaplicaciones.minetur.gob.es` answers 503 on every path. The same service, with the same paths and product ids, is at `https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/` (the new default). `FuelSettings.normalized()` moves a stored old default to it.
+- On that day the new host answered `ResultadoConsulta: "OK"` with an **empty** `ListaEESSPrecio` for every current-price query, while the history of the day before (`EstacionesTerrestresHist/`) had stations with the known fields. `FuelDataManager` therefore treats an empty list as a server failure when there was data before or the fuel is one sold everywhere (`FuelTypes.alwaysSold`).
+- **Not verified:** a full current-price download from the new host (it was empty all through the checks), and whether the old host comes back.
+
 ## Request privacy
 
 Each request is `<URL>/EstacionesTerrestres/FiltroProducto/{IDProducto}`: it names a fuel, never a province, municipality or coordinates (a test checks this). The server sees the IP and which fuels are downloaded. HTTPS always (`FuelClient` rejects `http` except in tests with `allowInsecure`).

@@ -148,6 +148,10 @@ class FuelDataManager(
 
     private fun fetchOne(s: FuelSettings, fuel: FuelType): FuelOutcome = try {
         val feed = client.fetch(s.sourceUrl, fuel)
+        // The service has been seen to answer "OK" with an empty list during an outage (2026-12-21): keep the last good data.
+        if (feed.stations.isEmpty() && (fuel in FuelTypes.alwaysSold || loaded[fuel.id]?.stations?.isNotEmpty() == true)) {
+            throw FuelException(FuelFailure.SERVER, "the service answered with no stations")
+        }
         val data = FuelData(fuel.id, clock(), feed.serviceDate, feed.stations)
         cache.write(data)
         loaded = loaded + (fuel.id to data)

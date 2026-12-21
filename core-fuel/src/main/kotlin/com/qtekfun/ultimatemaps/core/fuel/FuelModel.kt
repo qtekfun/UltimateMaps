@@ -50,7 +50,10 @@ data class FuelSettings(
     val sourceUrl: String = DEFAULT_SOURCE_URL,
 ) {
     companion object {
-        const val DEFAULT_SOURCE_URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/"
+        const val DEFAULT_SOURCE_URL = "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/"
+
+        /** Defaults of earlier versions whose host is gone (HTTP 503 since December 2026). Saved settings and backups still carry them. */
+        val RETIRED_SOURCE_URLS = setOf("https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/")
     }
 }
 

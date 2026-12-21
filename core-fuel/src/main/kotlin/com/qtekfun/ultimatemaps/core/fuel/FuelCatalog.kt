@@ -40,6 +40,9 @@ object FuelTypes {
         ADBLUE, METHANOL, AMMONIA,
     )
 
+    /** Sold at thousands of stations: an empty answer for one of these is an outage of the service, never the truth. */
+    val alwaysSold: Set<FuelType> = setOf(G95_E5, G98_E5, DIESEL_A, DIESEL_PREMIUM, LPG)
+
     private val byId = all.associateBy { it.id }
     fun byId(id: String): FuelType? = byId[id]
 

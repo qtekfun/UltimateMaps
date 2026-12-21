@@ -21,7 +21,8 @@ fun sourceHost(url: String): String? =
 
 /**
  * Makes settings consistent: unknown fuels dropped, the map fuel one of the downloaded ones (the first when it is
- * not), the interval at least [MIN_REFRESH_MINUTES], and an invalid or blank URL replaced by the default.
+ * not), the interval at least [MIN_REFRESH_MINUTES], and an invalid, blank or
+ * retired URL ([FuelSettings.RETIRED_SOURCE_URLS]) replaced by the default.
  */
 fun FuelSettings.normalized(): FuelSettings {
     val fuels = downloadedFuels.filter { FuelTypes.byId(it) != null }.toSet()
@@ -29,7 +30,10 @@ fun FuelSettings.normalized(): FuelSettings {
         mapFuel != null && mapFuel in fuels -> mapFuel
         else -> FuelTypes.all.firstOrNull { it.id in fuels }?.id
     }
-    val url = sourceUrl.trim().let { if (isValidSourceUrl(it)) it else FuelSettings.DEFAULT_SOURCE_URL }
+    val url = sourceUrl.trim().let {
+        val retired = it.trimEnd('/') + "/" in FuelSettings.RETIRED_SOURCE_URLS
+        if (isValidSourceUrl(it) && !retired) it else FuelSettings.DEFAULT_SOURCE_URL
+    }
     return copy(downloadedFuels = fuels, mapFuel = map, refreshMinutes = refreshMinutes.coerceAtLeast(MIN_REFRESH_MINUTES), sourceUrl = url)
 }
 
