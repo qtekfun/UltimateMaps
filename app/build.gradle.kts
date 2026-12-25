@@ -24,7 +24,9 @@ val releaseKeystore: String? = System.getenv("UM_KEYSTORE_FILE")
 
 android {
     namespace = "com.qtekfun.ultimatemaps"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.qtekfun.ultimatemaps"

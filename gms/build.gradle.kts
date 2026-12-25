@@ -12,7 +12,9 @@ kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_21 } }
 
 android {
     namespace = "com.qtekfun.ultimatemaps.gms"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     defaultConfig { minSdk = 26 }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
