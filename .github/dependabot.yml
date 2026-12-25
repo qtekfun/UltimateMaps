@@ -15,3 +15,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+  # Only mapcore: CoMaps is pinned to a tested commit and moves by hand.
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: third_party/comaps
