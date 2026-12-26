@@ -1,0 +1,1 @@
+El icono de las notificaciones es ahora el mapa con la chincheta de la app, en vez de una mancha.

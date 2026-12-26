@@ -90,7 +90,7 @@ class RegionDownloadService : Service() {
             getString(R.string.regions_notification_waiting)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.regions_notification_title))
             .setContentText(if (queued > 0) "$text · " + getString(R.string.regions_notification_queued, queued) else text)
             .setProgress(100, RegionsModel.percent(done, total), total <= 0)
