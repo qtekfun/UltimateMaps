@@ -94,6 +94,9 @@ class MapasApp : Application() {
      */
     val networkPolicy: NetworkPolicy = policy
 
+    /** One lock for every search and route asked by a screen (the phone's panel and the car): they share the one native core. */
+    val coreLock = kotlinx.coroutines.sync.Mutex()
+
     /** Region catalog, downloads and storage (the "Maps" screen and its foreground service). */
     val regions: RegionsController by lazy {
         RegionsController(this, policy, addEndpoint = policy::addEndpoint).also { it.restore() }

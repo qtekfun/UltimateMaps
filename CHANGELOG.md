@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.1] - 2026-12-26
+
+### Added
+- **Android Auto, a first version (only in the `play` build).** Pick Home, Work or a saved place on the car screen and the app guides you there with its own map, turns, lanes, arrival time, and buttons to mute the voice and stop. A trip started on the phone shows up in the car too.
+
+### Tested and not tested
+- Tested: unit tests of the car screens.
+- Not tested: a real car or the desktop simulator. Android Auto may hide navigation apps that were not installed from Google Play.
+- Not there yet: searching from the car, and moving the map by hand.
+
 ## [1.0.4] - 2026-12-26
 
 ### Changed

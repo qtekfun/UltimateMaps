@@ -166,6 +166,9 @@ dependencies {
     implementation(project(":core-regions"))
     implementation(project(":core-fuel")) // gas stations: data and settings (F2b)
     "playImplementation"(project(":gms")) // Google Play Services: the `play` flavor only, never `foss`
+    // Android Auto screens (app/src/play/.../auto): useless without Google's Android Auto app, so the `play` flavor only.
+    "playImplementation"(libs.androidx.car.app)
+    "playImplementation"(libs.androidx.car.app.projected)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -179,6 +182,7 @@ dependencies {
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test) // virtual time for the transit trip host tests
+    "testPlayImplementation"(libs.androidx.car.app.testing)
     debugImplementation(platform(libs.androidx.compose.bom))
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

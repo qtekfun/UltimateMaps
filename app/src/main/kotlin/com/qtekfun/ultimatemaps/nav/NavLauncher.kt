@@ -42,6 +42,29 @@ class CoMapsGuidedRouteBackend(private val context: Context) : RouteBackend {
 }
 
 /**
+ * One guided route for [req], under the retry and deadline policy of [runner] and the app's one native lock [mutex]. No UI and no
+ * activity: the phone's "Start" button and the car screens share it.
+ */
+suspend fun planGuidedRoute(
+    req: RouteRequest,
+    io: CoroutineDispatcher,
+    regions: InstalledRegions,
+    backend: RouteBackend,
+    runner: RouteRunner,
+    mutex: Mutex,
+): RouteRun {
+    val timeoutSec = ((runner.timeoutMillis + 999) / 1000).toInt()
+    val engine: DetailedRoutingEngine? = try {
+        withContext(io) { regions.coreMaps()?.let { backend.open(it, timeoutSec) } }
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        null
+    }
+    return mutex.withLock { runner.run(req) { engine } }
+}
+
+/**
  * The "Start" and "Simulate" buttons of the route card: asks the engine for the same route WITH guidance (the
  * preview has none), under the retry and deadline policy of [RouteRunner], and hands the result to
  * [NavScreenController.begin] together with the intermediate stops (so they become `RoutePlan.withStops`). On
@@ -88,15 +111,7 @@ class NavLauncher(
     }
 
     private suspend fun launchGuided(req: RouteRequest, simulate: Boolean) {
-        val timeoutSec = ((runner.timeoutMillis + 999) / 1000).toInt()
-        val engine: DetailedRoutingEngine? = try {
-            withContext(io) { regions.coreMaps()?.let { backend.open(it, timeoutSec) } }
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (_: Throwable) {
-            null
-        }
-        val run = mutex.withLock { runner.run(req) { engine } }
+        val run = planGuidedRoute(req, io, regions, backend, runner, mutex)
         val plan = run.plan
         if (plan == null) {
             state.failure = run.failure ?: RouteFailure(RouteFailureKind.INTERNAL, RouteAdvice.RETRY)

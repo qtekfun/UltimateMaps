@@ -98,6 +98,8 @@ class MapLibreEngine(
     private val store: CameraStateStore,
     initialTheme: MapTheme,
     private val onCameraIdle: (CameraState) -> Unit = {},
+    /** Draws into a TextureView instead of a SurfaceView: needed inside another window's surface (the car screen). */
+    textureMode: Boolean = false,
 ) : MapEngine, DefaultLifecycleObserver {
 
     private val main = Handler(Looper.getMainLooper())
@@ -172,6 +174,7 @@ class MapLibreEngine(
             autoLoadStyle = false, // our generated style is the only one; nothing packaged is loaded or copied
             addCoreLayers = false, // the viewer's own empty route, marker and user layers: every overlay here is ours
             mapOptions = MapLibreMapOptions.createFromAttributes(context)
+                .textureMode(textureMode)
                 .attributionEnabled(false) // we draw our own always-visible OSM attribution (RF-13)
                 .logoEnabled(false)
                 .compassEnabled(false),

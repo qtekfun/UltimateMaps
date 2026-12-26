@@ -2,4 +2,25 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Activity recognition (in a vehicle or on foot) as a weak hint while a public-transport trip is followed. Asked at runtime. -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
+    <!-- Android Auto: navigation templates and drawing our own map on the car screen. Granted at install, no user data. -->
+    <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
+    <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
+
+    <application>
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+        <!-- 7: a list next to our own map (MapWithContentTemplate). The level comes from the Android Auto app, not from the car. -->
+        <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="7" />
+
+        <!-- Exported because the Android Auto app binds to it; CarService only accepts Google's hosts (HostValidator). -->
+        <service
+            android:name=".auto.CarService"
+            android:exported="true"
+            android:label="@string/launcher_name">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.NAVIGATION" />
+            </intent-filter>
+        </service>
+    </application>
 </manifest>

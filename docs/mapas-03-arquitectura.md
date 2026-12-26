@@ -56,7 +56,7 @@ Key interfaces (Kotlin): `MapEngine`, `SearchEngine`, `RoutingEngine`, `Location
 | Compass | `SensorManager` (`TYPE_ROTATION_VECTOR`) | — |
 | Push notifications | Not used | — |
 | GMS detection | Only via `PackageManager`, to show notices; without `GoogleApiAvailability` | — |
-| Android Auto | Dropped (owner, 2026-10-08) | Needs Google's proprietary host app; see `docs/phase2/android-auto.md` |
+| Android Auto | `play` flavor only (owner, 2026-12-26) | Needs Google's proprietary host app, so never in `foss`; the car screens are in `app/src/play/.../auto` |
 | Purchases/donations | External link; no Play Billing | — |
 
 Rule: **a single build flavor (`foss`) by default**. A `gms` flavor is created only if measurements justify a specific improvement.

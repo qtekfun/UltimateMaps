@@ -1,0 +1,1 @@
+First version of Android Auto, only in the build from GitHub that is not on F-Droid ("play"): saved places, route, turns, lanes and map on the car screen. Not tried in a car yet.
