@@ -2,6 +2,7 @@ package com.qtekfun.ultimatemaps.core.regions
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -16,6 +17,14 @@ class CatalogNamesTest {
         val r = RegionCatalog.parse(json())["spain_community-of-madrid"]!!
         assertTrue(r.names.isEmpty())
         assertEquals("Community of Madrid", r.displayName("es"))
+    }
+
+    @Test
+    fun `ids and versions that name another folder are refused`() {
+        for (bad in listOf("..", ".", "../x", ".hidden")) {
+            assertFailsWith<CatalogException>(bad) { RegionCatalog.parse(json().replace("\"261004\"", "\"$bad\"")) }
+            assertFailsWith<CatalogException>(bad) { RegionCatalog.parse(json().replace("spain_community-of-madrid", bad)) }
+        }
     }
 
     @Test

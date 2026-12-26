@@ -1,0 +1,1 @@
+Un catálogo de mapas ya no puede señalar carpetas que no sean la suya.

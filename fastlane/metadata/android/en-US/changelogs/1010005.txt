@@ -1,0 +1,1 @@
+A map catalog can no longer point to folders outside its own.

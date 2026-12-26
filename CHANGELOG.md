@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.5] - 2026-12-27
+
+### Security
+- A map catalog can no longer point to folders outside its own.
+
 ## [1.1.0-rc.4] - 2026-12-26
 
 ### Added
