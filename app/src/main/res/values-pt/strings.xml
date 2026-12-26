@@ -7,7 +7,7 @@
     <string name="link_short_offline">O modo offline está ativo, por isso esta ligação curta não foi resolvida e nada foi enviado.</string>
     <string name="link_short_failed">Não foi possível resolver esta ligação curta. Abra-a num navegador e partilhe a ligação completa.</string>
     <string name="search_web_google">Pesquisar no Google Maps (web)</string>
-    <string name="search_web_google_note">Abre google.com no navegador. Aí, use Partilhar e escolha UltimateMaps para trazer o local para aqui.</string>
+    <string name="search_web_google_note">Abre google.com no navegador. Aí, use Partilhar e escolha Maps para trazer o local para aqui.</string>
     <string name="link_not_recognized">Esta ligação não é uma ligação de mapa reconhecida.</string>
 
     <string name="about_title">Dados do mapa</string>
