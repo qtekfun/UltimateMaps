@@ -24,7 +24,7 @@ class LiveUpdateNotificationTest {
 
     /** Same shape as NavigationService.build: ongoing, titled, silent, navigation category, no custom views. */
     private fun base(ongoing: Boolean = true): Notification = NotificationCompat.Builder(context, "navigation")
-        .setSmallIcon(R.drawable.ic_launcher)
+        .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle("In 160 m, turn right")
         .setContentText("7.5 km · 10 min")
         .setOngoing(ongoing)

@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.2] - 2026-12-26
+
+### Fixed
+- The status bar shows the map and pin of the app icon while navigating, following a public-transport trip or downloading maps. It was a plain blob, because the notification used the full-colour icon.
+
 ## [1.1.0-rc.1] - 2026-12-26
 
 ### Added

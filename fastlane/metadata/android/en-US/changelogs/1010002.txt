@@ -1,0 +1,1 @@
+The notification icon is now the map and pin of the app, instead of a plain blob.
