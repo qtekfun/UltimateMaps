@@ -1,0 +1,1 @@
+El icono de la pantalla de inicio ahora dice Maps. La app conserva su nombre completo, UltimateMaps, en los ajustes del sistema y dentro de la app.

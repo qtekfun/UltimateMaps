@@ -7,7 +7,7 @@
     <string name="link_short_offline">El modo sin conexión está activado, así que este enlace corto no se ha resuelto y no se ha enviado nada.</string>
     <string name="link_short_failed">No se pudo resolver este enlace corto. Ábrelo en un navegador y comparte el enlace completo.</string>
     <string name="search_web_google">Buscar en Google Maps (web)</string>
-    <string name="search_web_google_note">Abre google.com en tu navegador. Allí, usa Compartir y elige UltimateMaps para traer el lugar aquí.</string>
+    <string name="search_web_google_note">Abre google.com en tu navegador. Allí, usa Compartir y elige Maps para traer el lugar aquí.</string>
     <string name="link_not_recognized">Este enlace no es un enlace de mapas reconocido.</string>
 
     <string name="about_title">Datos del mapa</string>

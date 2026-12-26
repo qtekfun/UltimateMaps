@@ -7,7 +7,7 @@
     <string name="link_short_offline">Le mode hors ligne est activé : ce lien court n\'a pas été résolu et rien n\'a été envoyé.</string>
     <string name="link_short_failed">Impossible de résoudre ce lien court. Ouvrez-le dans un navigateur et partagez le lien complet.</string>
     <string name="search_web_google">Rechercher sur Google Maps (web)</string>
-    <string name="search_web_google_note">Ouvre google.com dans votre navigateur. Là, utilisez Partager et choisissez UltimateMaps pour rapporter le lieu ici.</string>
+    <string name="search_web_google_note">Ouvre google.com dans votre navigateur. Là, utilisez Partager et choisissez Maps pour rapporter le lieu ici.</string>
     <string name="link_not_recognized">Ce lien n\'est pas un lien de carte reconnu.</string>
 
     <string name="about_title">Données cartographiques</string>

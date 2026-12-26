@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-26
+
+### Changed
+- The icon on the home screen now says Maps. The app keeps its full name, UltimateMaps, in the system settings and inside the app.
+
 ## [1.0.2] - 2026-12-21
 
 ### Fixed
