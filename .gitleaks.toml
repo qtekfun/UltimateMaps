@@ -1,0 +1,13 @@
+# gitleaks configuration (CI job "secrets", which reads the whole history). Every exception is a path with its reason, so a
+# real key anywhere else is still reported.
+title = "UltimateMaps"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public SHA-256 of the signing certificate, which F-Droid pins (not a secret)"
+condition = "AND"
+paths = ['''^fdroid/com\.qtekfun\.[a-z]+\.yml$''']
+regexTarget = "line"
+regexes = ['''AllowedAPKSigningKeys''']
