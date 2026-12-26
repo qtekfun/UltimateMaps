@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-26
+
+### Changed
+- New app icon, in the style of the other apps of the suite.
+
 ## [1.0.3] - 2026-12-26
 
 ### Changed
