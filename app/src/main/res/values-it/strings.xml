@@ -7,7 +7,7 @@
     <string name="link_short_offline">La modalità offline è attiva, quindi questo link breve non è stato risolto e non è stato inviato nulla.</string>
     <string name="link_short_failed">Impossibile risolvere questo link breve. Aprilo in un browser e condividi il link completo.</string>
     <string name="search_web_google">Cerca su Google Maps (web)</string>
-    <string name="search_web_google_note">Apre google.com nel browser. Lì, usa Condividi e scegli UltimateMaps per riportare qui il luogo.</string>
+    <string name="search_web_google_note">Apre google.com nel browser. Lì, usa Condividi e scegli Maps per riportare qui il luogo.</string>
     <string name="link_not_recognized">Questo link non è un link di mappa riconosciuto.</string>
 
     <string name="about_title">Dati della mappa</string>
