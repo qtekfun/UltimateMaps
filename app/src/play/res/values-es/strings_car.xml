@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android Auto screens. -->
+    <string name="car_home_empty">Guarda sitios, Casa o Trabajo en el móvil y aparecerán aquí.</string>
+    <string name="car_no_location">Esperando tu ubicación. Comprueba que está activada en el móvil.</string>
+    <string name="car_calculating">Calculando la ruta</string>
+    <string name="car_need_permission">La app necesita el permiso de ubicación para guiarte. Concédelo en el móvil con el coche parado.</string>
+    <string name="car_allow">Permitir</string>
+</resources>

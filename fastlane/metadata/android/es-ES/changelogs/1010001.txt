@@ -1,0 +1,1 @@
+Primera versión de Android Auto, solo en la versión de GitHub que no está en F-Droid («play»): sitios guardados, ruta, giros, carriles y mapa en la pantalla del coche. Aún sin probar en un coche.

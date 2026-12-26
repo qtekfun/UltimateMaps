@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android Auto screens. -->
+    <string name="car_home_empty">Save places, Home or Work on the phone and they show up here.</string>
+    <string name="car_no_location">Waiting for your location. Check that location is on in the phone.</string>
+    <string name="car_calculating">Calculating the route</string>
+    <string name="car_need_permission">The app needs the location permission to guide you. Allow it on the phone while parked.</string>
+    <string name="car_allow">Allow</string>
+</resources>

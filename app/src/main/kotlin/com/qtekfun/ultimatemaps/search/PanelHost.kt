@@ -116,7 +116,7 @@ class PanelHost(
     var onRequestLocation: () -> Unit = {}
 
     /** One lock for every native call (search and routing share the one core of the process). */
-    private val coreLock = Mutex()
+    private val coreLock = (activity.application as? MapasApp)?.coreLock ?: Mutex()
 
     val search = SearchCoordinator(
         scope = activity.lifecycleScope,

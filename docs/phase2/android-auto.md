@@ -1,4 +1,7 @@
-# Android Auto: analysis (NOT PLANNED: dropped by the owner)
+# Android Auto: analysis
+
+> **Update, 2026-12-26 (owner): reopened, for the `play` flavor only.** The first version is in `app/src/play/.../auto`; see the
+> decision of that date in `docs/decisions.md`. The `foss` flavor still has nothing of it. What follows is the earlier record.
 
 > **Decision, 2026-10-08 (owner): Android Auto is dropped. We do not build it.**
 > The project does not depend on Google for anything that touches the user. Android Auto needs Google's proprietary host app
