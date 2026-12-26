@@ -275,7 +275,7 @@ class MainActivity : ComponentActivity() {
      */
     private fun handleLink(intent: Intent?) {
         val outcome = when (intent?.action) {
-            Intent.ACTION_VIEW -> LinkHandler.classify(intent.dataString, null)
+            Intent.ACTION_VIEW, ACTION_CAR_NAVIGATE -> LinkHandler.classify(intent.dataString, null)
             Intent.ACTION_SEND ->
                 if (intent.type?.startsWith("text/") == true) LinkHandler.handleShared(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString())
                 else return
@@ -369,6 +369,9 @@ class MainActivity : ComponentActivity() {
         (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
     private companion object {
+        /** `CarContext.ACTION_NAVIGATE`: "navigate to…" said to the assistant while the phone is not in a car. */
+        const val ACTION_CAR_NAVIGATE = "androidx.car.app.action.NAVIGATE"
+
         /** A compass reading older than this is not shown (the sensor stopped, the screen was off). */
         const val COMPASS_FRESH_MILLIS = 3_000L
 

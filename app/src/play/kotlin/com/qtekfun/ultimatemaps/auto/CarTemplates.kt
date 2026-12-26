@@ -75,6 +75,8 @@ class CarTemplates(private val context: Context, private val zone: () -> ZoneId 
 
     fun voiceIcon(on: Boolean): CarIcon = icon(NavIcons.speaker(muted = !on))
 
+    fun glyph(glyph: CarGlyph): CarIcon = icon(glyph.vector)
+
     private fun estimate(distance: CarDistance, arrivalMinute: Long, minutes: Long) =
         TravelEstimate.Builder(distance.toCar(), at(arrivalMinute)).setRemainingTimeSeconds(minutes * 60).build()
 

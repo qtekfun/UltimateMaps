@@ -20,23 +20,32 @@ import com.qtekfun.ultimatemaps.MapasApp
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.nav.NavTrip
 import com.qtekfun.ultimatemaps.core.routing.RouteRequest
+import com.qtekfun.ultimatemaps.core.search.OnlineSearch
+import com.qtekfun.ultimatemaps.link.LinkHandler
+import com.qtekfun.ultimatemaps.link.LinkOutcome
+import com.qtekfun.ultimatemaps.link.toPlaceInfo
 import com.qtekfun.ultimatemaps.nav.CoMapsGuidedRouteBackend
+import com.qtekfun.ultimatemaps.nav.RouteAdvice
 import com.qtekfun.ultimatemaps.nav.RouteFailure
 import com.qtekfun.ultimatemaps.nav.RouteFailureKind
-import com.qtekfun.ultimatemaps.nav.RouteAdvice
 import com.qtekfun.ultimatemaps.nav.RouteFailureMessages
 import com.qtekfun.ultimatemaps.nav.RouteRunner
 import com.qtekfun.ultimatemaps.nav.planGuidedRoute
+import com.qtekfun.ultimatemaps.places.PlacesService
 import com.qtekfun.ultimatemaps.places.openPlacesService
 import com.qtekfun.ultimatemaps.platform.PlatformServices
+import com.qtekfun.ultimatemaps.search.CoMapsSearchBackend
 import com.qtekfun.ultimatemaps.search.DirectoryInstalledRegions
+import com.qtekfun.ultimatemaps.search.PrefsHistorySettings
+import com.qtekfun.ultimatemaps.search.PrefsPlaceLanguageStore
 import com.qtekfun.ultimatemaps.voice.VoiceModule
+import java.io.File
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.Locale
 
 /**
  * The door for the Android Auto app (Google's, on the same phone), which draws our templates on the car screen. Only its known
@@ -63,6 +72,14 @@ class CarSession : Session(), CarActions {
     private val templates by lazy { CarTemplates(carContext) }
     private val location by lazy { PlatformServices.locationSource(app) }
     private val runner = RouteRunner(Dispatchers.IO)
+    private val finder by lazy {
+        val version = runCatching { app.packageManager.getPackageInfo(app.packageName, 0).versionName }.getOrNull()
+        val language = PrefsPlaceLanguageStore(app)
+        val online = PlatformServices.onlineGeocoder(app.networkPolicy, app.onlineSearchSettings, version) {
+            OnlineSearch.photonLanguage(language.preference, Locale.getDefault())
+        }
+        CarSearch(Dispatchers.IO, DirectoryInstalledRegions(File(app.filesDir, "maps-core")), CoMapsSearchBackend(app), app.coreLock, online)
+    }
     private var map: CarMap? = null
     private var reported = false
 
@@ -91,10 +108,30 @@ class CarSession : Session(), CarActions {
     }
 
     override fun onCreateScreen(intent: Intent): Screen {
-        val home = CarHomeScreen(carContext, this)
-        if (guidance() == null) return home
+        val home = CarHomeScreen(carContext, this, templates)
+        val asked = screenFor(intent)
+        if (asked == null && guidance() == null) return home
         carContext.getCarService(ScreenManager::class.java).push(home)
+        if (asked != null) return asked
         return CarDriveScreen(carContext, this, templates)
+    }
+
+    /** "Navigate to…" said to the car's assistant, or a place sent by another app while we are already open. */
+    override fun onNewIntent(intent: Intent) {
+        val asked = screenFor(intent) ?: return
+        val screens = carContext.getCarService(ScreenManager::class.java)
+        screens.popToRoot()
+        screens.push(asked)
+    }
+
+    /** A new destination replaces the trip in progress; a search in words does not interrupt it. */
+    private fun screenFor(intent: Intent): Screen? = when (val link = LinkHandler.classify(intent.dataString, null)) {
+        is LinkOutcome.ShowPlace -> {
+            if (guidance() != null) stop()
+            CarRouteScreen(carContext, this, templates, link.point, link.toPlaceInfo().name)
+        }
+        is LinkOutcome.Search -> if (guidance() == null) CarSearchScreen(carContext, this, templates, link.query) else null
+        else -> null
     }
 
     override fun onCarConfigurationChanged(newConfiguration: Configuration) {
@@ -102,7 +139,10 @@ class CarSession : Session(), CarActions {
     }
 
     private fun connect() {
-        val drawn = CarMap(carContext, this, lifecycleScope, app.navScreen)
+        val drawn = CarMap(
+            carContext, this, lifecycleScope, app.navScreen, app.trafficProvider,
+            trafficWanted = { app.trafficProvider.enabled && app.trafficSettings.mapLayer },
+        )
         map = drawn
         lifecycle.addObserver(drawn)
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(drawn)
@@ -164,16 +204,42 @@ class CarSession : Session(), CarActions {
 
     override suspend fun places(limit: Int): List<CarPlace> {
         val near = position()
-        return withContext(Dispatchers.IO) {
-            runCatching {
-                val service = openPlacesService(app)
-                try {
-                    CarPlaces.load(service, near, limit)
-                } finally {
-                    service.close()
-                }
-            }.getOrDefault(emptyList())
-        }
+        return withPlaces(emptyList()) { CarPlaces.load(it, near, limit) }
+    }
+
+    private suspend fun <T> withPlaces(otherwise: T, use: (PlacesService) -> T): T = withContext(Dispatchers.IO) {
+        runCatching {
+            val service = openPlacesService(app)
+            try {
+                use(service)
+            } finally {
+                service.close()
+            }
+        }.getOrDefault(otherwise)
+    }
+
+    override suspend fun search(query: String, limit: Int, submitted: Boolean) = finder.text(query, position(), limit, submitted)
+
+    override suspend fun category(name: String, limit: Int) = finder.category(name, position(), limit)
+
+    override suspend fun recentSearches(limit: Int): List<String> =
+        if (PrefsHistorySettings(app).enabled) withPlaces(emptyList()) { it.recentSearches(limit) } else emptyList()
+
+    override suspend fun rememberSearch(query: String) {
+        // The screen that asks may close at once; the write is short and must finish.
+        if (PrefsHistorySettings(app).enabled) withContext(NonCancellable) { withPlaces(Unit) { it.addSearch(query) } }
+    }
+
+    override fun distance(meters: Double) = CarDistance.of(meters, units())
+
+    private fun units() = VoiceModule.settings(app).settings.value.units.resolve(Locale.getDefault())
+
+    override fun zoom(levels: Double) {
+        map?.zoom(levels)
+    }
+
+    override fun recenter() {
+        map?.recenter()
     }
 
     override suspend fun drive(from: LatLon, to: LatLon): String? {
@@ -187,7 +253,7 @@ class CarSession : Session(), CarActions {
     }
 
     override fun guidance(): CarGuidance? =
-        CarGuidance.of(app.navScreen.ui.value, VoiceModule.settings(app).settings.value.units.resolve(Locale.getDefault()))
+        CarGuidance.of(app.navScreen.ui.value, units())
 
     override fun stop() = app.navScreen.stop()
 

@@ -1,5 +1,10 @@
 package com.qtekfun.ultimatemaps.auto
 
+import android.os.Looper
+import androidx.car.app.model.SearchTemplate
+import com.qtekfun.ultimatemaps.search.PlaceCategory
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 import androidx.car.app.OnDoneCallback
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.MessageTemplate
@@ -55,6 +60,27 @@ private class FakeActions : CarActions {
     override fun guidance() = now
     override fun stop() { stops++ }
     override fun setVoice(on: Boolean) { voice = on }
+
+    var found: CarFound = CarFound.Hits(emptyList())
+    var recents = listOf("museum")
+    val searches = mutableListOf<Pair<String, Boolean>>()
+    val categories = mutableListOf<String>()
+    val remembered = mutableListOf<String>()
+    var zoomed = 0.0
+    var recentred = 0
+    override suspend fun search(query: String, limit: Int, submitted: Boolean): CarFound {
+        searches += query to submitted
+        return found
+    }
+    override suspend fun category(name: String, limit: Int): CarFound {
+        categories += name
+        return found
+    }
+    override suspend fun recentSearches(limit: Int) = recents.take(limit)
+    override suspend fun rememberSearch(query: String) { remembered += query }
+    override fun distance(meters: Double) = CarDistance.of(meters, DistanceUnits.METRIC)
+    override fun zoom(levels: Double) { zoomed += levels }
+    override fun recenter() { recentred++ }
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -76,7 +102,7 @@ class CarScreensTest {
 
     @Test
     fun `home lists the places and a tap calculates the route from where the car is`() {
-        val rows = assertNotNull(list(CarHomeScreen(car, actions)).singleList).items.map { assertIs<Row>(it) }
+        val rows = assertNotNull(list(CarHomeScreen(car, actions, templates)).singleList).items.map { assertIs<Row>(it) }
         assertEquals(listOf("Home", "Beach"), rows.map { it.title.toString() })
 
         click(rows[1].onClickDelegate)
@@ -89,13 +115,13 @@ class CarScreensTest {
     @Test
     fun `an empty home says how to fill it`() {
         actions.saved = emptyList()
-        val items = assertNotNull(list(CarHomeScreen(car, actions)).singleList)
+        val items = assertNotNull(list(CarHomeScreen(car, actions, templates)).singleList)
         assertTrue(items.items.isEmpty())
         assertNotNull(items.noItemsMessage)
     }
 
     private fun route(): Pair<CarRouteScreen, () -> MessageTemplate> {
-        val screen = CarRouteScreen(car, actions, LatLon(41.0, -4.0), "Beach")
+        val screen = CarRouteScreen(car, actions, templates, LatLon(41.0, -4.0), "Beach")
         ScreenController(screen).moveToState(Lifecycle.State.RESUMED)
         return screen to { assertIs<MessageTemplate>(assertIs<MapWithContentTemplate>(screen.onGetTemplate()).contentTemplate) }
     }
@@ -136,6 +162,76 @@ class CarScreensTest {
         assertEquals(false, actions.voice)
         click(strip[1].onClickDelegate)
         assertEquals(1, actions.stops)
+    }
+
+    private val pushed get() = assertIs<TestScreenManager>(car.getCarService(ScreenManager::class.java)).screensPushed.last()
+
+    private fun <T : androidx.car.app.Screen> T.shown(): T = also { ScreenController(it).moveToState(Lifecycle.State.RESUMED) }
+
+    private fun rows(items: androidx.car.app.model.ItemList?) = assertNotNull(items).items.map { assertIs<Row>(it) }
+
+    private fun CarSearchScreen.template() = assertIs<SearchTemplate>(onGetTemplate())
+
+    private fun write(screen: CarSearchScreen, text: String, submit: Boolean) {
+        val box = screen.template().searchCallbackDelegate
+        if (submit) box.sendSearchSubmitted(text, object : OnDoneCallback {}) else box.sendSearchTextChanged(text, object : OnDoneCallback {})
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+    }
+
+    @Test
+    fun `searching lists what was found with its distance, and a tap goes there and is remembered`() {
+        actions.found = CarFound.Hits(listOf(CarHit("Prado", LatLon(40.41, -3.69), "Paseo del Prado", 1_500.0)))
+        val screen = CarSearchScreen(car, actions, templates).shown()
+        assertEquals(listOf("museum"), rows(screen.template().itemList).map { it.title.toString() })
+
+        write(screen, "pra", submit = false)
+        write(screen, "prado", submit = true)
+        assertEquals(listOf("pra" to false, "prado" to true), actions.searches)
+        val row = rows(screen.template().itemList).single()
+        assertEquals("Prado", row.title.toString())
+        assertTrue(row.texts.single().toString().contains("Paseo del Prado"))
+
+        click(row.onClickDelegate)
+        assertIs<CarRouteScreen>(pushed).shown()
+        assertEquals(LatLon(40.41, -3.69), actions.drives.single().second)
+        assertEquals(listOf("prado"), actions.remembered)
+    }
+
+    @Test
+    fun `a search that finds nothing says why, and a recent one is searched at once`() {
+        actions.found = CarFound.NoMaps
+        val screen = CarSearchScreen(car, actions, templates).shown()
+        click(rows(screen.template().itemList).single().onClickDelegate)
+        val again = assertIs<CarSearchScreen>(pushed).shown()
+        assertEquals(listOf("museum" to true), actions.searches)
+        assertEquals("museum", again.template().initialSearchText)
+        assertEquals("Download a region to search offline.", again.template().itemList?.noItemsMessage.toString())
+    }
+
+    @Test
+    fun `nearby offers fuel first and lists the nearest`() {
+        actions.found = CarFound.Hits(listOf(CarHit("Station", LatLon(40.0, -3.1), null, 300.0)))
+        val menu = assertIs<MapWithContentTemplate>(CarCategoriesScreen(car, actions, templates).shown().onGetTemplate())
+        val first = rows(assertIs<ListTemplate>(menu.contentTemplate).singleList).first()
+        assertEquals("Fuel", first.title.toString())
+        click(first.onClickDelegate)
+        val near = assertIs<CarNearbyScreen>(pushed).shown()
+        assertEquals(listOf("fuel"), actions.categories)
+        val list = assertIs<ListTemplate>(assertIs<MapWithContentTemplate>(near.onGetTemplate()).contentTemplate)
+        assertEquals("Station", rows(list.singleList).single().title.toString())
+        assertEquals(PlaceCategory.entries.toSet(), CarCategoriesScreen.ORDER.toSet())
+    }
+
+    @Test
+    fun `the buttons on the map move it`() {
+        val strip = mapButtons(actions, templates).actions.map { assertIs<androidx.car.app.model.Action>(it) }
+        assertEquals(androidx.car.app.model.Action.PAN, strip[0])
+        click(strip[1].onClickDelegate)
+        click(strip[2].onClickDelegate)
+        assertEquals(1, actions.recentred)
+        assertEquals(1.0, actions.zoomed)
+        click(strip[3].onClickDelegate)
+        assertEquals(0.0, actions.zoomed)
     }
 
     @Test

@@ -6,4 +6,6 @@
     <string name="car_calculating">Calculando la ruta</string>
     <string name="car_need_permission">La app necesita el permiso de ubicación para guiarte. Concédelo en el móvil con el coche parado.</string>
     <string name="car_allow">Permitir</string>
+    <string name="car_search">Buscar</string>
+    <string name="car_nearby">Cerca de aquí</string>
 </resources>

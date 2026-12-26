@@ -238,6 +238,19 @@ class MapLibreEngine(
         }
     }
 
+    /** Moves the view by hand, for a screen whose gestures do not reach the map view (the car): the content follows the finger. */
+    fun panBy(dx: Float, dy: Float) {
+        map?.scrollBy(dx, dy)
+    }
+
+    /** Zooms by [levels] around ([x], [y]) in pixels, or around the centre. */
+    fun zoomBy(levels: Double, x: Float? = null, y: Float? = null) {
+        val m = map ?: return
+        val step = if (x == null || y == null) CameraUpdateFactory.zoomBy(levels)
+        else CameraUpdateFactory.zoomBy(levels, android.graphics.Point(x.toInt(), y.toInt()))
+        m.moveCamera(step)
+    }
+
     override fun resetNorth() {
         val m = map ?: return
         val p = m.cameraPosition

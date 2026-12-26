@@ -6,4 +6,6 @@
     <string name="car_calculating">Calculating the route</string>
     <string name="car_need_permission">The app needs the location permission to guide you. Allow it on the phone while parked.</string>
     <string name="car_allow">Allow</string>
+    <string name="car_search">Search</string>
+    <string name="car_nearby">Nearby</string>
 </resources>

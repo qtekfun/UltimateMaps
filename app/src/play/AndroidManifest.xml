@@ -12,6 +12,15 @@
         <!-- 7: a list next to our own map (MapWithContentTemplate). The level comes from the Android Auto app, not from the car. -->
         <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="7" />
 
+        <!-- "Navigate to…" said to the assistant in the car. The phone's activity is where Android Auto looks for it. -->
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="androidx.car.app.action.NAVIGATE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="geo" />
+            </intent-filter>
+        </activity>
+
         <!-- Exported because the Android Auto app binds to it; CarService only accepts Google's hosts (HostValidator). -->
         <service
             android:name=".auto.CarService"

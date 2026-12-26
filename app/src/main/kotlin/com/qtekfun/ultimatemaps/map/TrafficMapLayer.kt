@@ -35,6 +35,7 @@ class TrafficMapLayer(
     private var viewport: Viewport? = null
     private var shown: List<Long> = emptyList()
     private var job: Job? = null
+    private var again = false
     private var ticker: Job? = null
 
     /** Starts the periodic look. Call once, from the main thread. */
@@ -43,7 +44,7 @@ class TrafficMapLayer(
         ticker = scope.launch {
             while (true) {
                 delay(refreshMs)
-                if (wanted() || shown.isNotEmpty()) schedule(0)
+                if (wanted() || shown.isNotEmpty()) look(0)
             }
         }
     }
@@ -56,31 +57,48 @@ class TrafficMapLayer(
     }
 
     /** The owner changed something that decides what is shown (the map button): decide again now, without the debounce. */
-    fun refresh() = schedule(0)
+    fun refresh() {
+        job?.cancel()
+        job = null
+        look(0)
+    }
 
-    /** The camera stopped at [bounds] / [zoom]. Cheap when the layer is off and nothing is drawn. */
+    /**
+     * The camera stopped at [bounds] / [zoom]. Cheap when the layer is off and nothing is drawn. While guiding this comes about once a
+     * second, so a look already on its way is never put off: it uses the newest view when it starts, and one more follows if the view
+     * changed meanwhile.
+     */
     fun onViewport(bounds: GeoBounds, zoom: Double) {
         viewport = Viewport(bounds, zoom)
         if (!wanted() && shown.isEmpty()) return
-        schedule(debounceMs)
+        look(debounceMs)
     }
 
-    private fun schedule(delayMs: Long) {
-        job?.cancel()
-        val vp = viewport ?: return
+    private fun look(delayMs: Long) {
+        again = true
+        if (job?.isActive == true) return
         job = scope.launch {
-            if (delayMs > 0) delay(delayMs)
-            // Reading, comparing and building the GeoJSON all happen off the main thread; only [render] runs on it.
-            val frame = if (!wanted()) Frame(emptyList(), FlowGeoJson.EMPTY) else withContext(io) {
-                read(vp)?.let { Frame(it, FlowGeoJson.of(it)) }
+            var wait = delayMs
+            while (again) {
+                if (wait > 0) delay(wait)
+                again = false
+                viewport?.let { draw(it) }
+                wait = debounceMs
             }
-            // A failed read keeps the picture the owner already has; only "off" or "too far out" clear it.
-            val result = frame ?: if (wanted() && vp.zoom >= FlowLines.MIN_MAP_ZOOM) return@launch else Frame(emptyList(), FlowGeoJson.EMPTY)
-            val keys = result.lines.map { it.level.toLong() shl 40 xor (it.points.size.toLong() shl 32) xor it.points.first().lat.toBits() }
-            if (keys != shown) {
-                shown = keys
-                render(result.geoJson)
-            }
+        }
+    }
+
+    private suspend fun draw(vp: Viewport) {
+        // Reading, comparing and building the GeoJSON all happen off the main thread; only [render] runs on it.
+        val frame = if (!wanted()) Frame(emptyList(), FlowGeoJson.EMPTY) else withContext(io) {
+            read(vp)?.let { Frame(it, FlowGeoJson.of(it)) }
+        }
+        // A failed read keeps the picture the owner already has; only "off" or "too far out" clear it.
+        val result = frame ?: if (wanted() && vp.zoom >= FlowLines.MIN_MAP_ZOOM) return else Frame(emptyList(), FlowGeoJson.EMPTY)
+        val keys = result.lines.map { it.level.toLong() shl 40 xor (it.points.size.toLong() shl 32) xor it.points.first().lat.toBits() }
+        if (keys != shown) {
+            shown = keys
+            render(result.geoJson)
         }
     }
 
