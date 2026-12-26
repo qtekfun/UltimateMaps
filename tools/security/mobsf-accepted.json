@@ -1,0 +1,10 @@
+{
+  "high": {
+    "certificate: Missing Code Signing certificate": "CI scans the release build before it is signed; the release workflow signs it."
+  },
+  "permission": {
+    "android.permission.ACCESS_COARSE_LOCATION": "Shows the approximate position on the map.",
+    "android.permission.ACCESS_FINE_LOCATION": "Position on the map and guidance.",
+    "android.permission.POST_NOTIFICATIONS": "Guidance and downloads."
+  }
+}

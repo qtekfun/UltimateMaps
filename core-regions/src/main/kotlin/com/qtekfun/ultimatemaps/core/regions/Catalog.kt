@@ -256,9 +256,10 @@ class RegionCatalog(
     companion object {
         const val SCHEMA = 1
         private val COMAPS_ID_RE = Regex("[^/\\\\\\p{Cntrl}]{1,150}")
-        private val ID_RE = Regex("[A-Za-z0-9_.-]{1,100}")
+        // Ids, versions and file names become folders and files: never "." or "..".
+        private val ID_RE = Regex("(?!\\.)[A-Za-z0-9_.-]{1,100}")
         private val SHA256_RE = Regex("[0-9a-f]{64}")
-        private val FILE_RE = Regex("[A-Za-z0-9_.-]{1,120}")
+        private val FILE_RE = Regex("(?!\\.)[A-Za-z0-9_.-]{1,120}")
 
         /** Parses catalog JSON. Relative asset URLs are resolved against [baseUrl]. */
         fun parse(json: String, baseUrl: String? = null): RegionCatalog = try {
