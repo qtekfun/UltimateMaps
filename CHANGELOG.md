@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.3] - 2026-12-26
+
+### Changed
+- The name under the icon follows the phone's language: Mapas in Spanish, and also in the other languages of the app.
+
 ## [1.1.0-rc.2] - 2026-12-26
 
 ### Fixed

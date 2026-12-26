@@ -98,4 +98,5 @@
     <string name="regions_notification_queued">%1$d altri in attesa</string>
     <string name="regions_pause">Pausa</string>
     <string name="search_number_missing">I dati della mappa non hanno il numero %1$s lì, quindi vengono mostrate le vie corrispondenti.</string>
+    <string name="launcher_name">Mappe</string>
 </resources>
