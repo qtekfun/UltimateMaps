@@ -49,6 +49,17 @@ class TrafficMapLayerTest {
         assertEquals(1, draws.size, "same picture")
     }
 
+    @Test fun `a camera that never rests still gets its traffic`() = runTest {
+        val draws = mutableListOf<String>()
+        val layer = layer(draws)
+        repeat(10) { // guiding: a new view before every debounce ends
+            layer.onViewport(madrid, 12.0 + it / 100.0)
+            advanceTimeBy(60); runCurrent()
+        }
+        assertEquals(1, draws.size)
+        assertTrue(asked in 2..6, "asked $asked times")
+    }
+
     @Test fun `off it asks nothing and draws nothing`() = runTest {
         on = false
         val draws = mutableListOf<String>()

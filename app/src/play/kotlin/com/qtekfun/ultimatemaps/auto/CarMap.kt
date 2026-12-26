@@ -11,19 +11,23 @@ import androidx.car.app.SurfaceContainer
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.qtekfun.ultimatemaps.core.geo.LatLon
+import com.qtekfun.ultimatemaps.core.geo.distanceTo
 import com.qtekfun.ultimatemaps.core.map.CameraPadding
 import com.qtekfun.ultimatemaps.core.map.CameraState
 import com.qtekfun.ultimatemaps.core.map.CameraStateStore
 import com.qtekfun.ultimatemaps.core.map.MapTheme
 import com.qtekfun.ultimatemaps.core.nav.NavState
 import com.qtekfun.ultimatemaps.core.nav.RouteGeometry
+import com.qtekfun.ultimatemaps.core.traffic.TrafficProvider
 import com.qtekfun.ultimatemaps.map.MapFiles
 import com.qtekfun.ultimatemaps.map.MapLibreEngine
 import com.qtekfun.ultimatemaps.map.PrefsCameraStateStore
+import com.qtekfun.ultimatemaps.map.TrafficMapLayer
 import com.qtekfun.ultimatemaps.nav.NavCamera
 import com.qtekfun.ultimatemaps.nav.NavPoseDriver
 import com.qtekfun.ultimatemaps.nav.NavScreenController
 import com.qtekfun.ultimatemaps.nav.NavUi
+import kotlin.math.log2
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,6 +45,8 @@ class CarMap(
     private val owner: LifecycleOwner,
     private val scope: CoroutineScope,
     private val screen: NavScreenController,
+    private val traffic: TrafficProvider,
+    private val trafficWanted: () -> Boolean,
 ) : SurfaceCallback, DefaultLifecycleObserver {
     private val files = MapFiles(car.applicationContext)
     private val camera = NavCamera()
@@ -52,6 +58,11 @@ class CarMap(
     private var pose: NavPoseDriver? = null
     private var opening: Job? = null
     private var frames: Job? = null
+    private var trafficLayer: TrafficMapLayer? = null
+
+    /** The driver moved the map: it stays there until they recentre it or, while guiding, for [FREE_MILLIS]. */
+    private var free = false
+    private var backToCar: Job? = null
 
     private var width = 0
     private var height = 0
@@ -82,6 +93,11 @@ class CarMap(
             presentation = window
             engine = map
             pose = NavPoseDriver(map)
+            free = false
+            val lines = TrafficMapLayer(scope, Dispatchers.IO, traffic, trafficWanted, map::showTraffic)
+            trafficLayer = lines
+            map.setViewportListener(lines::onViewport)
+            lines.start()
             revision = NONE
             easePending = true
             lastNav = null
@@ -104,14 +120,59 @@ class CarMap(
         engine?.setTheme(theme())
     }
 
+    override fun onScroll(distanceX: Float, distanceY: Float) {
+        val map = engine ?: return
+        moveByHand()
+        map.panBy(-distanceX, -distanceY)
+    }
+
+    override fun onScale(focusX: Float, focusY: Float, scaleFactor: Float) {
+        val map = engine ?: return
+        if (scaleFactor <= 0f) return
+        moveByHand()
+        // The host sends a negative focus when it does not know it.
+        val known = focusX >= 0 && focusY >= 0
+        map.zoomBy(log2(scaleFactor.toDouble()), focusX.takeIf { known }, focusY.takeIf { known })
+    }
+
+    /** The zoom buttons. */
+    fun zoom(levels: Double) {
+        val map = engine ?: return
+        moveByHand()
+        map.zoomBy(levels)
+    }
+
+    /** Back to the car. */
+    fun recenter() {
+        backToCar?.cancel()
+        free = false
+        easePending = true
+        lastNav = null
+        if (screen.ui.value.active) render(screen.ui.value) else centre()
+    }
+
+    private fun moveByHand() {
+        free = true
+        pose?.release()
+        backToCar?.cancel()
+        backToCar = scope.launch {
+            delay(FREE_MILLIS)
+            if (screen.ui.value.active) recenter()
+        }
+    }
+
+    private fun centre() {
+        place?.let { engine?.animateTo(CameraState(it, IDLE_ZOOM, padding = covered())) }
+    }
+
     /** Where the car is while there is no trip. */
     fun showPlace(point: LatLon) {
-        val first = place == null
+        val moved = place?.let { it.distanceTo(point) >= FOLLOW_METERS } ?: true
         place = point
         val map = engine ?: return
         if (screen.ui.value.active) return
         map.showUserLocation(point)
-        if (first) map.animateTo(CameraState(point, IDLE_ZOOM, padding = covered()))
+        if (moved && !free) centre()
     }
 
     /** One snapshot of the trip: the line, the arrow and the camera. */
@@ -128,13 +189,16 @@ class CarMap(
             map.showRoute(line, fit = false)
             driver.setRoute(line.takeIf { it.size >= 2 }?.let(::RouteGeometry))
             map.setNavigating(true)
+            if (revision == NONE) free = false // a new trip starts at the car
             revision = nav.routeRevision
         }
         if (nav !== lastNav) {
             driver.onFix(nav, SystemClock.elapsedRealtime())
-            val target = camera.target(nav, mode3d = ui.view3d, screenHeightPx = height, covered = covered())
-            driver.retarget(target, transition = easePending, current = map.cameraState())
-            easePending = false
+            if (!free) {
+                val target = camera.target(nav, mode3d = ui.view3d, screenHeightPx = height, covered = covered())
+                driver.retarget(target, transition = easePending, current = map.cameraState())
+                easePending = false
+            }
             lastNav = nav
         }
         startFrames(driver)
@@ -145,6 +209,7 @@ class CarMap(
         driver.reset()
         camera.forget()
         if (revision != NONE) {
+            free = false
             map.clearRoute()
             map.setNavigating(false)
             map.setUserHeading(null)
@@ -152,10 +217,8 @@ class CarMap(
         revision = NONE
         lastNav = null
         easePending = true
-        place?.let {
-            map.showUserLocation(it)
-            map.animateTo(CameraState(it, IDLE_ZOOM, padding = covered()))
-        }
+        place?.let(map::showUserLocation)
+        if (!free) centre()
     }
 
     /** Glides the arrow and the camera between fixes; ends by itself when nothing moves. */
@@ -179,6 +242,9 @@ class CarMap(
     private fun release() {
         opening?.cancel()
         frames?.cancel()
+        backToCar?.cancel()
+        trafficLayer?.stop()
+        trafficLayer = null
         engine?.let {
             it.onPause(owner)
             it.onStop(owner)
@@ -204,6 +270,8 @@ class CarMap(
         private const val IDLE_ZOOM = 14.0
         private const val FRAME_MILLIS = 33L
         private const val NONE = -1
+        private const val FREE_MILLIS = 20_000L
+        private const val FOLLOW_METERS = 10.0
 
         /** What the host's cards cover of a [width] x [height] surface, given the rectangle it leaves free. */
         fun coveredPadding(width: Int, height: Int, left: Int, top: Int, right: Int, bottom: Int) = CameraPadding(

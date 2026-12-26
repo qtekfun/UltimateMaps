@@ -14,6 +14,7 @@ import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import androidx.car.app.navigation.model.MapController
 import androidx.car.app.navigation.model.MapWithContentTemplate
 import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -40,13 +41,44 @@ interface CarActions {
     fun guidance(): CarGuidance?
     fun stop()
     fun setVoice(on: Boolean)
+
+    /** [submitted]: the driver finished writing, so the optional online search may be asked too. */
+    suspend fun search(query: String, limit: Int, submitted: Boolean): CarFound
+    suspend fun category(name: String, limit: Int): CarFound
+
+    /** What was searched lately, on the phone or here; empty while the history is off. */
+    suspend fun recentSearches(limit: Int): List<String>
+    suspend fun rememberSearch(query: String)
+    fun distance(meters: Double): CarDistance
+
+    fun zoom(levels: Double)
+    fun recenter()
+}
+
+/** The buttons on the map itself. Without the pan one, a car with no touch screen could not move it. */
+internal fun mapButtons(actions: CarActions, templates: CarTemplates): ActionStrip {
+    fun button(glyph: CarGlyph, act: () -> Unit) = Action.Builder().setIcon(templates.glyph(glyph)).setOnClickListener(act).build()
+    return ActionStrip.Builder()
+        .addAction(Action.PAN)
+        .addAction(button(CarGlyph.RECENTER, actions::recenter))
+        .addAction(button(CarGlyph.ZOOM_IN) { actions.zoom(1.0) })
+        .addAction(button(CarGlyph.ZOOM_OUT) { actions.zoom(-1.0) })
+        .build()
 }
 
 /** A list or a message next to the map. */
-private fun overMap(content: Template): Template = MapWithContentTemplate.Builder().setContentTemplate(content).build()
+internal fun overMap(content: Template, actions: CarActions, templates: CarTemplates, strip: ActionStrip? = null): Template {
+    val b = MapWithContentTemplate.Builder().setContentTemplate(content)
+        .setMapController(MapController.Builder().setMapActionStrip(mapButtons(actions, templates)).build())
+    strip?.let(b::setActionStrip)
+    return b.build()
+}
+
+internal fun Screen.listLimit(): Int =
+    carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST)
 
 /** The first screen: where to? */
-class CarHomeScreen(car: CarContext, private val actions: CarActions) : Screen(car) {
+class CarHomeScreen(car: CarContext, private val actions: CarActions, private val templates: CarTemplates) : Screen(car) {
     private var places: List<CarPlace>? = null
 
     init {
@@ -54,7 +86,7 @@ class CarHomeScreen(car: CarContext, private val actions: CarActions) : Screen(c
             // Read again every time it is shown: a place may have been saved on the phone meanwhile.
             override fun onStart(owner: LifecycleOwner) {
                 lifecycleScope.launch {
-                    places = actions.places(car.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST))
+                    places = actions.places(listLimit())
                     invalidate()
                 }
             }
@@ -64,15 +96,26 @@ class CarHomeScreen(car: CarContext, private val actions: CarActions) : Screen(c
     override fun onGetTemplate(): Template {
         val list = ListTemplate.Builder()
             .setHeader(Header.Builder().setTitle(carContext.getString(R.string.launcher_name)).setStartHeaderAction(Action.APP_ICON).build())
-        val shown = places ?: return overMap(list.setLoading(true).build())
+        val shown = places ?: return overMap(list.setLoading(true).build(), actions, templates, buttons())
         val items = ItemList.Builder().setNoItemsMessage(carContext.getString(R.string.car_home_empty))
         shown.forEach { place ->
             items.addItem(Row.Builder().setTitle(label(place)).setBrowsable(true).setOnClickListener { open(place) }.build())
         }
-        return overMap(list.setSingleList(items.build()).build())
+        return overMap(list.setSingleList(items.build()).build(), actions, templates, buttons())
     }
 
-    private fun open(place: CarPlace) = screenManager.push(CarRouteScreen(carContext, actions, place.point, label(place)))
+    private fun buttons() = ActionStrip.Builder()
+        .addAction(
+            Action.Builder().setIcon(templates.glyph(CarGlyph.SEARCH)).setTitle(carContext.getString(R.string.car_search))
+                .setOnClickListener { screenManager.push(CarSearchScreen(carContext, actions, templates)) }.build(),
+        )
+        .addAction(
+            Action.Builder().setTitle(carContext.getString(R.string.car_nearby))
+                .setOnClickListener { screenManager.push(CarCategoriesScreen(carContext, actions, templates)) }.build(),
+        )
+        .build()
+
+    private fun open(place: CarPlace) = screenManager.push(CarRouteScreen(carContext, actions, templates, place.point, label(place)))
 
     private fun label(place: CarPlace): String = when (place.slot) {
         SpecialSlot.HOME -> carContext.getString(R.string.quick_home)
@@ -85,6 +128,7 @@ class CarHomeScreen(car: CarContext, private val actions: CarActions) : Screen(c
 class CarRouteScreen(
     car: CarContext,
     private val actions: CarActions,
+    private val templates: CarTemplates,
     private val destination: LatLon,
     private val title: String,
 ) : Screen(car) {
@@ -120,9 +164,10 @@ class CarRouteScreen(
     override fun onGetTemplate(): Template {
         val header = Header.Builder().setTitle(title).setStartHeaderAction(Action.BACK).build()
         val text = problem ?: return overMap(
-            MessageTemplate.Builder(carContext.getString(R.string.car_calculating)).setHeader(header).setLoading(true).build(),
+            MessageTemplate.Builder(carContext.getString(R.string.car_calculating)).setHeader(header).setLoading(true).build(), actions, templates,
         )
-        return overMap(MessageTemplate.Builder(text).setHeader(header).addAction(if (needsPermission) allow() else retry()).build())
+        val message = MessageTemplate.Builder(text).setHeader(header).addAction(if (needsPermission) allow() else retry()).build()
+        return overMap(message, actions, templates)
     }
 
     private fun retry() = Action.Builder().setTitle(carContext.getString(R.string.voice_retry)).setOnClickListener(::calculate).build()
@@ -138,7 +183,7 @@ class CarRouteScreen(
 /** Guiding: the next maneuver, the arrival time, mute and stop, over the map. */
 class CarDriveScreen(car: CarContext, private val actions: CarActions, private val templates: CarTemplates) : Screen(car) {
     override fun onGetTemplate(): Template {
-        val template = NavigationTemplate.Builder().setBackgroundColor(CARD)
+        val template = NavigationTemplate.Builder().setBackgroundColor(CARD).setMapActionStrip(mapButtons(actions, templates))
         val g = actions.guidance() ?: return template.setActionStrip(ActionStrip.Builder().addAction(stop()).build()).build()
         template.setNavigationInfo(templates.navigationInfo(g))
         templates.travelEstimate(g)?.let(template::setDestinationTravelEstimate)

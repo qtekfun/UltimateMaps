@@ -1,0 +1,7 @@
+En el coche (Android Auto):
+- Busca un destino, con el teclado o por voz.
+- Cerca de aquí: gasolineras, aparcamientos, restaurantes y más.
+- Mueve el mapa y acércalo.
+- Tráfico en el mapa del coche.
+
+También: el tráfico podía dejar de actualizarse durante la navegación.

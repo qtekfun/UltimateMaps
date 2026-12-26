@@ -4,6 +4,22 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.4] - 2026-12-26
+
+### Added
+- **Android Auto: search for a destination** with the car's keyboard or by voice, with the distance to each place and your recent searches. It uses the downloaded maps, and the optional online search if you turned it on.
+- **Android Auto: Nearby**, with fuel, parking, restaurants and the other categories, nearest first.
+- **Android Auto: move and zoom the map**, with a button to go back to the car. While guiding it goes back by itself after 20 seconds.
+- **Android Auto: live traffic on the car's map**, with the same switch and key as on the phone.
+- A place or a "navigate to" sent by the assistant or another app opens in the car.
+
+### Fixed
+- Live traffic could stay without refreshing while navigating, because each movement of the map put it off again.
+
+### Tested and not tested
+- Tested: unit tests of the new screens, the search and the traffic refresh. The first version of the car screens worked in a real car.
+- Not tested yet: these new functions in a car.
+
 ## [1.1.0-rc.3] - 2026-12-26
 
 ### Changed

@@ -1,0 +1,7 @@
+In the car (Android Auto):
+- Search for a destination, by keyboard or voice.
+- Nearby: fuel, parking, restaurants and more.
+- Move and zoom the map.
+- Live traffic on the car's map.
+
+Also fixed: live traffic could stop refreshing while navigating.

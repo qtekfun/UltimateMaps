@@ -20,7 +20,7 @@ An Android maps and navigation app that is **offline and private**: map, search 
 
 ## What it does not do (yet)
 
-Motorcycle profile and curvy routes, Nextcloud sync. Android Auto is an experiment, only in the `play` build: it has not been tried in a car yet. Long routes (hundreds of kilometres across many regions) take 20 to 40 seconds to calculate, and can return "route not found" when the regions along the way are not installed. See `docs/mapas-05-roadmap.md`.
+Motorcycle profile and curvy routes, Nextcloud sync. Android Auto is an experiment, only in the `play` build: it works in a real car, but Android Auto only shows it when it is installed as if from Google Play. Long routes (hundreds of kilometres across many regions) take 20 to 40 seconds to calculate, and can return "route not found" when the regions along the way are not installed. See `docs/mapas-05-roadmap.md`.
 
 ## Data
 
