@@ -1,0 +1,1 @@
+Android Auto: la app ya no se cierra al conectar el coche con una ruta en marcha, ni cuando otra app empieza a guiar.

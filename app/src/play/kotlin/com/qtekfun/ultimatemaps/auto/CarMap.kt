@@ -246,6 +246,7 @@ class CarMap(
         trafficLayer?.stop()
         trafficLayer = null
         engine?.let {
+            it.setViewportListener(null) // stopping the map reports its view once more, and that would wake the traffic layer up
             it.onPause(owner)
             it.onStop(owner)
             it.close()

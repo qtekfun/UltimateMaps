@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.6] - 2026-12-27
+
+### Fixed
+- **Android Auto: the app closed when the car connected with a route already in progress.** The car now opens on the guidance.
+- Android Auto: the app could close when another app took over the guidance in the car.
+- Android Auto: the live traffic of the car's map could keep refreshing after the car disconnected.
+
+### Tested and not tested
+- Tested: a new test repeats the connection to a car with a route in progress; it failed before and passes now.
+- Not tested yet: this version in a real car.
+
 ## [1.1.0-rc.5] - 2026-12-27
 
 ### Security

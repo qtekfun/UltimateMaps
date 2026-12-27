@@ -148,13 +148,18 @@ class CarSession : Session(), CarActions {
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(drawn)
         carContext.getCarService(NavigationManager::class.java).setNavigationManagerCallback(object : NavigationManagerCallback {
             // Another app starts guiding in the car: two voices at once would be worse than none.
-            override fun onStopNavigation() = stop()
+            override fun onStopNavigation() {
+                reported = false // the library already took the trip as ended: reporting it again without a new start throws
+                stop()
+            }
+
             override fun onAutoDriveEnabled() {
                 simulate = true
             }
         })
         lifecycleScope.launch { app.navScreen.ui.collect { drawn.render(it) } }
-        lifecycleScope.launch {
+        // Posted, not run now: the library adds the first screen after this, and a trip already in progress needs it.
+        lifecycleScope.launch(Dispatchers.Main) {
             var shown: CarGuidance? = null
             app.navScreen.ui.collect {
                 val now = guidance()
@@ -184,7 +189,11 @@ class CarSession : Session(), CarActions {
         } else {
             if (!reported) manager.navigationStarted()
             reported = true
-            manager.updateTrip(templates.trip(now))
+            try {
+                manager.updateTrip(templates.trip(now))
+            } catch (_: IllegalStateException) {
+                reported = false // another app took over the guidance just now; its callback to us is on the way
+            }
         }
         if (driving) {
             screens.top.invalidate()

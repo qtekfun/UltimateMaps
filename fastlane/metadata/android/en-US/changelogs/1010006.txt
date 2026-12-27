@@ -1,0 +1,1 @@
+Android Auto: the app no longer closes when you connect to the car with a route in progress, or when another app takes over the guidance.
