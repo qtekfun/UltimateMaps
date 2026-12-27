@@ -1,0 +1,1 @@
+Android Auto: al llegar, el coche vuelve solo a la lista de sitios, y hay un botón «Nueva ruta».

@@ -8,4 +8,5 @@
     <string name="car_allow">Allow</string>
     <string name="car_search">Search</string>
     <string name="car_nearby">Nearby</string>
+    <string name="car_new_route">New route</string>
 </resources>

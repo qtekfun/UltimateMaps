@@ -4,6 +4,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.9] - 2026-12-27
+
+### Fixed
+- **Android Auto: after arriving, the car stayed on "You have arrived"** until "Done" was pressed on the phone. It now goes back to the list of places by itself after 10 seconds, and there is a "New route" button to do it at once.
+
+### Tested and not tested
+- Tested: a new test arrives, waits, and starts another route in the car session.
+- Not tested yet: this version in a real car.
+
 ## [1.1.0-rc.8] - 2026-12-27
 
 ### Added

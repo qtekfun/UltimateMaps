@@ -1,0 +1,1 @@
+Android Auto: after arriving, the car goes back to the list of places by itself, and there is a "New route" button.
