@@ -19,7 +19,9 @@ import com.qtekfun.ultimatemaps.core.routing.RouteOptions
 import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
 import com.qtekfun.ultimatemaps.core.routing.TurnType
+import com.qtekfun.ultimatemaps.nav.NavPhase
 import java.time.Duration
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -113,6 +115,33 @@ class CarSessionTest {
         app.navScreen.stop()
         settle()
         assertIs<CarHomeScreen>(car.getCarService(ScreenManager::class.java).top)
+    }
+
+    @Test
+    fun `after the arrival the car goes back to the places by itself and takes another route`() {
+        val app = ApplicationProvider.getApplicationContext<MapasApp>()
+        val line = listOf(LatLon(40.4, -3.7), LatLon(40.4002, -3.7), LatLon(40.4004, -3.7))
+        val short = RoutePlan(line, 44.0, 5.0, RouteGuidance(listOf(Maneuver(2, TurnType.ARRIVE))))
+        open(Intent(Intent.ACTION_MAIN))
+        val screens = car.getCarService(ScreenManager::class.java)
+        assertTrue(app.navScreen.begin(short, emptyList(), NavTrip(RoutingProfile.CAR, RouteOptions()), true))
+        for (i in 0 until 100) {
+            if (app.navScreen.ui.value.phase == NavPhase.ARRIVED) break
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+            Thread.sleep(100)
+        }
+        assertEquals(NavPhase.ARRIVED, app.navScreen.ui.value.phase)
+        settle()
+        assertIs<CarDriveScreen>(screens.top)
+        top()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(12))
+        settle()
+        assertIs<CarHomeScreen>(screens.top)
+        assertTrue(app.navScreen.begin(short, emptyList(), NavTrip(RoutingProfile.CAR, RouteOptions()), true))
+        settle()
+        assertIs<CarDriveScreen>(screens.top)
+        app.navScreen.stop()
+        settle()
     }
 
     @Test

@@ -42,6 +42,7 @@ import com.qtekfun.ultimatemaps.voice.VoiceModule
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -82,6 +83,7 @@ class CarSession : Session(), CarActions {
     }
     private var map: CarMap? = null
     private var reported = false
+    private var leaving: Job? = null
 
     /** The desktop simulator and Google's reviewers ask for a simulated drive; a real car never does. */
     private var simulate = false
@@ -177,6 +179,15 @@ class CarSession : Session(), CarActions {
         val screens = carContext.getCarService(ScreenManager::class.java)
         val manager = carContext.getCarService(NavigationManager::class.java)
         val driving = screens.top is CarDriveScreen
+        if (now?.notice != CarNotice.ARRIVED) {
+            leaving?.cancel()
+        } else if (leaving?.isActive != true) {
+            // The host hides the buttons after a few seconds: without this the car stays on "you have arrived".
+            leaving = lifecycleScope.launch {
+                delay(ARRIVAL_MILLIS)
+                if (guidance()?.notice == CarNotice.ARRIVED) stop()
+            }
+        }
         if (now == null) {
             if (reported) manager.navigationEnded()
             reported = false
@@ -271,5 +282,8 @@ class CarSession : Session(), CarActions {
     private companion object {
         /** The host allows about one refresh a second. */
         const val REFRESH_MILLIS = 1_000L
+
+        /** How long "you have arrived" stays before the car goes back to the list of places. */
+        const val ARRIVAL_MILLIS = 10_000L
     }
 }

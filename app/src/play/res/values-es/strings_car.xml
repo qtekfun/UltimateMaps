@@ -8,4 +8,5 @@
     <string name="car_allow">Permitir</string>
     <string name="car_search">Buscar</string>
     <string name="car_nearby">Cerca de aquí</string>
+    <string name="car_new_route">Nueva ruta</string>
 </resources>

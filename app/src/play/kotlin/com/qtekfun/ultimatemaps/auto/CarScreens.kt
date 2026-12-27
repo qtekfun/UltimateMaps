@@ -191,8 +191,13 @@ class CarDriveScreen(car: CarContext, private val actions: CarActions, private v
         if (g.notice != CarNotice.ARRIVED) {
             strip.addAction(Action.Builder().setIcon(templates.voiceIcon(g.voiceOn)).setOnClickListener { actions.setVoice(!g.voiceOn) }.build())
         }
-        return template.setActionStrip(strip.addAction(stop()).build()).build()
+        val leave = if (g.notice == CarNotice.ARRIVED) newRoute() else stop()
+        return template.setActionStrip(strip.addAction(leave).build()).build()
     }
+
+    /** After the arrival there is nothing left to stop: the way out is the list of places, where the next trip starts. */
+    private fun newRoute() =
+        Action.Builder().setTitle(carContext.getString(R.string.car_new_route)).setOnClickListener(actions::stop).build()
 
     private fun stop() =
         Action.Builder().setTitle(carContext.getString(R.string.nav_notification_stop)).setOnClickListener(actions::stop).build()
