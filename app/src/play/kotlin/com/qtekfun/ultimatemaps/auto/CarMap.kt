@@ -11,25 +11,31 @@ import androidx.car.app.SurfaceContainer
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import com.qtekfun.ultimatemaps.MapasApp
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.geo.distanceTo
 import com.qtekfun.ultimatemaps.core.map.CameraPadding
 import com.qtekfun.ultimatemaps.core.map.CameraState
 import com.qtekfun.ultimatemaps.core.map.CameraStateStore
+import com.qtekfun.ultimatemaps.core.map.CompassMath
+import com.qtekfun.ultimatemaps.core.map.LocationFix
 import com.qtekfun.ultimatemaps.core.map.MapTheme
+import com.qtekfun.ultimatemaps.core.map.VehicleHeading
 import com.qtekfun.ultimatemaps.core.nav.NavState
 import com.qtekfun.ultimatemaps.core.nav.NavStatus
 import com.qtekfun.ultimatemaps.core.nav.RouteGeometry
-import com.qtekfun.ultimatemaps.core.traffic.TrafficProvider
+import com.qtekfun.ultimatemaps.location.AndroidHeadingSource
 import com.qtekfun.ultimatemaps.map.MapFiles
 import com.qtekfun.ultimatemaps.map.MapLibreEngine
 import com.qtekfun.ultimatemaps.map.PrefsCameraStateStore
-import com.qtekfun.ultimatemaps.map.TrafficMapLayer
 import com.qtekfun.ultimatemaps.nav.CruiseDetector
 import com.qtekfun.ultimatemaps.nav.NavCamera
 import com.qtekfun.ultimatemaps.nav.NavPoseDriver
 import com.qtekfun.ultimatemaps.nav.NavScreenController
 import com.qtekfun.ultimatemaps.nav.NavUi
+import com.qtekfun.ultimatemaps.nav.asDriven
+import com.qtekfun.ultimatemaps.voice.VoiceModule
+import kotlin.math.abs
 import kotlin.math.log2
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,7 +46,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Our own map on the car screen: the surface the host gives us becomes a virtual display with a window that holds a second map view.
- * It draws only the map, the route and the arrow; the instructions are the host's templates. The camera is its own (kept in
+ * It draws the map with the layers switched on for the phone, the route, the arrow and the warnings; the instructions are the host's templates. The camera is its own (kept in
  * memory), so the phone's last view is not touched. Main thread only.
  */
 class CarMap(
@@ -48,8 +54,7 @@ class CarMap(
     private val owner: LifecycleOwner,
     private val scope: CoroutineScope,
     private val screen: NavScreenController,
-    private val traffic: TrafficProvider,
-    private val trafficWanted: () -> Boolean,
+    private val app: MapasApp,
 ) : SurfaceCallback, DefaultLifecycleObserver {
     private val files = MapFiles(car.applicationContext)
     private val camera = NavCamera()
@@ -63,7 +68,13 @@ class CarMap(
     private var pose: NavPoseDriver? = null
     private var opening: Job? = null
     private var frames: Job? = null
-    private var trafficLayer: TrafficMapLayer? = null
+    private var layers: CarLayers? = null
+    private var notices: CarNoticeWindow? = null
+
+    private val heading = VehicleHeading()
+    private val compass = AndroidHeadingSource(app, place = { place })
+    private var compassOn = false
+    private var drawnHeading: Float? = null
 
     /** The driver moved the map: it stays there until they recentre it or, while guiding, for [FREE_MILLIS]. */
     private var free = false
@@ -90,19 +101,20 @@ class CarMap(
         opening = scope.launch {
             withContext(Dispatchers.IO) { runCatching { files.install() } } // the phone app may never have been opened
             val window = Presentation(car, created.display)
-            val map = MapLibreEngine(window.context, files, store, theme(), textureMode = true)
-            window.setContentView(map.view)
+            val map = MapLibreEngine(window.context, files, store, theme(), textureMode = true, hazardScale = HAZARD_SCALE)
+            val over = CarNoticeWindow(window.context, app)
+            over.cover(covered())
+            over.attach(window, map.view)
+            notices = over
             window.show()
             map.onStart(owner)
             map.onResume(owner)
             presentation = window
             engine = map
-            pose = NavPoseDriver(map)
+            pose = NavPoseDriver(map).also { it.deviceHeading = heading::standing }
+            startCompass()
             free = false
-            val lines = TrafficMapLayer(scope, Dispatchers.IO, traffic, trafficWanted, map::showTraffic)
-            trafficLayer = lines
-            map.setViewportListener(lines::onViewport)
-            lines.start()
+            layers = CarLayers(app, scope, map).also { it.start() }
             revision = NONE
             easePending = true
             lastNav = null
@@ -113,6 +125,7 @@ class CarMap(
     override fun onVisibleAreaChanged(visibleArea: Rect) {
         if (visibleArea.isEmpty) return
         visible = Rect(visibleArea)
+        notices?.cover(covered())
         lastNav = null // the camera centres in what is left free: plan it again
         render(screen.ui.value)
     }
@@ -124,9 +137,11 @@ class CarMap(
     /** Another app is on the car screen: nothing is drawn until ours comes back. */
     override fun onStop(owner: LifecycleOwner) {
         frames?.cancel()
+        stopCompass()
     }
 
     override fun onStart(owner: LifecycleOwner) {
+        if (engine != null) startCompass()
         lastNav = null
         render(screen.ui.value)
     }
@@ -181,13 +196,49 @@ class CarMap(
     }
 
     /** Where the car is while there is no trip. */
-    fun showPlace(point: LatLon) {
+    fun showPlace(fix: LocationFix) {
+        val point = fix.point
+        if (!screen.ui.value.active) heading.onCourse(fix.bearingDegrees, (fix.speedMps ?: 0f).toDouble())
         val moved = place?.let { it.distanceTo(point) >= FOLLOW_METERS } ?: true
         place = point
         val map = engine ?: return
         if (screen.ui.value.active) return
-        map.showUserLocation(point)
+        showArrow(map, point)
         if (moved && !free) centre()
+    }
+
+    /** The arrow outside a trip; the plain dot while nothing says which way the car faces. */
+    private fun showArrow(map: MapLibreEngine, point: LatLon) {
+        drawnHeading = heading.now()
+        map.setUserHeading(drawnHeading)
+        map.showUserLocation(point)
+    }
+
+    private fun startCompass() {
+        if (compassOn || !VoiceModule.settings(app).settings.value.compassArrow) return
+        compassOn = compass.start(::onCompass)
+    }
+
+    private fun stopCompass() {
+        if (compassOn) compass.stop()
+        compassOn = false
+        heading.onCompass(null)
+    }
+
+    /** Redrawing the map for every degree of noise is not worth it. */
+    private fun onCompass(degrees: Float) {
+        heading.onCompass(degrees)
+        val now = heading.now() ?: return
+        if (drawnHeading?.let { abs(CompassMath.delta(it, now)) < TURN_DEGREES } == true) return
+        val map = engine ?: return
+        if (screen.ui.value.active) {
+            val driver = pose ?: return
+            if (!driver.usesCompass) return
+            drawnHeading = now
+            driver.frame(SystemClock.elapsedRealtime())
+        } else {
+            place?.let { showArrow(map, it) }
+        }
     }
 
     /** One snapshot of the trip: the line, the arrow and the camera. */
@@ -211,6 +262,7 @@ class CarMap(
         }
         if (nav !== lastNav) {
             driver.onFix(nav, SystemClock.elapsedRealtime())
+            if (!nav.estimated) nav.asDriven().let { heading.onCourse(it.bearingDegrees, it.speedMps) }
             cruise.update(
                 SystemClock.elapsedRealtime(), nav.speedMps, nav.nextManeuver?.distanceMeters,
                 geometry?.let { CruiseDetector.headingChange(it, nav.traveledMeters) } ?: Double.MAX_VALUE,
@@ -236,12 +288,12 @@ class CarMap(
             free = false
             map.clearRoute()
             map.setNavigating(false)
-            map.setUserHeading(null)
+            map.setUserHeading(heading.now())
         }
         revision = NONE
         lastNav = null
         easePending = true
-        place?.let(map::showUserLocation)
+        place?.let { showArrow(map, it) }
         if (!free) centre()
     }
 
@@ -267,10 +319,12 @@ class CarMap(
         opening?.cancel()
         frames?.cancel()
         backToCar?.cancel()
-        trafficLayer?.stop()
-        trafficLayer = null
+        stopCompass()
+        layers?.stop() // before the map: stopping it reports its view once more, and that would wake them up
+        layers = null
+        notices?.close()
+        notices = null
         engine?.let {
-            it.setViewportListener(null) // stopping the map reports its view once more, and that would wake the traffic layer up
             it.onPause(owner)
             it.onStop(owner)
             it.close()
@@ -292,6 +346,8 @@ class CarMap(
 
     companion object {
         private const val DISPLAY_NAME = "UltimateMaps car"
+        private const val HAZARD_SCALE = 1.5f
+        private const val TURN_DEGREES = 3f
         private const val IDLE_ZOOM = 14.0
         /** Drawing the map is what a trip in the car costs most: 20 redraws a second, and 10 on a straight fast road. */
         private const val FRAME_MILLIS = 50L

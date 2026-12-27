@@ -100,6 +100,8 @@ class MapLibreEngine(
     private val onCameraIdle: (CameraState) -> Unit = {},
     /** Draws into a TextureView instead of a SurfaceView: needed inside another window's surface (the car screen). */
     textureMode: Boolean = false,
+    /** Enlarges the markers of cameras and incidents, for a screen read at a glance from further away (the car). */
+    private val hazardScale: Float = 1f,
 ) : MapEngine, DefaultLifecycleObserver {
 
     private val main = Handler(Looper.getMainLooper())
@@ -194,7 +196,7 @@ class MapLibreEngine(
         val initial = store.load() ?: CameraState.DEFAULT
         lastIdle = initial
         core.onCreate(null)
-        core.onCameraIdle { map?.let { handleIdle(it) } }
+        core.onCameraIdle { map?.let { onIdle(it) } }
         core.onCameraGesture {
             // A framing still waiting for its source (style loading) must not take the camera from the user later.
             routeFit = false
@@ -847,7 +849,7 @@ class MapLibreEngine(
 
     private fun addHazardLayers(style: Style, dark: Boolean) {
         val d = view.resources.displayMetrics
-        HazardKind.entries.forEach { style.addImage(HazardIcons.name(it), HazardIcons.render(it, dark, d.density, d.densityDpi)) }
+        HazardKind.entries.forEach { style.addImage(HazardIcons.name(it), HazardIcons.render(it, dark, d.density * hazardScale, d.densityDpi)) }
         style.addSource(GeoJsonSource(HZ_LINE_SOURCE).also { hazardLineSource = it })
         style.addSource(GeoJsonSource(HZ_PIN_SOURCE).also { hazardPinSource = it })
         // Mobile-radar zones are rough stretches: dashed and translucent, so they never look like an exact position.
@@ -1166,6 +1168,29 @@ class MapLibreEngine(
         }
     }
 
+    private var idleAt = 0L
+    private var idlePosted = false
+
+    /**
+     * On a trip the camera is moved once per frame and the library calls every one of those moves a stop. The layers wait for a quiet
+     * moment before they look for what to draw, so they never drew anything new while driving: here the stops come at most every
+     * [NAV_IDLE_MILLIS], and the last one always arrives.
+     */
+    private fun onIdle(m: MapLibreMap) {
+        val wait = if (navigating) idleAt + NAV_IDLE_MILLIS - SystemClock.uptimeMillis() else 0L
+        if (wait <= 0) {
+            idleAt = SystemClock.uptimeMillis()
+            handleIdle(m)
+        } else if (!idlePosted) {
+            idlePosted = true
+            main.postDelayed({
+                idlePosted = false
+                idleAt = SystemClock.uptimeMillis()
+                if (!closed) handleIdle(m)
+            }, wait)
+        }
+    }
+
     private fun handleIdle(m: MapLibreMap) {
         val state = runCatching { m.cameraPosition.toState() }.getOrNull() ?: return
         lastIdle = state
@@ -1211,6 +1236,7 @@ class MapLibreEngine(
     private companion object {
         const val METRICS_TAG = "UMSTYLE"
         const val USER_SOURCE ="mapas-user-src"
+        const val NAV_IDLE_MILLIS = 2_000L
         const val USER_LAYER = "mapas-user"
         const val PIN_SOURCE = "mapas-pin-src"
         const val PIN_LAYER = "mapas-pin"

@@ -6,9 +6,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [1.1.0-rc.10] - 2026-12-27
 
+### Added
+- **Android Auto shows what the phone shows.** Speed cameras, beacons, accidents and roadworks, low-emission zones, petrol stations, chargers, shared bikes and marked trails are drawn on the car's map, with the same switches as on the phone. Cameras and incidents are drawn larger there.
+- **Warnings you can see, for driving without sound:** a large notice over the car's map with what is ahead, the distance counting down and the limit of the camera. It stays until the camera is passed, and it also works without a trip.
+- **The arrow in the car follows the compass** while the car stands or crawls, and the course of the GPS while it moves. The phone may lie in any direction: the app learns the angle while driving.
+
 ### Fixed
+- **On a trip, cameras and beacons could stop being updated on the map**, on the phone too: they waited for the map to stand still. They are now updated every 2 seconds.
+- **Off the route, the arrow stayed on the old route and pointed along it.** It now shows where you are and where you are going.
+- Beacons and incidents were only downloaded when the app was opened. On a trip they are now renewed too, at the interval chosen in the settings.
 - **A new route after leaving the old one took you back to it.** The app now tells the engine which way the car is heading, so it starts ahead instead of turning round when the road allows it. And when the trip started from an alternative, the point that gave it its shape is no longer kept as a stop: every new route had to go back through it.
-- **Speed cameras in the car:** the warning now appears on the car screen, not only on the phone. The chime is no longer lost when a turn is close, and cameras ahead also warn while you are off the route.
+- **Speed cameras:** the chime is no longer lost when a turn is close, and cameras ahead also warn while you are off the route.
 
 ### Changed
 - **Less battery:** standing still for 3 minutes on a trip, the position is read every 10 seconds instead of every second. Parked for 5 minutes within 300 m of the destination, the trip ends by itself. In the car, the position is no longer read twice during a trip, the map is redrawn 20 times a second instead of 30 (10 on a straight fast road), and it stops while another app is on the car screen. With the phone's screen off, the notification changes less often.

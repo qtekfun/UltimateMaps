@@ -125,7 +125,7 @@ fun CameraAlertChip(state: AlertBannerState?, modifier: Modifier = Modifier, glo
     }
 }
 
-internal fun cameraAlertTitle(c: AlertCategory) = when (c) {
+private fun cameraAlertTitle(c: AlertCategory) = when (c) {
     AlertCategory.FIXED_CAMERA -> R.string.camalert_fixed
     AlertCategory.SECTION -> R.string.camalert_section
     AlertCategory.MOBILE_ZONE -> R.string.camalert_zone

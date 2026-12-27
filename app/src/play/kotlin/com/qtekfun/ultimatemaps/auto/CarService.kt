@@ -18,8 +18,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.qtekfun.ultimatemaps.MapasApp
-import com.qtekfun.ultimatemaps.core.cameras.AlertBannerState
 import com.qtekfun.ultimatemaps.core.geo.LatLon
+import com.qtekfun.ultimatemaps.core.map.LocationFix
 import com.qtekfun.ultimatemaps.core.nav.NavTrip
 import com.qtekfun.ultimatemaps.core.routing.RouteRequest
 import com.qtekfun.ultimatemaps.core.search.OnlineSearch
@@ -88,9 +88,6 @@ class CarSession : Session(), CarActions {
     private var map: CarMap? = null
     private var reported = false
 
-    /** The warnings shown so far; the last one is the id of the next to replace. */
-    internal var alerts = 0
-        private set
     private var leaving: Job? = null
     private var locating = false
 
@@ -102,11 +99,15 @@ class CarSession : Session(), CarActions {
             override fun onCreate(owner: LifecycleOwner) = connect()
 
             override fun onStart(owner: LifecycleOwner) {
+                app.onScreenShown()
                 refreshLocation()
-                location.lastKnown()?.let { map?.showPlace(it.point) }
+                location.lastKnown()?.let { map?.showPlace(LocationFix(it.point)) }
             }
 
-            override fun onStop(owner: LifecycleOwner) = refreshLocation()
+            override fun onStop(owner: LifecycleOwner) {
+                app.onScreenHidden()
+                refreshLocation()
+            }
 
             override fun onDestroy(owner: LifecycleOwner) {
                 // The host ends the navigation of an app that goes away by itself; the phone goes on guiding.
@@ -123,7 +124,7 @@ class CarSession : Session(), CarActions {
         val want = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !app.navScreen.ui.value.active && hasLocationPermission()
         if (want == locating) return
         locating = want
-        if (want) location.start { fix -> lifecycleScope.launch { map?.showPlace(fix.point) } } else location.stop()
+        if (want) location.start { fix -> lifecycleScope.launch { map?.showPlace(fix) } } else location.stop()
     }
 
     override fun onCreateScreen(intent: Intent): Screen {
@@ -158,10 +159,7 @@ class CarSession : Session(), CarActions {
     }
 
     private fun connect() {
-        val drawn = CarMap(
-            carContext, this, lifecycleScope, app.navScreen, app.trafficProvider,
-            trafficWanted = { app.trafficProvider.enabled && app.trafficSettings.mapLayer },
-        )
+        val drawn = CarMap(carContext, this, lifecycleScope, app.navScreen, app)
         map = drawn
         lifecycle.addObserver(drawn)
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(drawn)
@@ -178,13 +176,6 @@ class CarSession : Session(), CarActions {
         })
         lifecycleScope.launch { app.navScreen.ui.collect { drawn.render(it) } }
         lifecycleScope.launch { app.navScreen.ui.map { it.active }.distinctUntilChanged().collect { refreshLocation() } }
-        lifecycleScope.launch(Dispatchers.Main) {
-            var before: AlertBannerState? = null
-            app.alertBanner.state.collect { now ->
-                if (now != null && CarAlerts.isNew(before, now)) warn(now)
-                before = now
-            }
-        }
         // Posted, not run now: the library adds the first screen after this, and a trip already in progress needs it.
         lifecycleScope.launch(Dispatchers.Main) {
             var shown: CarGuidance? = null
@@ -197,12 +188,6 @@ class CarSession : Session(), CarActions {
                 }
             }
         }
-    }
-
-    /** A camera ahead, over the guidance card: the phone's own notice cannot be seen in the car. */
-    private fun warn(alert: AlertBannerState) {
-        if (carContext.getCarService(ScreenManager::class.java).run { stackSize > 0 && top !is CarDriveScreen }) return
-        carContext.getCarService(AppManager::class.java).showAlert(templates.alert(++alerts, alert, units()))
     }
 
     /** Puts the right screen on top and tells the host about the trip. */

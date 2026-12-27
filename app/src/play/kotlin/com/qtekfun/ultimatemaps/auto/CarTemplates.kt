@@ -5,10 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import androidx.car.app.model.Alert
 import androidx.car.app.model.CarColor
 import androidx.car.app.model.CarIcon
-import androidx.car.app.model.CarText
 import androidx.car.app.model.Distance
 import androidx.car.app.navigation.model.LaneDirection as CarLaneDirection
 import androidx.car.app.navigation.model.Lane as CarLane
@@ -27,19 +25,14 @@ import androidx.compose.ui.graphics.vector.toPath
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import com.qtekfun.ultimatemaps.R
-import com.qtekfun.ultimatemaps.cameras.cameraAlertTitle
-import com.qtekfun.ultimatemaps.core.cameras.AlertBannerState
 import com.qtekfun.ultimatemaps.core.routing.Lane
 import com.qtekfun.ultimatemaps.core.routing.LaneDirection
 import com.qtekfun.ultimatemaps.core.routing.Maneuver
 import com.qtekfun.ultimatemaps.core.routing.TurnType
-import com.qtekfun.ultimatemaps.core.voice.DistanceUnits
 import com.qtekfun.ultimatemaps.nav.NavTexts
-import com.qtekfun.ultimatemaps.route.RouteFormat
 import com.qtekfun.ultimatemaps.ui.NavIcons
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
 
 /** Turns [CarGuidance] into the pieces of the car library. The glyphs are the phone's own ([NavIcons]). */
 class CarTemplates(private val context: Context, private val zone: () -> ZoneId = ZoneId::systemDefault) {
@@ -78,12 +71,6 @@ class CarTemplates(private val context: Context, private val zone: () -> ZoneId 
         CarNotice.NO_SIGNAL -> R.string.nav_waiting_gps
         CarNotice.LOCATION_OFF -> R.string.nav_problem_gps_off
         CarNotice.NO_PERMISSION -> R.string.nav_problem_permission
-    }
-
-    /** A camera ahead: what it is, how far and its limit. */
-    fun alert(id: Int, a: AlertBannerState, units: DistanceUnits): Alert {
-        val text = listOfNotNull(RouteFormat.distance(a.distanceMeters.toDouble(), Locale.getDefault(), units), a.limitKmh?.let { "$it km/h" }).joinToString(" · ")
-        return Alert.Builder(id, CarText.create(context.getString(cameraAlertTitle(a.category))), ALERT_MILLIS).setSubtitle(CarText.create(text)).build()
     }
 
     fun voiceIcon(on: Boolean): CarIcon = icon(NavIcons.speaker(muted = !on))
@@ -169,8 +156,6 @@ class CarTemplates(private val context: Context, private val zone: () -> ZoneId 
     }
 
     companion object {
-        /** What the car library recommends for a navigation alert. */
-        private const val ALERT_MILLIS = 10_000L
         private const val ICON_PX = 128
         private const val LANE_PX = 88
         private const val OPAQUE = 255

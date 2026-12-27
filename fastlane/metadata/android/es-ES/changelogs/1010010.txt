@@ -1,1 +1,1 @@
-Al salirte de la ruta, la nueva sigue hacia donde vas y ya no vuelve a la antigua. Los radares se ven en la pantalla del coche y su aviso no se pierde cerca de un giro. Menos batería: la posición se lee menos al estar parado, y un viaje olvidado cerca del destino se cierra solo.
+El coche muestra radares, balizas, zonas de bajas emisiones y demás capas igual que el móvil, con avisos grandes para conducir sin sonido. La flecha sigue la brújula al estar parado. Al salirte, la nueva ruta sigue hacia donde vas y no vuelve a la antigua. Menos batería.

@@ -1,1 +1,1 @@
-New routes after leaving the old one start the way you are heading and no longer go back to it. Speed cameras are shown on the car screen, and their chime is not lost near a turn. Less battery: slower position when standing still, and a trip left open near the destination ends by itself.
+Android Auto now shows your cameras, beacons, low-emission zones and other layers as set on the phone, with large warnings for driving without sound. The arrow follows the compass when stopped. A new route goes the way you are heading instead of back to the old one. Less battery use.

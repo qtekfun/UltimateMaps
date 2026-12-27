@@ -9,6 +9,10 @@ import com.qtekfun.ultimatemaps.core.nav.RouteGeometry
 import kotlin.math.abs
 import kotlin.math.max
 
+/** Off the route, where the vehicle really is and goes; [NavState.position] stays on the line it left. */
+internal fun NavState.asDriven(): NavState =
+    offRoutePosition?.let { copy(position = it, bearingDegrees = offRouteBearing ?: bearingDegrees) } ?: this
+
 /**
  * Draws the vehicle marker and the follow camera once per display frame instead of once per fix, so both glide and
  * stay in sync (the camera centre IS the interpolated marker position plus an offset that decays to zero).
@@ -77,11 +81,12 @@ class NavPoseDriver(private val engine: MapEngine) {
     fun setRoute(geometry: RouteGeometry?) = puck.setRoute(geometry)
 
     /** A new snapshot of the navigation, received at [nowMillis]. */
-    fun onFix(nav: NavState, nowMillis: Long) {
+    fun onFix(state: NavState, nowMillis: Long) {
+        val nav = state.asDriven()
         puck.onFix(
             nowMillis, nav.position.lat, nav.position.lon, nav.traveledMeters, nav.speedMps,
             nav.bearingDegrees.toDouble(), nav.routeRevision,
-            onRoute = nav.offRouteMeters <= OFF_ROUTE_METERS,
+            onRoute = nav.offRouteMeters <= OFF_ROUTE_METERS && nav.offRoutePosition == null,
         )
     }
 

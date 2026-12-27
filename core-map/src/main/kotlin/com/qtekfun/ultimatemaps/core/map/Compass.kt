@@ -88,3 +88,42 @@ object CompassMath {
     fun smooth(previous: Float?, next: Float, alpha: Float): Float =
         if (previous == null) next else normalize((previous + delta(previous, next) * alpha).toDouble())
 }
+
+/**
+ * Which way a vehicle faces, from its course while it moves and from the phone's compass while it stands. The phone may lie in any
+ * direction (a pocket, a cup holder), so the angle between the two is learned while driving and applied when standing. Until then
+ * the phone is taken to point ahead. Pure and not thread safe: one thread feeds and reads it.
+ */
+class VehicleHeading {
+    private var compass: Float? = null
+    private var course: Float? = null
+    private var turned: Float? = null
+    private var moving = false
+
+    /** A compass reading, or null when it is off or stopped. */
+    fun onCompass(degrees: Float?) {
+        compass = degrees
+    }
+
+    /** The course over the ground, or null when it is not known. */
+    fun onCourse(degrees: Float?, speedMps: Double) {
+        moving = degrees != null && speedMps >= MOVING_MPS
+        if (degrees == null || !moving) return
+        course = degrees
+        val c = compass ?: return
+        if (speedMps >= LEARN_MPS) turned = CompassMath.smooth(turned, CompassMath.normalize((degrees - c).toDouble()), LEARN_ALPHA)
+    }
+
+    /** By the compass only; null without one. */
+    fun standing(): Float? = compass?.let { CompassMath.normalize((it + (turned ?: 0f)).toDouble()) }
+
+    fun now(): Float? = if (moving) course else standing() ?: course
+
+    companion object {
+        const val MOVING_MPS = 1.5
+
+        /** Slower than this the course of the GPS is too rough to learn from. */
+        const val LEARN_MPS = 5.0
+        private const val LEARN_ALPHA = 0.2f
+    }
+}
