@@ -229,23 +229,30 @@ internal fun decodeSearch(raw: Array<String>, version: Int = SearchWire.VERSION)
     }
 }
 
-/** Optional altitude trailer of the route array: `..., alt0..altN-1, N, ALTITUDE_MARKER` (see `RouteFlat` in um_jni.cpp). */
+/**
+ * Optional trailers of the route array: `..., alt0..altN-1, N, ALTITUDE_MARKER, sec0..secN-1, N, TIME_MARKER` (see
+ * `RouteFlat` in um_jni.cpp). Either one, both or none.
+ */
 internal object RouteWire {
     const val ALTITUDE_MARKER = -7_777_777.0
+    const val TIME_MARKER = -8_888_888.0
     const val NO_ALTITUDE = -32768.0
 }
 
 internal fun decodeRoute(raw: DoubleArray): RouteOutcome {
     require(raw.size >= 3) { "malformed route response: ${raw.size}" }
     var end = raw.size
-    var altitudes: List<Double> = emptyList()
-    if (end >= 5 && raw[end - 1] == RouteWire.ALTITUDE_MARKER) {
+    fun trailer(marker: Double): List<Double> {
+        if (end < 5 || raw[end - 1] != marker) return emptyList()
         val n = raw[end - 2]
-        require(n == Math.rint(n) && n >= 0 && n <= (end - 5).toDouble()) { "malformed altitude trailer: $n" }
+        require(n == Math.rint(n) && n >= 0 && n <= (end - 5).toDouble()) { "malformed trailer: $n" }
         val count = n.toInt()
-        altitudes = (end - 2 - count until end - 2).map { raw[it].let { a -> if (a == RouteWire.NO_ALTITUDE) Double.NaN else a } }
+        val values = (end - 2 - count until end - 2).map { raw[it] }
         end -= 2 + count
+        return values
     }
+    val seconds = trailer(RouteWire.TIME_MARKER) // the last one written is the first one read
+    val altitudes = trailer(RouteWire.ALTITUDE_MARKER).map { if (it == RouteWire.NO_ALTITUDE) Double.NaN else it }
     require((end - 3) % 2 == 0) { "malformed route response: ${raw.size}" }
     val code = raw[0].toInt()
     if (code != RouteCode.NO_ERROR && code != RouteCode.HAS_WARNINGS) return RouteOutcome(code, null)
@@ -253,7 +260,8 @@ internal fun decodeRoute(raw: DoubleArray): RouteOutcome {
     val geometry = (3 until end step 2).mapNotNull { LatLon.ofOrNull(raw[it], raw[it + 1]) }
     // A dropped invalid point would misalign the heights with the geometry: then there is no profile rather than a wrong one.
     val aligned = if (altitudes.size == points && geometry.size == points) altitudes else emptyList()
-    return RouteOutcome(code, RoutePlan(geometry, raw[1], raw[2], altitudes = aligned))
+    val times = if (seconds.size == points && geometry.size == points) seconds else emptyList()
+    return RouteOutcome(code, RoutePlan(geometry, raw[1], raw[2], altitudes = aligned, pointSeconds = times))
 }
 
 /** Route + guidance. The route is validated just as strictly as in [decodeRoute]; a broken guidance does not bring the route down. */

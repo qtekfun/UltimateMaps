@@ -98,7 +98,7 @@ class TrafficCoreTest {
         // the 1 km at 0.25 of free flow: that tenth of the time takes four times as long
         val (_, jam) = road(List(10) { if (it == 4) 0.25 else 1.0 })
         val e = RouteTraffic.estimate(route, 600.0, jam)
-        assertEquals(60.0 * (1.0 / 0.25 - 1.0), e.delaySeconds, 45.0) // the samples are ~167 m apart: the jam's edges can add or drop one, worth ~30 s
+        assertEquals(60.0 * (1.0 / 0.25 - 1.0), e.delaySeconds, 45.0) // the samples are ~100 m apart: the jam's edges can add or drop one, worth ~30 s
         assertEquals(0.25, e.worstRatio, 1e-9)
         assertEquals(600.0 + e.delaySeconds, e.adjustedSeconds, 1e-6)
         assertTrue(e.delayMinutes in 3..4, "${e.delayMinutes}")
@@ -111,6 +111,19 @@ class TrafficCoreTest {
         val withSpeeds = RouteTraffic.estimate(route, 600.0, jam) { along -> if (along < 5_000.0) 5.0 else 30.0 }
         val uniform = RouteTraffic.estimate(route, 600.0, jam)
         assertTrue(withSpeeds.delaySeconds > uniform.delaySeconds * 1.5, "${withSpeeds.delaySeconds} vs ${uniform.delaySeconds}")
+    }
+
+    @Test fun `a jam that is hours away fades out and a closed road does not`() {
+        assertEquals(1.0, RouteTraffic.trust(600.0))
+        assertEquals(0.5, RouteTraffic.trust(2 * 3600.0), 1e-9)
+        assertEquals(0.0, RouteTraffic.trust(5 * 3600.0))
+        val (route, last) = road(List(10) { if (it == 9) 0.5 else 1.0 })
+        val near = RouteTraffic.estimate(route, 600.0, last)
+        val far = RouteTraffic.estimate(route, 36_000.0, last)
+        assertTrue(near.delaySeconds > 30.0, "in ten minutes: ${near.delaySeconds}")
+        assertEquals(0.0, far.delaySeconds, 1e-6)
+        val shut = FlowField.Builder().addSegment(FlowField.Segment(route[9].lat, route[9].lon, route[10].lat, route[10].lon, 0.0, false, true)).build()
+        assertTrue(RouteTraffic.estimate(route, 36_000.0, shut).delaySeconds > 36_000.0)
     }
 
     @Test fun `no data and closures are told apart`() {

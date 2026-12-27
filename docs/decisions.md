@@ -1435,3 +1435,9 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **Discarded:** the older place-list template (the host draws a map of its own, Google's); recording the phone's map as pictures (MapLibre has an offscreen snapshotter, too slow to follow a car).
 - **Left for later:** search and `geo:` links from the car, moving the map by hand, alerts for cameras and traffic on the car screen (the voice still gives them).
 - **Not verified:** a real car and the desktop head unit; whether Android Auto lists an app installed from an APK; whether a trip can start from the car while the phone app is closed (Android restricts location services started from the background).
+
+## 2026-12-27 · Traffic: times by the speed of each road (release 1.1.0-rc.7), and routing through traffic is possible
+- **Request (owner):** use the traffic in the travel times and to offer alternatives, calculated on the phone.
+- **Decision:** the core also returns the seconds from the start to every point of the route (a second optional trailer of the route array; saved routes use version 5 and older ones are still read). `RouteTraffic` weighs each 100 m by the router's own speed there. A jam counts in full for the first hour, fades until the third and then is ignored; closures always count. Zoom 12 tiles are read within 8 km of both ends.
+- **Correction:** the entry of 2026-10-16 says that the CoMaps core has no live-cost hook. It has one (`TrafficStash` and `CarEstimator::CalcSegmentWeight`), switched off in `CreateTrafficStash`. Using it is the next step.
+- **Not verified:** the new times against real drives.

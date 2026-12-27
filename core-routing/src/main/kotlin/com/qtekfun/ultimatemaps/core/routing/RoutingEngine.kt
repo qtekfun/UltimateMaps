@@ -73,6 +73,11 @@ data class RoutePlan(
      * ascent/descent are [ElevationProfile]'s job.
      */
     val altitudes: List<Double> = emptyList(),
+    /**
+     * Seconds from the start to every [geometry] point, as the engine counts them (free road, no live traffic), never
+     * decreasing; empty when the engine does not say. Same size as [geometry] when present. See [RouteSpeeds].
+     */
+    val pointSeconds: List<Double> = emptyList(),
 )
 
 /** On-device routing contract. Returns null when no route exists. */

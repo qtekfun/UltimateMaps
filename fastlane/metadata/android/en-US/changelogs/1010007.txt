@@ -1,0 +1,1 @@
+More realistic times with live traffic: each jam counts by the real speed of its road, and less for the parts of the trip you reach later.

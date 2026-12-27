@@ -59,8 +59,8 @@ object NoTrafficProvider : TrafficProvider {
 }
 
 /**
- * Traffic from TomTom flow tiles. The tiles of zoom [RouteTraffic.TILE_ZOOM] along the route are fetched through [fetch]
- * (which goes through the NetworkPolicy), decoded and cached in memory for [CACHE_MS]; nothing is written to disk. At most
+ * Traffic from TomTom flow tiles. The tiles of zoom [RouteTraffic.TILE_ZOOM] along the route, and closer ones around its two
+ * ends, are fetched through [fetch] (which goes through the NetworkPolicy), decoded and cached in memory for [CACHE_MS]; nothing is written to disk. At most
  * [MAX_TILES] tiles are read for one route; a longer route is estimated on the first part only (its coverage says so).
  */
 class FlowTrafficProvider(
@@ -104,7 +104,7 @@ class FlowTrafficProvider(
         if (!settings.enabled) return TrafficOutcome.Unavailable(TrafficOutcome.Reason.DISABLED)
         val key = keys.read()?.takeIf { it.isNotBlank() } ?: return TrafficOutcome.Unavailable(TrafficOutcome.Reason.NO_KEY)
         if (geometry.size < 2) return TrafficOutcome.Unavailable(TrafficOutcome.Reason.NO_DATA)
-        val tiles = TileMath.tilesAlong(geometry, RouteTraffic.TILE_ZOOM).take(MAX_TILES)
+        val tiles = tilesFor(geometry)
         val builder = FlowField.Builder()
         var failure: TrafficOutcome.Reason? = null
         val now = clock()
@@ -136,7 +136,17 @@ class FlowTrafficProvider(
 
     companion object {
         const val CACHE_MS = 3 * 60_000L
-        const val MAX_TILES = 12
+        const val MAX_TILES = 20
+        const val MAX_DETAIL_TILES = 8
+
+        /** What to read for a route: the wide tiles along it, then the close ones around the start and the end. */
+        internal fun tilesFor(geometry: List<LatLon>): List<TileId> {
+            val near = RouteTraffic.DETAIL_METERS
+            val start = TileMath.tilesAlong(TileMath.firstMeters(geometry, near), RouteTraffic.DETAIL_ZOOM)
+            val end = TileMath.tilesAlong(TileMath.firstMeters(geometry.asReversed(), near), RouteTraffic.DETAIL_ZOOM)
+            return TileMath.tilesAlong(geometry, RouteTraffic.TILE_ZOOM).take(MAX_TILES) +
+                (start.take(MAX_DETAIL_TILES / 2) + end.take(MAX_DETAIL_TILES / 2)).distinct()
+        }
         const val MAX_LAYER_TILES = FlowLines.MAX_TILES
     }
 }

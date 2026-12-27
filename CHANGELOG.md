@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.7] - 2026-12-27
+
+### Changed
+- **More realistic times with live traffic.** A jam now counts by the real speed of the road it is on: the same slow stretch weighs less on a motorway and more in a street, instead of an average of the whole route.
+- A jam seen now counts less for the parts of the trip you will reach in more than an hour, and nothing after three. Closed roads always count.
+- The traffic near the start and the end is read in more detail, with the smaller streets.
+
+### Tested and not tested
+- Tested: unit tests of the times, and seven trips with the real routing engine on a computer.
+- Not tested yet: against real drives.
+
 ## [1.1.0-rc.6] - 2026-12-27
 
 ### Fixed

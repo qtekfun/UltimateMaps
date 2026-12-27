@@ -14,6 +14,7 @@ import com.qtekfun.ultimatemaps.core.voice.InMemoryNavSettingsStore
 import com.qtekfun.ultimatemaps.core.voice.NavSettingsStore
 import com.qtekfun.ultimatemaps.core.nav.RouteProvider
 import com.qtekfun.ultimatemaps.core.routing.Detours
+import com.qtekfun.ultimatemaps.core.routing.RouteSpeeds
 import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
 import com.qtekfun.ultimatemaps.route.RoutePreviewController
 import com.qtekfun.ultimatemaps.core.traffic.NoTrafficProvider
@@ -355,7 +356,10 @@ class NavScreenController(
         val rest = RouteTraffic.remaining(plan.geometry, st.traveledMeters)
         if (rest.size < 2) return
         val outcome = try {
-            withContext(io) { traffic.estimate(rest, st.remainingSeconds) }
+            withContext(io) {
+                val speeds = RouteSpeeds.of(plan.geometry, plan.pointSeconds)
+                traffic.estimate(rest, st.remainingSeconds, speeds?.let { s -> { along -> s.at(st.traveledMeters + along) } })
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
@@ -392,7 +396,7 @@ class NavScreenController(
                 null
             } ?: continue
             if (!RoutePreviewController.worthOffering(remainingPlan, alt, emptyList())) continue
-            val seconds = (withContext(io) { traffic.estimate(alt.geometry, alt.durationSeconds) } as? TrafficOutcome.Ready)?.estimate?.adjustedSeconds ?: continue
+            val seconds = (withContext(io) { traffic.estimate(alt.geometry, alt.durationSeconds, RouteSpeeds.of(alt.geometry, alt.pointSeconds)?.let { it::at }) } as? TrafficOutcome.Ready)?.estimate?.adjustedSeconds ?: continue
             if (seconds < bestSeconds) {
                 best = alt
                 bestSeconds = seconds

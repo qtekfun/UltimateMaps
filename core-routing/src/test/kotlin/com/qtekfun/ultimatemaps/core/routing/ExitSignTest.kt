@@ -79,8 +79,8 @@ class ExitSignTest {
     @Test fun `a version 3 file is still read and has no exit data`() {
         val p = plan(Maneuver(1, TurnType.LEFT, "Calle A"))
         val bytes = encode(p)
-        // Version 3 = the same bytes without the trailing exit count (4 bytes), with the version byte set to 3.
-        val v3 = bytes.copyOf(bytes.size - 4).also { it[0] = 3 }
+        // Version 3 = the same bytes without the trailing exit and time counts (4 bytes each), with the version byte set to 3.
+        val v3 = bytes.copyOf(bytes.size - 8).also { it[0] = 3 }
         val back = decode(v3)
         assertEquals(p.guidance.maneuvers, back.guidance.maneuvers)
         assertNull(back.guidance.maneuvers.single().exitRef)
@@ -88,8 +88,8 @@ class ExitSignTest {
 
     @Test fun `exit data for a maneuver that does not exist is rejected`() {
         val bytes = encode(plan(exit("23", "A-2")))
-        // Tail = count(4) + ordinal(4) + "23"(2+2) + "A-2"(2+3) + null(2) = 19 bytes: point the ordinal at maneuver 7.
-        bytes[bytes.size - 19 + 7] = 7
+        // Tail = count(4) + ordinal(4) + "23"(2+2) + "A-2"(2+3) + null(2) + time count(4) = 23 bytes: point the ordinal at maneuver 7.
+        bytes[bytes.size - 23 + 7] = 7
         assertFailsWith<IOException> { decode(bytes) }
     }
 }

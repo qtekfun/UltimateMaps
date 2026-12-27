@@ -28,15 +28,26 @@ object RouteTraffic {
     /** Closed roads count as this slow in the time: a route that needs one is last, not impossible. */
     const val CLOSED_RATIO = 0.05
 
-    const val STEP_METERS = 200.0
+    const val STEP_METERS = 100.0
+
+    /** A jam seen now counts in full for the places reached within this time... */
+    const val FULL_SECONDS = 60 * 60.0
+
+    /** ...and less and less until this one, when nothing says it will still be there. Closed roads always count. */
+    const val FORGET_SECONDS = 3 * 60 * 60.0
 
     /** The zoom of the tiles read to estimate a route: about 40 km wide, so a long route needs few. */
     const val TILE_ZOOM = 10
 
+    /** Near the start and the end the tiles are read closer (about 7 km wide): the wide ones leave out the smaller streets. */
+    const val DETAIL_ZOOM = 12
+    const val DETAIL_METERS = 8_000.0
+
     /**
      * The route's travel time with the traffic of [field]. The router's [coreSeconds] is spread over the route by
      * [baseSpeedMps] (the speed the router assumes at a distance along the route, for example from the speed limits; null: the
-     * same everywhere) and each sample of [STEP_METERS] is lengthened by the share of free flow the feed gives there.
+     * same everywhere) and each sample of [STEP_METERS] is lengthened by the share of free flow the feed gives there. A jam
+     * hours away fades out ([FULL_SECONDS], [FORGET_SECONDS]): it is what the road is like now, not on arrival.
      */
     fun estimate(
         geometry: List<LatLon>,
@@ -84,11 +95,21 @@ object RouteTraffic {
                 worst = minOf(worst, ratios[k])
             }
         }
-        var adjusted = 0.0
-        for (k in 0 until steps) adjusted += coreSeconds * (weights[k] / sumWeights) / ratios[k]
-        val delay = (adjusted - coreSeconds).coerceAtLeast(0.0)
+        var elapsed = 0.0
+        var delay = 0.0
+        for (k in 0 until steps) {
+            val free = coreSeconds * (weights[k] / sumWeights)
+            val slower = 1.0 / ratios[k] - 1.0
+            val extra = free * slower * if (ratios[k] == CLOSED_RATIO) 1.0 else trust(elapsed)
+            delay += extra
+            elapsed += free + extra
+        }
         return TrafficEstimate(coreSeconds + delay, delay, worst, closed, covered.toDouble() / steps)
     }
+
+    /** How much a jam seen now says about a place reached in [seconds]: 1 for the next hour, then down to 0. */
+    internal fun trust(seconds: Double): Double =
+        ((FORGET_SECONDS - seconds) / (FORGET_SECONDS - FULL_SECONDS)).coerceIn(0.0, 1.0)
 
     /** The part of [geometry] still ahead after [traveledMeters] along it (starting at the exact point); empty past the end. */
     fun remaining(geometry: List<LatLon>, traveledMeters: Double): List<LatLon> {

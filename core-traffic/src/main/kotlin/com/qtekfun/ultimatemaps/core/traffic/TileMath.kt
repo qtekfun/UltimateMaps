@@ -56,6 +56,16 @@ object TileMath {
         return out.toList()
     }
 
+    /** The points of a polyline up to [meters] from its first one (the segment that crosses the limit is kept whole). */
+    fun firstMeters(points: List<LatLon>, meters: Double): List<LatLon> {
+        var along = 0.0
+        for (i in 1 until points.size) {
+            along += metersBetween(points[i - 1], points[i])
+            if (along >= meters) return points.subList(0, i + 1)
+        }
+        return points
+    }
+
     internal fun metersBetween(a: LatLon, b: LatLon): Double {
         val ky = 111_195.0
         val kx = ky * cos(Math.toRadians((a.lat + b.lat) / 2))

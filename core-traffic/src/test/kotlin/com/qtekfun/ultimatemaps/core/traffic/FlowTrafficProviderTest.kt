@@ -78,6 +78,17 @@ class FlowTrafficProviderTest {
         }
     }
 
+    @Test fun `the ends of a route are read closer and a long one has a limit`() {
+        val madridBarcelona = listOf(LatLon(40.4168, -3.7038), LatLon(41.3874, 2.1686))
+        val tiles = FlowTrafficProvider.tilesFor(madridBarcelona)
+        val close = tiles.filter { it.z == RouteTraffic.DETAIL_ZOOM }
+        assertTrue(TileMath.tileOf(40.4168, -3.7038, RouteTraffic.DETAIL_ZOOM) in close)
+        assertTrue(TileMath.tileOf(41.3874, 2.1686, RouteTraffic.DETAIL_ZOOM) in close)
+        assertTrue(close.size <= FlowTrafficProvider.MAX_DETAIL_TILES)
+        assertTrue(tiles.count { it.z == RouteTraffic.TILE_ZOOM } <= FlowTrafficProvider.MAX_TILES)
+        assertEquals(tiles.size, tiles.toSet().size)
+    }
+
     @Test fun `a tile that cannot be fetched does not hide the ones that can`() {
         val far = listOf(at(2000, 3000), LatLon(at(2000, 3000).lat + 0.9, at(2000, 3000).lon))
         val p = provider(Settings(true), Keys("k")) { t, _ -> if (t == tile) jammed else throw TileFetchException(TileFailure.NETWORK) }
