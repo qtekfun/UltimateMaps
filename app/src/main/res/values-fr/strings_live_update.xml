@@ -12,4 +12,9 @@
     <string name="driving_focus_hide_bar_body">Les icônes de notification des autres applications restent masquées sur l\'écran de navigation. Balayez vers le bas depuis le bord supérieur pour afficher la barre un instant. Désactivé par défaut.</string>
     <string name="driving_focus_open_dnd">Ouvrir les réglages Ne pas déranger</string>
     <string name="driving_focus_dnd_note">Android ne permet pas à une application de bloquer les fenêtres contextuelles des autres. Pour les éviter en conduisant, configurez un mode Ne pas déranger qui autorise les appels (Réglages, Ne pas déranger, Personnes, Appels : Tout le monde) et activez-le quand vous conduisez.</string>
+    <string name="live_update_ask_title">Afficher le prochain virage en haut de l’écran ?</string>
+    <string name="live_update_ask_body">Votre téléphone le désactive pour chaque appli tant que vous ne l’autorisez pas. Une fois activé, la flèche et la distance du prochain virage restent visibles dans les autres applis.</string>
+    <string name="live_update_ask_yes">Activer</string>
+    <string name="live_update_ask_no">Pas maintenant</string>
+    <string name="live_update_blocked">Votre téléphone le désactive pour cette appli.</string>
 </resources>

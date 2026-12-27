@@ -4,6 +4,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.11] - 2026-12-27
+
+### Added
+- **The arrow of the next turn in the status bar chip** (the capsule at the top of the screen, from Android 16), next to the distance. It was always the icon of the app. While a new route is calculated or without GPS, the icon of the app comes back.
+- **The app asks for the chip.** Some phones, such as OPPO and OnePlus, keep it off for each app, and an app cannot turn it on by itself. When a trip starts and it is off, the app offers to open the right setting. It asks three times at most, and never again after "Not now". The setting of the chip in Navigation also says when the phone blocks it.
+
+### Fixed
+- **On foot between buildings, the app thought you had left the route and calculated another one from a wrong place.** It used the rules of the car: three positions 30 m away. On foot it now waits longer, and it knows that whoever advances along the route is still on it, even with a GPS that is off to one side. In simulated walks with a typical error between buildings, false exits went from 93 % to none; a real wrong turn is noticed after about 50 seconds instead of 25. A new route on foot no longer depends on the heading of the GPS.
+- **After a new route was calculated, the arrow could go back to the start of the old one.** The screen could read the new progress together with the old line. Each position now carries its own route, on the phone and in the car.
+- **Turning the screen on again no longer plays the way at high speed.** The arrow appears where you are.
+
 ## [1.1.0-rc.10] - 2026-12-27
 
 ### Added

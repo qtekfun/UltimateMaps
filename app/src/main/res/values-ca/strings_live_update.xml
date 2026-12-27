@@ -12,4 +12,9 @@
     <string name="driving_focus_hide_bar_body">Les icones de notificació d\'altres aplicacions queden fora de vista a la pantalla de navegació. Llisca cap avall des de la vora superior per veure la barra un moment. Desactivat per defecte.</string>
     <string name="driving_focus_open_dnd">Obre la configuració de No molestar</string>
     <string name="driving_focus_dnd_note">Android no permet que una aplicació bloquegi les finestres emergents d\'altres aplicacions. Per evitar-les mentre condueixes, configura un mode No molestar que permeti trucades (Configuració, No molestar, Persones, Trucades: Tothom) i activa\'l quan condueixis.</string>
+    <string name="live_update_ask_title">Vols mostrar el proper gir a dalt de la pantalla?</string>
+    <string name="live_update_ask_body">El mòbil ho té apagat per a cada app fins que ho permets. Si ho actives, la fletxa i la distància del proper gir es veuen mentre fas servir altres apps.</string>
+    <string name="live_update_ask_yes">Activa</string>
+    <string name="live_update_ask_no">Ara no</string>
+    <string name="live_update_blocked">El mòbil ho té apagat per a aquesta app.</string>
 </resources>

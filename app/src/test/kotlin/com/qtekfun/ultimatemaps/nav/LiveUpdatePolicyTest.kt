@@ -37,6 +37,14 @@ class LiveUpdatePolicyTest {
         units: DistanceUnits = DistanceUnits.METRIC, locale: Locale = en,
     ) = LiveUpdatePolicy.plan(enabled, sdk, s, problem, units, locale, words)
 
+    @Test fun `the chip carries the arrow of the next maneuver only while on the route`() {
+        assertEquals(TurnType.RIGHT, plan()!!.turn)
+        assertNull(plan(state(nextMeters = null))!!.turn)
+        assertNull(plan(state(status = NavStatus.REROUTING))!!.turn)
+        assertNull(plan(state(status = NavStatus.NO_SIGNAL))!!.turn)
+        assertNull(plan(problem = NavProblem.LOCATION_DISABLED)!!.turn)
+    }
+
     @Test fun `metric distances are compact and keep the locale decimal separator`() {
         assertEquals("160 m", LiveUpdatePolicy.compactDistance(160.0, DistanceUnits.METRIC, en))
         assertEquals("0 m", LiveUpdatePolicy.compactDistance(-3.0, DistanceUnits.METRIC, en))

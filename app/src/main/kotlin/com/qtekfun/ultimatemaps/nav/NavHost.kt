@@ -20,6 +20,7 @@ import com.qtekfun.ultimatemaps.core.map.CameraPadding
 import com.qtekfun.ultimatemaps.core.map.CameraState
 import com.qtekfun.ultimatemaps.core.map.MapEngine
 import com.qtekfun.ultimatemaps.core.nav.RouteGeometry
+import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import kotlinx.coroutines.launch
 
 /**
@@ -50,7 +51,7 @@ class NavHost(
     /** Marker and camera, one push per display frame (see [NavPoseDriver]). */
     private val pose = NavPoseDriver(engine)
     private var lastNav: com.qtekfun.ultimatemaps.core.nav.NavState? = null
-    private var geometryRevision = -1
+    private var geometryPlan: RoutePlan? = null
 
     /** Fast, straight and far from a maneuver: the arrow and the camera may be redrawn less often (see [CruiseDetector]). */
     private val cruise = CruiseDetector()
@@ -72,7 +73,7 @@ class NavHost(
     }
     private val frames = FrameLoop()
 
-    private var routeRevisionShown = -1
+    private var planShown: RoutePlan? = null
     private var wasActive = false
     private var wasFollowing = true
     private var wasOverview = false
@@ -103,7 +104,7 @@ class NavHost(
         engine.setCameraGestureListener { screen.onUserMovedMap() }
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                routeRevisionShown = -1 // the style may have been reloaded while stopped: draw the line again
+                planShown = null // the style may have been reloaded while stopped: draw the line again
                 try {
                     screen.ui.collect(::render)
                 } finally {
@@ -120,7 +121,7 @@ class NavHost(
                 frames.stop()
                 pose.reset()
                 lastNav = null
-                geometryRevision = -1
+                geometryPlan = null
                 engine.clearRoute()
                 engine.setBuildings3d(false)
                 engine.setNavigating(false)
@@ -130,7 +131,7 @@ class NavHost(
                 val view = engine.cameraState()
                 engine.animateTo(CameraState(view.center, view.zoom), NavCamera.LEAVE_MILLIS)
                 camera.forget()
-                routeRevisionShown = -1
+                planShown = null
                 cruise.reset()
                 routeGeometry = null
             }
@@ -150,29 +151,31 @@ class NavHost(
             engine.setBuildings3d(buildings)
             buildingsShown = buildings
         }
-        if (nav.routeRevision != routeRevisionShown) {
-            screen.navigation.route.value?.let {
+        // The route of this very snapshot: the one in the controller may already be, or still be, another.
+        val plan = nav.route ?: screen.navigation.route.value
+        if (plan !== planShown) {
+            plan?.let {
                 val before = now()
                 engine.showRoute(it.geometry, fit = false)
                 com.qtekfun.ultimatemaps.core.nav.NavDiagnostics.routePainted(nav.routeRevision, System.currentTimeMillis(), now() - before)
             }
-            routeRevisionShown = nav.routeRevision
+            planShown = plan
         }
         if (ui.overview && !wasOverview) {
             frameRemainingRoute(nav.position)
         } else if (!ui.overview && wasOverview) {
             // The overview drew only what is left of the line: draw the whole line again.
-            screen.navigation.route.value?.let { engine.showRoute(it.geometry, fit = false) }
-            routeRevisionShown = nav.routeRevision
+            plan?.let { engine.showRoute(it.geometry, fit = false) }
+            planShown = plan
         }
         wasOverview = ui.overview
         val t = now()
         val fresh = nav !== lastNav
         if (fresh) {
-            if (nav.routeRevision != geometryRevision || lastNav == null) {
-                routeGeometry = screen.navigation.route.value?.geometry?.takeIf { it.size >= 2 }?.let(::RouteGeometry)
+            if (plan !== geometryPlan || lastNav == null) {
+                routeGeometry = plan?.geometry?.takeIf { it.size >= 2 }?.let(::RouteGeometry)
                 pose.setRoute(routeGeometry)
-                geometryRevision = nav.routeRevision
+                geometryPlan = plan
             }
             pose.onFix(nav, t)
             lastNav = nav
@@ -309,6 +312,7 @@ class NavHost(
             ),
             dark = dark,
         )
+        LiveUpdatePrompt(ui.active && ui.phase != NavPhase.ARRIVED)
     }
 
     /** The UI state as Compose state (for the activity to hide the search sheet while navigating). */

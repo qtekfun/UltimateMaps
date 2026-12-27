@@ -222,7 +222,7 @@ class NavigationController(
                 provider.route(from, bearing, remaining, destination, trip)?.withStops(remaining)
             }
         }
-        val s = NavigationSession(plan, location, scope, config, rerouter, startAlong, tunnelSpans, stopGo, clock)
+        val s = NavigationSession(plan, location, scope, config.forProfile(trip.profile), rerouter, startAlong, tunnelSpans, stopGo, clock)
         session = s
         stopPoints = pointsOfStops(s.route.value)
         _route.value = s.route.value
@@ -242,12 +242,13 @@ class NavigationController(
         var lastSaved = clock()
         var savedRevision = 0
         s.state.collect { st ->
-            _state.value = st
-            val route = s.route.value
+            // The route before the state that speaks of it: a reader on another thread must never pair the new one with the old line.
+            val route = st.route ?: s.route.value
             if (_route.value !== route) {
                 _route.value = route
                 stopPoints = pointsOfStops(route)
             }
+            _state.value = st
             if (!persist) return@collect
             if (st.status == NavStatus.ARRIVED) {
                 withContext(io) { store.clear() }

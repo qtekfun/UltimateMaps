@@ -91,6 +91,12 @@ class RouteTracker(
     private var rawBearing = Float.NaN
     private val match = RouteMatch()
 
+    // One sample a second of where the fix falls along the route, for [parallel].
+    private val trailAlong = DoubleArray(config.parallelSeconds + 1)
+    private val trailTime = LongArray(config.parallelSeconds + 1)
+    private var trailSize = 0
+    private var trailNext = 0
+
     fun onFix(fix: LocationFix) {
         if (status == NavStatus.ARRIVED) return
         val lat = fix.point.lat
@@ -156,10 +162,12 @@ class RouteTracker(
             forceResync = true
         }
 
-        val threshold = max(config.offRouteMinMeters, config.accuracyFactor * acc)
         val d = match.distance
+        val movingNow = if (fixSpeed.isNaN()) speed else fixSpeed
+        val threshold = max(config.offRouteMinMeters, config.accuracyFactor * acc) *
+            (if (parallel(t, match.along, movingNow)) config.parallelFactor else 1.0)
         offDistance = d
-        val movingSpeed = if (fixSpeed.isNaN()) speed else fixSpeed
+        val movingSpeed = movingNow
         val wrongWay = !heading.isNaN() && !match.segmentBearing.isNaN() && movingSpeed >= config.wrongWayMinSpeedMps &&
             angleDiff(heading, match.segmentBearing) > config.wrongWayDegrees
 
@@ -239,6 +247,24 @@ class RouteTracker(
             stillSince = -1
         }
         derive(t, allowArrival = true, resynced = resync)
+    }
+
+    /** Whether the last [NavConfig.parallelSeconds] of fixes advance along the route like someone who walks on it. */
+    private fun parallel(t: Long, along: Double, movingSpeed: Double): Boolean {
+        val capacity = config.parallelSeconds
+        if (capacity <= 0) return false
+        val slots = trailAlong.size
+        val latest = (trailNext + slots - 1) % slots
+        if (trailSize == 0 || t - trailTime[latest] >= 900L) {
+            trailAlong[trailNext] = along
+            trailTime[trailNext] = t
+            trailNext = (trailNext + 1) % slots
+            if (trailSize < slots) trailSize++
+        }
+        val oldest = (trailNext + slots - trailSize) % slots
+        val seconds = (t - trailTime[oldest]) / 1000.0
+        if (seconds < capacity / 2.0 || movingSpeed < config.stationarySpeedMps) return false
+        return along - trailAlong[oldest] >= 0.5 * movingSpeed * seconds
     }
 
     /**
@@ -434,6 +460,7 @@ class RouteTracker(
             inTunnel = status == NavStatus.NO_SIGNAL && lossSpan >= 0,
             offRoutePosition = if (away) lastFixPoint() else null,
             offRouteBearing = if (away) lastFixBearing else null,
+            route = plan,
         )
     }
 

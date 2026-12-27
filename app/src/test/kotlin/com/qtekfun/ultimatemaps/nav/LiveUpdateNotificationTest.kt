@@ -2,6 +2,7 @@ package com.qtekfun.ultimatemaps.nav
 
 import android.app.Application
 import android.app.Notification
+import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
@@ -10,6 +11,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import com.qtekfun.ultimatemaps.core.routing.TurnType
+import com.qtekfun.ultimatemaps.ui.NavIcons
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,6 +64,29 @@ class LiveUpdateNotificationTest {
         assertEquals("android.app.Notification\$ProgressStyle", n.extras.getString(Notification.EXTRA_TEMPLATE))
         assertEquals(37, n.extras.getInt(Notification.EXTRA_PROGRESS))
         assertEquals(100, n.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
+    }
+
+    @Test fun `the small icon is the arrow of the maneuver, and the app's own without one`() {
+        val turn = LiveUpdateNotification.promote(context, base(), LiveUpdatePlan("160 m", 25, TurnType.RIGHT), R.drawable.ic_launcher)
+        assertEquals(Icon.TYPE_BITMAP, turn.smallIcon.type)
+        val none = LiveUpdateNotification.promote(context, base(), LiveUpdatePlan("160 m", 25), R.drawable.ic_launcher)
+        assertEquals(Icon.TYPE_RESOURCE, none.smallIcon.type)
+        assertEquals(R.drawable.ic_notification, none.smallIcon.resId)
+    }
+
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test fun `every maneuver has a drawn arrow, and left is right seen in a mirror`() {
+        fun alpha(t: TurnType) = NavIcons.turnBitmap(t).let { b -> List(b.height) { y -> List(b.width) { x -> b.getPixel(x, y) ushr 24 } } }
+        for (t in TurnType.entries) {
+            val a = alpha(t)
+            assertTrue(a.sumOf { row -> row.count { it > 128 } } > 300, "$t is drawn")
+            assertTrue(a.first().all { it == 0 } && a.last().all { it == 0 } && a.all { it.first() == 0 && it.last() == 0 }, "$t is not cut")
+        }
+        for ((l, r) in listOf(TurnType.LEFT to TurnType.RIGHT, TurnType.SHARP_LEFT to TurnType.SHARP_RIGHT, TurnType.EXIT_LEFT to TurnType.EXIT_RIGHT)) {
+            val differ = alpha(l).zip(alpha(r)).sumOf { (a, b) -> a.zip(b.reversed()).count { (x, y) -> kotlin.math.abs(x - y) > 40 } }
+            assertTrue(differ < 20, "$l against $r: $differ pixels")
+            assertTrue(alpha(l) != alpha(r))
+        }
     }
 
     @Test fun `a plain notification is not promoted`() {

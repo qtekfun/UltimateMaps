@@ -12,4 +12,9 @@
     <string name="driving_focus_hide_bar_body">Beste aplikazioen jakinarazpen-ikonoak ezkutuan geratzen dira nabigazio-pantailan. Pasatu hatza goiko ertzetik behera barra une batez ikusteko. Lehenespenez desaktibatuta.</string>
     <string name="driving_focus_open_dnd">Ireki Ez molestatu ezarpenak</string>
     <string name="driving_focus_dnd_note">Androidek ez dio aplikazio bati uzten beste aplikazioen laster-leihoak blokeatzen. Gidatzean saihesteko, ezarri deiak onartzen dituen Ez molestatu modu bat (Ezarpenak, Ez molestatu, Jendea, Deiak: Guztiak) eta aktibatu gidatzen duzunean.</string>
+    <string name="live_update_ask_title">Hurrengo bira pantailaren goialdean erakutsi?</string>
+    <string name="live_update_ask_body">Mugikorrak itzalita dauka aplikazio bakoitzerako, baimena eman arte. Aktibatuta, hurrengo biraren gezia eta distantzia ikusgai daude beste aplikazio batzuk erabiltzean.</string>
+    <string name="live_update_ask_yes">Aktibatu</string>
+    <string name="live_update_ask_no">Orain ez</string>
+    <string name="live_update_blocked">Mugikorrak itzalita dauka aplikazio honetarako.</string>
 </resources>

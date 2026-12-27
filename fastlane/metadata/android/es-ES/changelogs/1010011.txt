@@ -1,0 +1,5 @@
+Novedades:
+- La flecha del próximo giro, junto a la distancia, en la cápsula de arriba de la pantalla (Android 16 o posterior).
+- Si tu móvil tiene apagada esa cápsula, la app te ofrece abrir el ajuste correcto al iniciar una ruta.
+- A pie entre edificios, la app ya no cree que te has salido de la ruta.
+- Tras recalcular, la flecha ya no vuelve al principio.
