@@ -42,16 +42,18 @@ internal class FakeBridge : NativeBridge {
         return searchReply
     }
 
-    override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): DoubleArray {
+    override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray, bearing: Double): DoubleArray {
         lastRoute = Triple(profile, points.toList(), avoidFlags)
         lastSlow = slowRoads.toList()
+        lastBearing = bearing
         return routeReply
     }
 
     var guidedReply = RawGuidedRoute(routeReply, DoubleArray(0), emptyArray())
     var guidedCalls = 0
+    var lastBearing = 0.0
 
-    override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): RawGuidedRoute {
+    override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray, bearing: Double): RawGuidedRoute {
         guidedCalls++
         return guidedReply
     }
@@ -70,6 +72,16 @@ class CoMapsCoreTest {
         assertEquals(listOf(40.0, -3.0, 40.1, -3.1, 1.0, 40.1, -3.1, 40.0, -3.0, 6.0), f.lastSlow)
         val args = CoreProtocol.RouteArgs(0, doubleArrayOf(40.0, -3.0, 40.1, -3.1), 0, 1, true, SlowRoad.flat(roads))
         assertEquals(roads, SlowRoad.ofFlat(CoreProtocol.decodeRoute(CoreProtocol.encodeRoute(args)).slowRoads))
+    }
+
+    @Test fun `the heading reaches the native core, and an unknown one is NaN`() {
+        val f = FakeBridge()
+        core(f).routingEngine().routeDetailed(RouteRequest(a, b, bearingDegrees = 90f))
+        assertEquals(90.0, f.lastBearing)
+        core(f).routingEngine().routeDetailed(RouteRequest(a, b))
+        assertTrue(f.lastBearing.isNaN())
+        val args = CoreProtocol.RouteArgs(0, doubleArrayOf(40.0, -3.0, 40.1, -3.1), 0, 1, true, bearing = 270.0)
+        assertEquals(270.0, CoreProtocol.decodeRoute(CoreProtocol.encodeRoute(args)).bearing)
     }
 
     @Test fun `trimming before init does nothing and after init reaches the native core`() {

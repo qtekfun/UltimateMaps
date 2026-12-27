@@ -81,6 +81,51 @@ class NavigationSessionTest {
         assertFalse(source.isStarted)
     }
 
+    private suspend fun TestScope.standAt(source: SimulatedLocationSource, east: Double, north: Double, seconds: Int) {
+        repeat(seconds) {
+            delay(1000)
+            source.emit(LocationFix(pt(east, north), 5f, null, 0f))
+            testScheduler.runCurrent()
+        }
+    }
+
+    @Test fun standingStillAsksForFewerFixesUntilMovingAgain() = runTest {
+        val source = SimulatedLocationSource()
+        val session = newSession(straightPlan(), source)
+        session.start()
+        standAt(source, 0.0, 500.0, 170)
+        assertEquals(1_000L, source.paceMillis)
+        standAt(source, 0.0, 500.0, 15)
+        assertEquals(10_000L, source.paceMillis)
+        delay(9_000) // the next fix of the slow pace has not come yet
+        testScheduler.runCurrent()
+        assertEquals(NavStatus.ON_ROUTE, session.state.value.status)
+        source.emit(LocationFix(pt(0.0, 520.0), 5f, 0f, 8f))
+        testScheduler.runCurrent()
+        assertEquals(1_000L, source.paceMillis)
+        delay(7_000) // moving again, a silence is a lost signal as always
+        testScheduler.runCurrent()
+        assertEquals(NavStatus.NO_SIGNAL, session.state.value.status)
+        session.stop()
+    }
+
+    @Test fun parkedNearTheDestinationEndsTheTripAndFarFromItDoesNot() = runTest {
+        val far = SimulatedLocationSource()
+        val waiting = newSession(straightPlan(), far)
+        waiting.start()
+        standAt(far, 0.0, 1000.0, 400)
+        assertEquals(NavStatus.ON_ROUTE, waiting.state.value.status)
+        waiting.stop()
+        val near = SimulatedLocationSource()
+        val parked = newSession(straightPlan(), near)
+        parked.start()
+        standAt(near, 0.0, 1800.0, 280)
+        assertEquals(NavStatus.ON_ROUTE, parked.state.value.status)
+        standAt(near, 0.0, 1800.0, 30)
+        assertEquals(NavStatus.ARRIVED, parked.state.value.status)
+        parked.stop()
+    }
+
     @Test fun fixesWithoutTimestampAreStampedWithTheClock() = runTest {
         val source = SimulatedLocationSource()
         val session = newSession(straightPlan(), source)

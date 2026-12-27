@@ -1,0 +1,1 @@
+El coche muestra radares, balizas, zonas de bajas emisiones y demás capas igual que el móvil, con avisos grandes para conducir sin sonido. La flecha sigue la brújula al estar parado. Al salirte, la nueva ruta sigue hacia donde vas y no vuelve a la antigua. Menos batería.

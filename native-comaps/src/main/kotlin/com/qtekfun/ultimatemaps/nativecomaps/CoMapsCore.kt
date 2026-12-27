@@ -145,11 +145,12 @@ class CoMapsCore internal constructor(private val bridge: NativeBridge) : CoreHa
         check(initialized) { "CoMapsCore.init() not called" }
         val pts = (listOf(request.from) + request.via + request.to).flatMap { listOf(it.lat, it.lon) }
         val slow = SlowRoad.flat(request.slowRoads)
+        val bearing = request.bearingDegrees?.toDouble() ?: Double.NaN
         if (withGuidance) {
-            val g = bridge.routeGuidance(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, slow)
+            val g = bridge.routeGuidance(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, slow, bearing)
             return decodeGuidedRoute(g)
         }
-        val raw = bridge.route(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, slow)
+        val raw = bridge.route(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, slow, bearing)
         return decodeRoute(raw)
     }
 

@@ -1,0 +1,1 @@
+Android Auto now shows your cameras, beacons, low-emission zones and other layers as set on the phone, with large warnings for driving without sound. The arrow follows the compass when stopped. A new route goes the way you are heading instead of back to the old one. Less battery use.

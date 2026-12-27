@@ -361,12 +361,18 @@ class RouteTracker(
             val stopped = stillSince >= 0 && t - stillSince >= config.arrivalStopMillis
             if (remaining <= config.arrivalRadiusMeters || (remaining <= config.arrivalStopRadiusMeters && stopped)) {
                 if (mIdx == maneuvers.size - 1 && mAnnounced[mIdx] < LEVEL_NOW) fire(mIdx, LEVEL_NOW, remaining)
-                status = NavStatus.ARRIVED
-                progress = geometry.totalMeters
-                speed = 0.0
-                overSpeed = false
+                arrive()
             }
         }
+    }
+
+    /** The trip is over: at the destination, or parked near it (the session decides that one). */
+    fun arrive() {
+        status = NavStatus.ARRIVED
+        progress = geometry.totalMeters
+        speed = 0.0
+        overSpeed = false
+        estimated = false
     }
 
     private fun announce(distance: Double) {
@@ -400,6 +406,7 @@ class RouteTracker(
     private fun laneShowMeters(): Double = (speed * LANE_SECONDS).coerceIn(LANE_MIN_METERS, LANE_MAX_METERS)
 
     fun snapshot(): NavState {
+        val away = status == NavStatus.OFF_ROUTE || status == NavStatus.REROUTING
         val total = geometry.totalMeters
         val remaining = max(0.0, total - progress)
         val next = if (mIdx < maneuvers.size) ManeuverInfo(maneuvers[mIdx], mAlong[mIdx] - progress) else null
@@ -425,6 +432,8 @@ class RouteTracker(
             nextStopMeters = if (nextStop < stopAlong.size) max(0.0, stopAlong[nextStop] - progress) else null,
             errorMeters = if (estimated) errorMeters else 0.0,
             inTunnel = status == NavStatus.NO_SIGNAL && lossSpan >= 0,
+            offRoutePosition = if (away) lastFixPoint() else null,
+            offRouteBearing = if (away) lastFixBearing else null,
         )
     }
 

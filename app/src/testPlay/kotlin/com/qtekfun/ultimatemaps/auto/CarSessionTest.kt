@@ -145,6 +145,21 @@ class CarSessionTest {
     }
 
     @Test
+    fun `with the phone put away, the car's screen is enough to warn without a trip`() {
+        val app = ApplicationProvider.getApplicationContext<MapasApp>()
+        shadowOf(app).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        app.cameraSettings.update { it.copy(fixedEnabled = true, acknowledged = true) }
+        open(Intent(Intent.ACTION_MAIN))
+        assertEquals("running", app.alertStats.freeFeed)
+        move(Lifecycle.Event.ON_PAUSE)
+        move(Lifecycle.Event.ON_STOP)
+        settle()
+        assertEquals("stopped (app not on screen)", app.alertStats.freeFeed)
+        app.cameraSettings.update { it.copy(fixedEnabled = false) }
+        settle()
+    }
+
+    @Test
     fun `every category can be opened`() {
         open(Intent(Intent.ACTION_MAIN))
         val screens = assertIs<TestScreenManager>(car.getCarService(ScreenManager::class.java))

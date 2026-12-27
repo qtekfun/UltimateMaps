@@ -73,6 +73,11 @@ import com.qtekfun.ultimatemaps.voice.VoiceNavSink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 
 class MapasApp : Application() {
     private val policy = DefaultNetworkPolicy(
@@ -354,7 +359,8 @@ class MapasApp : Application() {
         )
     }
 
-    private var startedActivities = 0
+    /** How many of our screens are being looked at: the activities on the phone, and the car's. */
+    private val screens = kotlinx.coroutines.flow.MutableStateFlow(0)
     private var alertsStarted = false
 
     /**
@@ -365,7 +371,17 @@ class MapasApp : Application() {
         if (alertsStarted || !cameraSettings.settings.value.anything) return
         alertsStarted = true
         cameraAlerts.start()
-        cameraAlerts.onForeground(startedActivities > 0)
+        cameraAlerts.onForeground(screens.value > 0)
+        // Beacons and accidents come and go: on a long drive the list must not stay the one of the start. It is only downloaded
+        // when older than the interval the user chose.
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            combine(screens, navigation.state) { n, nav -> n > 0 || nav != null }.distinctUntilChanged().collectLatest { inUse ->
+                while (inUse) {
+                    incidents.onForeground()
+                    delay(INCIDENT_CHECK_MILLIS)
+                }
+            }
+        }
     }
 
     /** The location permission was answered or the switches changed outside the camera settings: re-evaluates the free-driving alerts. */
@@ -545,22 +561,10 @@ class MapasApp : Application() {
         recording.recoverInterrupted()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
-                // The app came to the foreground (first started activity): refresh only if enabled and data older than the TTL.
-                if (startedActivities++ == 0) {
-                    fuel.onForeground()
-                    cameraData.onForeground()
-                    chargerData.onForeground()
-                    zbeData.onForeground()
-                    bikeShareData.onForeground()
-                    weatherAlerts.ensureFresh()
-                    routeData.onForeground()
-                    incidents.onForeground()
-                    ensureCameraAlerts()
-                    if (alertsStarted) cameraAlerts.onForeground(true)
-                }
+                onScreenShown()
             }
             override fun onActivityStopped(activity: Activity) {
-                if (--startedActivities == 0 && alertsStarted) cameraAlerts.onForeground(false)
+                onScreenHidden()
             }
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
             override fun onActivityResumed(activity: Activity) = Unit
@@ -570,6 +574,30 @@ class MapasApp : Application() {
         })
     }
 
+    /** An activity or the car's screen came up. The first one refreshes what is enabled and older than its interval. Main thread. */
+    fun onScreenShown() {
+        if (screens.value++ > 0) return
+        fuel.onForeground()
+        cameraData.onForeground()
+        chargerData.onForeground()
+        zbeData.onForeground()
+        bikeShareData.onForeground()
+        weatherAlerts.ensureFresh()
+        routeData.onForeground()
+        incidents.onForeground()
+        ensureCameraAlerts()
+        ensureZbePrompter()
+        if (alertsStarted) cameraAlerts.onForeground(true)
+    }
+
+    fun onScreenHidden() {
+        if (--screens.value == 0 && alertsStarted) cameraAlerts.onForeground(false)
+    }
+
     private fun isMainProcess(): Boolean =
         if (android.os.Build.VERSION.SDK_INT >= 28) getProcessName() == packageName else true
+
+    private companion object {
+        const val INCIDENT_CHECK_MILLIS = 60_000L
+    }
 }

@@ -66,7 +66,7 @@ private val WarnBrown = Color(0xFF9A4A00) // same, for incidents
 fun CameraAlertChip(state: AlertBannerState?, modifier: Modifier = Modifier, glove: Boolean = false) {
     val s = state ?: return
     val locale: Locale = LocalConfiguration.current.locales[0]
-    val title = stringResource(titleRes(s.category))
+    val title = stringResource(cameraAlertTitle(s.category))
     val distance = RouteFormat.distance(s.distanceMeters.toDouble(), locale)
     val limit = s.limitKmh
     val description = if (limit != null) {
@@ -125,7 +125,7 @@ fun CameraAlertChip(state: AlertBannerState?, modifier: Modifier = Modifier, glo
     }
 }
 
-private fun titleRes(c: AlertCategory) = when (c) {
+private fun cameraAlertTitle(c: AlertCategory) = when (c) {
     AlertCategory.FIXED_CAMERA -> R.string.camalert_fixed
     AlertCategory.SECTION -> R.string.camalert_section
     AlertCategory.MOBILE_ZONE -> R.string.camalert_zone

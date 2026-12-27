@@ -31,6 +31,8 @@ class SwitchableLocationSource(private val real: LocationSource) : LocationSourc
         real.stop()
     }
 
+    override fun setPace(intervalMillis: Long) = real.setPace(intervalMillis)
+
     /** From now on only simulated fixes are delivered; the real source is stopped. */
     fun beginSimulation() {
         synchronized(lock) {

@@ -183,6 +183,7 @@ class IsolatedCore(
             val payload = CoreProtocol.encodeRoute(
                 CoreProtocol.RouteArgs(
                     request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, withGuidance, SlowRoad.flat(request.slowRoads),
+                    request.bearingDegrees?.toDouble() ?: Double.NaN,
                 ),
             )
             return try {

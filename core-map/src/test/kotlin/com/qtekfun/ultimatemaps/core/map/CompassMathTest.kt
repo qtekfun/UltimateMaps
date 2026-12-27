@@ -55,4 +55,19 @@ class CompassMathTest {
         assertEquals(-20f, CompassMath.delta(10f, 350f), 0.01f)
         assertEquals(180f, abs(CompassMath.delta(0f, 180f)), 0.01f)
     }
+
+    @Test fun `standing, the vehicle turns with the compass whichever way the phone lies`() {
+        val v = VehicleHeading()
+        assertEquals(null, v.now())
+        v.onCompass(200f)
+        assertEquals(200f, v.now()) // nothing learned yet: the phone is taken to point ahead
+        repeat(60) { v.onCourse(90f, 12.0) }
+        assertEquals(90f, v.now())
+        v.onCourse(null, 0.0) // stops, and turns right by 45 degrees at walking pace
+        assertEquals(90f, v.now()!!, 0.5f)
+        v.onCompass(245f)
+        assertEquals(135f, v.now()!!, 0.5f)
+        v.onCompass(null) // switched off: the last course is all there is
+        assertEquals(90f, v.now())
+    }
 }

@@ -168,6 +168,23 @@ class CameraAlertsEndToEndTest {
         r.controller.stop()
     }
 
+    @Test fun offTheRouteTheCamerasAheadStillWarn() = runTest {
+        // A road 300 m east of the route, with a camera on it that the route never sees.
+        val lon = lon0 + 300.0 * perMeter / kotlin.math.cos(Math.toRadians(lat0))
+        val beside = AlertTarget("b", "b", AlertCategory.FIXED_CAMERA, lat0 + 3000.0 * perMeter, lon, 0, AxisSense.BOTH, 50, 90)
+        val r = Rig(this, on, listOf(beside), NavSettings())
+        r.controller.start(plan())
+        r.feed.start()
+        testScheduler.runCurrent()
+        for (i in 0..50) {
+            delay(1000)
+            r.source.emit(LocationFix(LatLon(lat0 + (1500.0 + i * 25.0) * perMeter, lon), 5f, 0f, 25f, testScheduler.currentTime + 1_000L))
+            testScheduler.runCurrent()
+        }
+        assertEquals(listOf("b"), r.alerts.map { it.target.id })
+        r.controller.stop()
+    }
+
     @Test fun nothingHappensWhileTheSwitchesAreOffAndEndingTheTripClearsTheAlert() = runTest {
         val off = Rig(this, CameraSettings(), listOf(camera("c", 3000.0)), NavSettings())
         off.controller.start(plan())

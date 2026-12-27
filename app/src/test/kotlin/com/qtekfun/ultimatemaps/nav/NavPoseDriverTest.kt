@@ -41,6 +41,22 @@ class NavPoseDriverTest {
         driver.onFix(nav, t)
     }
 
+    @Test fun `off the route the arrow is where the vehicle is and points where it goes`() {
+        fix(0, 100.0)
+        driver.frame(0)
+        val away = pt(100.0, 60.0)
+        val nav = navState(speedMps = 10.0).copy(
+            position = east.pointAt(100.0), traveledMeters = 100.0, bearingDegrees = 90f, offRouteMeters = 20.0,
+            offRoutePosition = away, offRouteBearing = 0f,
+        )
+        for (t in 0L..3_000L step 50) {
+            if (t % 1_000L == 0L) driver.onFix(nav, t)
+            driver.frame(t)
+        }
+        assertTrue(engine.users.last()!!.distanceTo(away) < 20.0)
+        assertEquals(0.0, NavCameraPlanner.angularDistance(driver.puck.bearing, 0.0), 2.0)
+    }
+
     @Test fun `the camera centre is the marker pushed in the same frame`() {
         fix(0, 0.0)
         driver.retarget(follow, transition = false, current = follow)

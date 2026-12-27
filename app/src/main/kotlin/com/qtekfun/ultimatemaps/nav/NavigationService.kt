@@ -92,7 +92,8 @@ class NavigationService : Service() {
                 }
                 val now = System.currentTimeMillis()
                 val arrived = state.status == NavStatus.ARRIVED
-                val minGap = if (environment.isPowerSaveMode()) 5_000L else 1_000L
+                // Nobody reads the metres with the screen off (in the car, in a pocket); a new maneuver is still posted at once.
+                val minGap = if (environment.isPowerSaveMode() || !screenOn()) 5_000L else 1_000L
                 if (throttle.shouldPost(now, minGap, key = "${state.status}|$problem|${state.nextManeuver?.maneuver?.geometryIndex}", force = arrived)) {
                     val content = NavNotificationTexts.of(this@NavigationService, state, problem, units = distanceUnits())
                     val plan = liveUpdatePlan(state, problem)
@@ -138,6 +139,8 @@ class NavigationService : Service() {
         scope.cancel()
         super.onDestroy()
     }
+
+    private fun screenOn() = getSystemService(android.os.PowerManager::class.java)?.isInteractive ?: true
 
     /** The distance units of the Settings switch, the same ones the status-bar chip uses. */
     private fun distanceUnits() = VoiceModule.settings(this).settings.value.units.resolve(Locale.getDefault())

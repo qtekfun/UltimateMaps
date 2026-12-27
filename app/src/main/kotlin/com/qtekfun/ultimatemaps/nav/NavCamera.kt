@@ -30,10 +30,11 @@ class NavCamera(
 
     /** Where the camera should be for [state] (no throttling). Feeds the bearing smoothing: call it once per snapshot. */
     fun target(
-        state: NavState, mode3d: Boolean = true, screenHeightPx: Int = 0,
+        nav: NavState, mode3d: Boolean = true, screenHeightPx: Int = 0,
         /** Parts of the map a panel covers (a side column, the bottom half in tabletop): the camera centres in what is left. */
         covered: CameraPadding = CameraPadding.NONE,
     ): CameraState {
+        val state = nav.asDriven()
         val next = state.nextManeuver
         val plan = planner.plan(
             CameraPlanInput(

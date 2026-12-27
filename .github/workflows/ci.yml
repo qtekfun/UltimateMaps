@@ -83,8 +83,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: CoMaps submodule
-        run: git submodule update --init --depth 1 third_party/comaps ultimate-mapcore
+      - name: Shared map viewer submodule
+        run: git submodule update --init --depth 1 ultimate-mapcore
+
+      - uses: ./.github/actions/comaps
 
       - name: Prepare the CoMaps core (generated files)
         run: sudo apt-get install -y -qq jq && scripts/comaps-prepare.sh
@@ -136,9 +138,11 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.31.6"
 
+      - uses: ./.github/actions/comaps
+
       - name: Prepare the CoMaps core
         run: |
-          git submodule update --init third_party/comaps ultimate-mapcore
+          git submodule update --init ultimate-mapcore
           bash scripts/comaps-prepare.sh
 
       - name: Release APK

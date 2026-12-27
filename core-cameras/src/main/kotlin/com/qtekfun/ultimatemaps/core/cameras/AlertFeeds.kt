@@ -13,8 +13,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Route-based alerts: feeds the [AlertWarner] from the navigation's published state (the user projected on the
- * route, its speed) and the route being followed. Only fixes that are really on the route count (`ON_ROUTE`, not
- * dead-reckoned). It reads the flows of `NavigationController`; it owns no location source and starts nothing.
+ * route, its speed) and the route being followed. Fixes really on the route (`ON_ROUTE`, not dead-reckoned) look along it;
+ * off the route, until the new one arrives, they look ahead as in free driving. It reads the flows of `NavigationController`; it owns no location source and starts nothing.
  */
 class NavAlertFeed(
     private val scope: CoroutineScope,
@@ -41,7 +41,13 @@ class NavAlertFeed(
             scope.launch {
                 state.collect { s ->
                     val g = geometry
-                    if (s != null && g != null && s.status == NavStatus.ON_ROUTE && !s.estimated) {
+                    if (s != null && (s.status == NavStatus.OFF_ROUTE || s.status == NavStatus.REROUTING)) {
+                        // Off the route there is no line to look along, but the cameras ahead are still there.
+                        s.offRoutePosition?.let { at ->
+                            banner?.onFreePosition(at.lat, at.lon)
+                            warner.onFreeFix(at.lat, at.lon, s.offRouteBearing, s.speedMps.toFloat(), clock())
+                        }
+                    } else if (s != null && g != null && s.status == NavStatus.ON_ROUTE && !s.estimated) {
                         banner?.onRouteProgress(s.traveledMeters)
                         warner.onRouteFix(g, s.traveledMeters, s.position.lat, s.position.lon, s.speedMps.toFloat(), clock(), s.offRouteMeters.toFloat())
                     }

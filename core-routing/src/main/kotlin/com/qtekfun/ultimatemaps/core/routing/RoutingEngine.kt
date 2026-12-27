@@ -61,7 +61,14 @@ data class RouteRequest(
     val options: RouteOptions = RouteOptions(),
     /** Live traffic to route around, by car only. The times of the resulting [RoutePlan] do not include it. */
     val slowRoads: List<SlowRoad> = emptyList(),
-)
+    /** Where the vehicle is heading (degrees from north): the route starts that way instead of turning round. Null: unknown. */
+    val bearingDegrees: Float? = null,
+    /** How many of the last [via] points are not stops of the user: they only gave an alternative its shape. */
+    val shapingPoints: Int = 0,
+) {
+    /** The points the user asked to pass through. */
+    val stops: List<LatLon> get() = via.dropLast(shapingPoints)
+}
 
 /**
  * One step between two consecutive points of a route the engine calculated before, with the same coordinates, that is slow

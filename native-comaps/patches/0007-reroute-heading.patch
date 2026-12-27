@@ -1,0 +1,14 @@
+diff --git a/libs/routing/index_router.cpp b/libs/routing/index_router.cpp
+--- a/libs/routing/index_router.cpp
++++ b/libs/routing/index_router.cpp
+@@ -301,8 +301,8 @@
+     return false;
+ 
+   double const cosAng = m2::DotProduct(m_direction.Normalize(), edgeDirection.Normalize());
+-  // Note. acos(0.97) ≈ 14 degrees.
+-  double constexpr kMinCosAngForAlmostCodirectionalVectors = 0.97;
++  // UltimateMaps: 30 degrees instead of 14. The heading of a GPS fix lags in a bend, and missing the road means a U-turn.
++  double constexpr kMinCosAngForAlmostCodirectionalVectors = 0.866;
+   return cosAng >= kMinCosAngForAlmostCodirectionalVectors;
+ }
+ 
