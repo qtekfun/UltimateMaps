@@ -169,6 +169,9 @@ class RegionsController(
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { fetchCatalogNow(url) }
     }
 
+    /** The catalog was just read from the server; for the files that are renewed with it and never ask on their own. */
+    @Volatile var onCatalogFetched: () -> Unit = {}
+
     private fun fetchCatalogNow(url: String) {
         try {
             val (text, catalog) = fetcher.fetch(url)
@@ -177,6 +180,7 @@ class RegionsController(
             catalogState = CatalogState.Loaded(catalog)
             catalogFetchedThisProcess = true
             backfillComapsIds(catalog)
+            onCatalogFetched()
         } catch (e: NetworkDeniedException) {
             failRefresh(if (e.reason == DenyReason.OFFLINE_MODE) CatalogError.OFFLINE_MODE else CatalogError.NOT_ALLOWED)
         } catch (e: CatalogException) {

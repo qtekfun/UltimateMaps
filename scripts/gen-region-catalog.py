@@ -201,6 +201,11 @@ def build_bikeshare(bikeshare_file, bikeshare_base, log=lambda m: None):
     return build_static_file("bikeshare", "bikeshare", bikeshare_file, bikeshare_base, log)
 
 
+def build_shops(shops_file, shops_base, log=lambda m: None):
+    """Optional `shops` block for `shops-es.bin` (see scripts/build-shops.py) or None when there is no file."""
+    return build_static_file("shops", "shops", shops_file, shops_base, log)
+
+
 def build_routes(routes_file, routes_base, log=lambda m: None):
     """Optional `routes` block for `routes-es.bin` (see scripts/build-routes.py) or None when there is no file."""
     return build_static_file("routes", "routes", routes_file, routes_base, log)
@@ -243,7 +248,8 @@ def build(countries, mwm_dir=None, pmtiles_dir=None, mwm_base=None, pmtiles_base
           base_dir=None, base_url=None, cameras_file=None, cameras_base=None,
           transit_files=(), transit_base=None, names=None, chargers_file=None, chargers_base=None,
           zbe_file=None, zbe_base=None,
-          routes_file=None, routes_base=None, bikeshare_file=None, bikeshare_base=None):
+          routes_file=None, routes_base=None, bikeshare_file=None, bikeshare_base=None,
+          shops_file=None, shops_base=None):
     version = str(countries["v"])
     series = countries.get("map_series", "")
     mwm_base = (mwm_base or DEFAULT_MWM_BASE.format(series=series, v=version))
@@ -322,6 +328,9 @@ def build(countries, mwm_dir=None, pmtiles_dir=None, mwm_base=None, pmtiles_base
     bikeshare = build_bikeshare(bikeshare_file, bikeshare_base, log)
     if bikeshare:
         cat["bikeshare"] = bikeshare
+    shops = build_shops(shops_file, shops_base, log)
+    if shops:
+        cat["shops"] = shops
     routes = build_routes(routes_file, routes_base, log)
     if routes:
         cat["routes"] = routes
@@ -354,6 +363,8 @@ def main(argv=None):
     ap.add_argument("--zbe-base", help="base URL of the zbe file (required with --zbe-file)")
     ap.add_argument("--bikeshare-file", help="bikeshare-es.bin from scripts/build-bikeshare.py (adds the optional `bikeshare` block)")
     ap.add_argument("--bikeshare-base", help="base URL of the bikeshare file (required with --bikeshare-file)")
+    ap.add_argument("--shops-file", help="shops-es.bin from scripts/build-shops.py (adds the optional `shops` block)")
+    ap.add_argument("--shops-base", help="base URL of the shops file (required with --shops-file)")
     ap.add_argument("--routes-file", help="routes-es.bin from scripts/build-routes.py (adds the optional `routes` block)")
     ap.add_argument("--routes-base", help="base URL of the routes file (required with --routes-file)")
     ap.add_argument("--transit-file", action="append", default=[], help="transit-<id>.umti (repeatable; adds the optional `transit` array)")
@@ -378,6 +389,7 @@ def main(argv=None):
                 zbe_file=a.zbe_file, zbe_base=a.zbe_base,
                 routes_file=a.routes_file, routes_base=a.routes_base,
                 bikeshare_file=a.bikeshare_file, bikeshare_base=a.bikeshare_base,
+                shops_file=a.shops_file, shops_base=a.shops_base,
                 transit_files=a.transit_file, transit_base=a.transit_base, names=names)
     text = json.dumps(cat, indent=1, ensure_ascii=False) + "\n"
     if a.output == "-":

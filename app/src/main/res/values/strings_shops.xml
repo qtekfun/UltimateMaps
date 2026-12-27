@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opening hours of the supermarket chains: place card, filter of the list, setting. -->
+    <string name="place_hours_source">Hours published by %1$s, read on %2$s. Public holidays may differ.</string>
+    <string name="open_now_filter">Open now</string>
+    <string name="open_now_none">Nothing open nearby, as far as the hours are known.</string>
+    <string name="open_now_hidden">Nearby places not shown because their hours are unknown: %1$d</string>
+    <string name="shops_title">Supermarket hours</string>
+    <string name="shops_body">Shows the hours that the chains publish, which are more complete than those of the map. The file comes with the list of maps, from the same server; your position is never sent. Public holidays are not included.</string>
+    <string name="shops_count">%1$d shops, data from %2$s</string>
+    <string name="shops_none">Not downloaded yet: it comes the next time you open Maps with a connection.</string>
+    <string name="shops_attribution">Data: All the Places (CC0), collected from the websites of the chains.</string>
+</resources>

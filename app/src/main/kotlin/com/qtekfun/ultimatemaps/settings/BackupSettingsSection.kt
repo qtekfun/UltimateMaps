@@ -161,6 +161,7 @@ private fun groupLabel(group: String): Int = when (group) {
     SettingsSchema.GROUP_CAMERAS -> R.string.backup_group_cameras
     SettingsSchema.GROUP_CHARGERS -> R.string.backup_group_chargers
     SettingsSchema.GROUP_ZBE -> R.string.backup_group_zbe
+    SettingsSchema.GROUP_SHOPS -> R.string.shops_title
     SettingsSchema.GROUP_BIKESHARE -> R.string.backup_group_bikeshare
     SettingsSchema.GROUP_WEATHER -> R.string.backup_group_weather
     SettingsSchema.GROUP_TRAILS -> R.string.backup_group_trails

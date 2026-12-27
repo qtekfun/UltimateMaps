@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="place_hours_source">Horario publicado por %1$s, consultado o %2$s. Os festivos poden variar.</string>
+    <string name="open_now_filter">Aberto agora</string>
+    <string name="open_now_none">Non hai nada aberto preto, segundo os horarios coñecidos.</string>
+    <string name="open_now_hidden">Sitios próximos que non se amosan por non coñecerse o seu horario: %1$d</string>
+    <string name="shops_title">Horarios de supermercados</string>
+    <string name="shops_body">Amosa os horarios que publican as cadeas, máis completos que os do mapa. O ficheiro chega coa lista de mapas, do mesmo servidor; a túa posición non se envía nunca. Non inclúe os festivos.</string>
+    <string name="shops_count">%1$d tendas, datos do %2$s</string>
+    <string name="shops_none">Aínda sen descargar: chegará a próxima vez que abras Mapas con conexión.</string>
+    <string name="shops_attribution">Datos: All the Places (CC0), recollidos das webs das cadeas.</string>
+</resources>

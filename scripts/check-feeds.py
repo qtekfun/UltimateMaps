@@ -58,7 +58,7 @@ FUEL_FIELDS = ("IDEESS", "Latitud", "Longitud (WGS84)", "PrecioProducto", "Rótu
 # Every connection from a GitHub runner to this host timed out on 2026-12-21, while a computer in Spain got all its answers. A
 # timeout there says nothing about the feed, so it is not a problem. Any real answer (an error, an empty list) still is.
 UNREACHABLE_FROM_GITHUB = {"energia.serviciosmin.gob.es"}
-CATALOG_BLOCKS = ("cameras", "chargers", "zbe", "bikeshare", "routes", "transit")
+CATALOG_BLOCKS = ("cameras", "chargers", "zbe", "bikeshare", "routes", "shops", "transit")
 CATALOG_MAX_AGE_DAYS = 10  # the data job is weekly
 TIMETABLE_WARNING_DAYS = 7  # the next data release may come too late
 REUSED_MAX_AGE_DAYS = 16  # a file reused once is at most 14 days old when the next release is due: older means that it failed twice

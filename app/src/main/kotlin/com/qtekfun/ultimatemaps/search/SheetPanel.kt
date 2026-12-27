@@ -245,6 +245,12 @@ private fun SearchPane(
         if (categories) {
             CategoryRow(search, onOpened = actions.onCategoryOpened)
             Spacer(Modifier.height(8.dp))
+            if (state.category?.hasHours == true) {
+                com.qtekfun.ultimatemaps.places.PanelButton(
+                    stringResource(R.string.open_now_filter), { search.setOpenNow(!state.openNow) }, primary = state.openNow, tag = "open_now",
+                )
+                Spacer(Modifier.height(8.dp))
+            }
         }
         when {
             state.regionsAvailable == false || state.status == SearchStatus.NO_REGIONS -> NoRegions()
@@ -257,7 +263,13 @@ private fun SearchPane(
                 PanelNote(stringResource(R.string.search_online_searching), "search_online_status")
             state.status == SearchStatus.DONE && state.results.isEmpty() ->
                 PanelNote(
-                    stringResource(if (state.category != null) R.string.category_none else R.string.search_no_results),
+                    stringResource(
+                        when {
+                            state.openNow && state.category?.hasHours == true -> R.string.open_now_none
+                            state.category != null -> R.string.category_none
+                            else -> R.string.search_no_results
+                        },
+                    ),
                     "search_status",
                 )
         }
@@ -283,13 +295,20 @@ private fun SearchPane(
         LazyColumn(Modifier.fillMaxWidth().testTag("search_results")) {
             if (state.query.isBlank() && state.category == null) whenEmpty()
             items(state.results) { r ->
-                val subtitle = subtitleOf(r.category, r.address)
+                val hours = r.extras?.openingHours?.takeIf { state.category != null }
+                    ?.let { com.qtekfun.ultimatemaps.core.search.OpeningHours.summary(it, java.time.LocalDateTime.now()) }
+                    ?.takeIf { it.kind != com.qtekfun.ultimatemaps.core.search.OpeningHours.Summary.Kind.UNKNOWN }
+                val subtitle = listOfNotNull(hours?.let { com.qtekfun.ultimatemaps.places.openingText(it) }, subtitleOf(r.category, r.address))
+                    .joinToString(" · ").ifEmpty { null }
                 // A result of the online geocoder is marked, so it is never taken for a place of the downloaded map.
                 val shown = if (r.online) listOfNotNull(stringResource(R.string.search_online_label), subtitle).joinToString(" · ") else subtitle
                 PanelRow(r.name, shown, distanceText(r), { actions.onPickResult(r) }, tag = if (r.online) "search_result_online" else "search_result")
             }
             if (state.results.any { it.online }) {
                 item(key = "online_attribution") { PanelNote(stringResource(R.string.search_online_attribution), "search_online_attribution") }
+            }
+            if (state.category?.hasHours == true && state.openNow && state.withoutHours > 0) {
+                item(key = "open_now_hidden") { PanelNote(stringResource(R.string.open_now_hidden, state.withoutHours), "open_now_hidden") }
             }
             if (state.category != null && state.results.isNotEmpty()) {
                 item(key = "category_note") { PanelNote(stringResource(R.string.category_distance_note), "category_note") }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="place_hours_source">%1$s kateak argitaratutako ordutegia, %2$s egunean kontsultatua. Jaiegunetan alda daiteke.</string>
+    <string name="open_now_filter">Orain irekita</string>
+    <string name="open_now_none">Ez dago ezer irekita inguruan, ezagutzen diren ordutegien arabera.</string>
+    <string name="open_now_hidden">Ordutegia ezezaguna dutelako erakusten ez diren inguruko lekuak: %1$d</string>
+    <string name="shops_title">Supermerkatuen ordutegiak</string>
+    <string name="shops_body">Kateek argitaratzen dituzten ordutegiak erakusten ditu, mapakoak baino osatuagoak. Fitxategia mapen zerrendarekin dator, zerbitzari beretik; zure kokapena ez da inoiz bidaltzen. Ez ditu jaiegunak barne hartzen.</string>
+    <string name="shops_count">%1$d denda, datuak: %2$s</string>
+    <string name="shops_none">Oraindik deskargatu gabe: Mapak konexioarekin irekitzen duzun hurrengoan iritsiko da.</string>
+    <string name="shops_attribution">Datuak: All the Places (CC0), kateen webguneetatik bilduak.</string>
+</resources>

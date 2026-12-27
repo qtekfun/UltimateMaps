@@ -261,6 +261,14 @@ class MapasApp : Application() {
     private fun zbeAsset(): ZbeAsset? =
         (regions.catalogState as? CatalogState.Loaded)?.catalog?.zbe?.let { ZbeAsset(it.url, it.sizeBytes, it.sha256) }
 
+    /** Opening hours of the supermarket chains: a switch (on by default) and a file that comes when the catalog of maps is read. */
+    val shopSettings by lazy { com.qtekfun.ultimatemaps.shops.PrefsShopSettings(this) }
+    val shopData by lazy { com.qtekfun.ultimatemaps.core.shops.ShopDataManager(shopSettings, policy, ::shopAsset, File(filesDir, "shops")) }
+    val shopHours by lazy { com.qtekfun.ultimatemaps.core.shops.ShopHours({ shopData.data.value }) }
+
+    private fun shopAsset() = (regions.catalogState as? CatalogState.Loaded)?.catalog?.shops
+        ?.let { com.qtekfun.ultimatemaps.core.shops.ShopAsset(it.url, it.sizeBytes, it.sha256) }
+
     /** The "Low-emission zone ahead" banner of the navigation screen; owned here so the screens can observe it before the prompter exists. */
     val zbeBanner = kotlinx.coroutines.flow.MutableStateFlow<ZbeBannerState?>(null)
 
@@ -549,6 +557,9 @@ class MapasApp : Application() {
         cameraData.start()
         chargerData.start()
         zbeData.start()
+        // Hours of the shops: only the local file; it is renewed when something else reads the catalog.
+        shopData.start()
+        regions.onCatalogFetched = shopData::onCatalog
         bikeShareData.start()
         bikeAvailability.start()
         // Weather alerts: only follows the switch and the key (lists the AEMET host while both are in place); no connection unless both are.

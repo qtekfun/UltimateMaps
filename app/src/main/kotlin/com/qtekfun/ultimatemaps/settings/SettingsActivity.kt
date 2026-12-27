@@ -88,6 +88,7 @@ class SettingsActivity : ComponentActivity() {
                 app.cameraSettings, app.cameraData, app.incidents, offline = { regions.offline }, onChanged = app::ensureCameraAlerts,
             ),
             chargers = ChargersSettingsEnv(app.chargerSettings, app.chargerData),
+            shops = ShopHoursEnv(app.shopSettings, app.shopData),
             zbe = ZbeSettingsEnv(app.zbeSettings, app.zbeData, onChanged = app::ensureZbePrompter),
             trails = TrailsSettingsEnv(app.routeSettings, app.routeData),
             bikeShare = BikeShareSettingsEnv(app.bikeShareSettings, app.bikeShareData),
@@ -133,7 +134,7 @@ class SettingsActivity : ComponentActivity() {
                 "recording/enabled" to { v: Any -> app.recording.setEnabled(v as Boolean) },
             ),
             onFinish = {
-                listOf(app.fuelSettings, app.cameraSettings, app.chargerSettings, app.zbeSettings, app.bikeShareSettings, app.weatherSettings, app.routeSettings, VoiceModule.settings(this), app.transitTripSettings).forEach { (it as? SettingsReloadable)?.reload() }
+                listOf(app.fuelSettings, app.cameraSettings, app.chargerSettings, app.zbeSettings, app.shopSettings, app.bikeShareSettings, app.weatherSettings, app.routeSettings, VoiceModule.settings(this), app.transitTripSettings).forEach { (it as? SettingsReloadable)?.reload() }
                 app.ensureCameraAlerts()
                 app.ensureZbePrompter()
                 app.syncOnlineSearchEndpoint() // a restored switch or address changes the connection list

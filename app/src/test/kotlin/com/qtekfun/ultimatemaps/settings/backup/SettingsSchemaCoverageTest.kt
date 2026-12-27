@@ -48,6 +48,7 @@ class SettingsSchemaCoverageTest {
         addAll(keysOf(PrefsCameraSettingsStore::class.java, PrefsCameraSettingsStore.PREFS))
         addAll(keysOf(PrefsChargerSettingsStore::class.java, PrefsChargerSettingsStore.PREFS))
         addAll(keysOf(PrefsZbeSettingsStore::class.java, PrefsZbeSettingsStore.PREFS))
+        addAll(keysOf(com.qtekfun.ultimatemaps.shops.PrefsShopSettings::class.java, com.qtekfun.ultimatemaps.shops.PrefsShopSettings.PREFS))
         addAll(keysOf(PrefsBikeShareSettingsStore::class.java, PrefsBikeShareSettingsStore.PREFS))
         addAll(keysOf(PrefsWeatherAlertSettings::class.java, PrefsWeatherAlertSettings.PREFS))
         addAll(keysOf(KeystoreApiKeyStore::class.java, KeystoreApiKeyStore.PREFS))
@@ -104,7 +105,7 @@ class SettingsSchemaCoverageTest {
         val expected = sortedSetOf(
             "AndroidNavServiceControl.kt", "AndroidPlaces.kt", "AndroidSettingsStorage.kt", "CoMapsSearchBackend.kt", "LiveUpdateAccess.kt", "MapasApp.kt",
             "PendingRestore.kt", "PlaceLanguage.kt", "PrefsOnlineSearchSettingsStore.kt", "TrafficStores.kt", "PrefsCameraSettingsStore.kt", "PrefsBikeShareSettingsStore.kt", "PrefsWeatherAlertSettings.kt", "KeystoreApiKeyStore.kt", "PrefsCameraStateStore.kt", "PrefsChargerSettingsStore.kt", "PrefsFuelSettingsStore.kt",
-            "PrefsNavSettingsStore.kt", "PrefsRouteSettingsStore.kt", "PrefsZbeSettingsStore.kt", "RecordingController.kt", "RegionsController.kt", "SearchHistory.kt", "TransitTripSettings.kt",
+            "PrefsNavSettingsStore.kt", "PrefsRouteSettingsStore.kt", "PrefsShopSettings.kt", "PrefsZbeSettingsStore.kt", "RecordingController.kt", "RegionsController.kt", "SearchHistory.kt", "TransitTripSettings.kt",
         )
         assertEquals(expected, found, "a new SharedPreferences file needs a SettingsSchema entry or an exclusion, then add its file here")
     }

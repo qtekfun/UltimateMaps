@@ -1478,3 +1478,10 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **The chip:** its small icon is the arrow of the next turn. Phones that keep it off for each app cannot be changed by the app, so it asks at the start of a trip, three times at most.
 - **The arrow after a reroute:** the controller published the state before the route, and the screens run on another thread. Reading in between gave the new progress on the old line, that is, the start of the old route, and nothing corrected it. `NavState.route` now carries the route of each snapshot and the screens draw that one; the controller also publishes the route first. The test that reproduced it was 501 m off.
 - **After a gap:** a fix more than 25 m away after 5 s without any places the arrow there. Before, it ran along the way at several times the real speed.
+
+## 2026-12-27 · Opening hours of the supermarket chains (release 1.1.0-rc.12)
+- **Request (owner):** know which supermarkets are open without another map app.
+- **Decision:** a weekly file with the hours that the chains publish, from All the Places (CC0), and an "Open now" filter. Details and measurements in `docs/phase2/shop-hours.md`.
+- **On by default without a connection of its own:** it is downloaded only when something else has just read the catalog, so the promise of no requests at start-up holds.
+- **Conflict with OpenStreetMap:** the chain wins for 90 days, and the card says so.
+- **Not covered:** public holidays, and the chains whose websites give no hours.

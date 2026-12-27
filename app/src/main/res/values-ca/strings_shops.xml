@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="place_hours_source">Horari publicat per %1$s, consultat el %2$s. Els festius poden variar.</string>
+    <string name="open_now_filter">Obert ara</string>
+    <string name="open_now_none">No hi ha res obert a prop, segons els horaris coneguts.</string>
+    <string name="open_now_hidden">Llocs propers que no es mostren perquè no se\'n coneix l\'horari: %1$d</string>
+    <string name="shops_title">Horaris de supermercats</string>
+    <string name="shops_body">Mostra els horaris que publiquen les cadenes, més complets que els del mapa. El fitxer arriba amb la llista de mapes, del mateix servidor; la teva posició no s\'envia mai. No inclou els festius.</string>
+    <string name="shops_count">%1$d botigues, dades del %2$s</string>
+    <string name="shops_none">Encara sense baixar: arribarà la propera vegada que obris Mapes amb connexió.</string>
+    <string name="shops_attribution">Dades: All the Places (CC0), recollides dels webs de les cadenes.</string>
+</resources>

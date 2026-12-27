@@ -9,6 +9,8 @@ import com.qtekfun.ultimatemaps.core.search.NoOnlineGeocoder
 import com.qtekfun.ultimatemaps.core.search.OnlineGeocoder
 import com.qtekfun.ultimatemaps.core.search.OnlineOutcome
 import com.qtekfun.ultimatemaps.core.search.OnlineSearch
+import com.qtekfun.ultimatemaps.core.search.OpeningHours
+import com.qtekfun.ultimatemaps.core.search.OpenState
 import com.qtekfun.ultimatemaps.core.search.SearchEngine
 import com.qtekfun.ultimatemaps.core.search.SearchResult
 import kotlinx.coroutines.CancellationException
@@ -31,6 +33,12 @@ class SearchState {
 
     /** The category being browsed (its results are in [results], nearest first); null while searching by text. */
     var category by mutableStateOf<PlaceCategory?>(null)
+
+    /** Only the places of the category that are open now. */
+    var openNow by mutableStateOf(false)
+
+    /** With [openNow], how many nearby places were left out because nobody says their hours. */
+    var withoutHours by mutableStateOf(0)
 
     /** null until the first scan of the installed regions has finished. */
     var regionsAvailable by mutableStateOf<Boolean?>(null)
@@ -109,10 +117,12 @@ class SearchCoordinator(
     private val onlineLimit: Int = ONLINE_LIMIT,
     /** Receives the positions of the online results (empty when they are cleared) to pin them on the map. */
     private val onOnlineResults: (List<LatLon>) -> Unit = {},
+    private val now: () -> java.time.LocalDateTime = { java.time.LocalDateTime.now() },
 ) {
     val state = SearchState()
 
     private var job: Job? = null
+    private var categoryName = ""
     private var engine: SearchEngine? = null
     private var dirty = true
     private var firstSinceReady = true
@@ -138,6 +148,9 @@ class SearchCoordinator(
      * searches as a pure category (see [PlaceCategory.query]). Replaces any text query and shows the results on the map.
      */
     fun browseCategory(category: PlaceCategory, categoryName: String) {
+        this.categoryName = categoryName
+        state.withoutHours = 0
+        val openNow = state.openNow && category.hasHours
         job?.cancel()
         clearOnline()
         state.submitted = false
@@ -150,11 +163,16 @@ class SearchCoordinator(
             val cold = engine == null || dirty
             state.status = if (cold) SearchStatus.PREPARING else SearchStatus.SEARCHING
             val outcome = withContext(io) {
-                mutex.withLock { run(categoryName) { it.searchCategory(categoryName, origin, limit) } }
+                mutex.withLock { run(categoryName) { it.searchCategory(categoryName, origin, if (openNow) OPEN_POOL else limit) } }
             }
             when (outcome) {
                 is Outcome.Found -> {
-                    val sorted = sortedByDistance(outcome.list, origin)
+                    val sorted = sortedByDistance(outcome.list, origin).let { all ->
+                        if (!openNow) return@let all
+                        val states = all.groupBy { OpeningHours.stateAt(it.extras?.openingHours, now()) }
+                        state.withoutHours = states[OpenState.UNKNOWN]?.size ?: 0
+                        states[OpenState.OPEN].orEmpty().take(limit)
+                    }
                     state.results = sorted
                     state.status = SearchStatus.DONE
                     onCategoryResults(sorted.map { it.point })
@@ -170,6 +188,12 @@ class SearchCoordinator(
                 }
             }
         }
+    }
+
+    /** Switches the "Open now" filter and lists the category again. */
+    fun setOpenNow(on: Boolean) {
+        state.openNow = on
+        state.category?.let { browseCategory(it, categoryName) }
     }
 
     /** Leaves category browsing: empties the list and removes the pins. */
@@ -340,5 +364,8 @@ class SearchCoordinator(
         const val DEBOUNCE_MS = 250L
         const val ONLINE_DEBOUNCE_MS = 900L
         const val ONLINE_LIMIT = 8
+
+        /** Places asked for with "Open now": most of the nearest ones may be closed or say nothing. */
+        const val OPEN_POOL = 100
     }
 }

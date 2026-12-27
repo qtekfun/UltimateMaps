@@ -21,12 +21,10 @@ import com.qtekfun.ultimatemaps.R
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.geo.OpenLocationCode
 import com.qtekfun.ultimatemaps.core.search.OpeningHours
-import com.qtekfun.ultimatemaps.core.search.OpeningHours.Summary.Kind
 import com.qtekfun.ultimatemaps.core.search.PlaceExtras
 import com.qtekfun.ultimatemaps.core.search.Wheelchair
 import com.qtekfun.ultimatemaps.ui.theme.Mapas
 import java.time.LocalDateTime
-import java.time.format.TextStyle
 
 /**
  * The Plus Code of the place (always, it is computed from the position) and, when the map data has them, its phone
@@ -79,23 +77,13 @@ fun PlaceExtrasSection(
         extras.openingHours?.takeIf { it.isNotBlank() }?.let { hours ->
             ExtraLine(stringResource(R.string.place_hours, hours.trim()), tag = "place_hours")
             val summary = remember(hours) { OpeningHours.summary(hours, now()) }
-            val locale = LocalConfiguration.current.locales[0]
-            val time = "%02d:%02d".format(summary.minutes / 60 % 24, summary.minutes % 60)
-            val day = summary.day?.getDisplayName(TextStyle.FULL, locale).orEmpty()
-            ExtraLine(
-                when (summary.kind) {
-                    Kind.OPEN_ALWAYS -> stringResource(R.string.place_open_now)
-                    Kind.CLOSES_AT -> stringResource(R.string.place_open_closes_at, time)
-                    Kind.CLOSES_ON -> stringResource(R.string.place_open_closes_on, day, time)
-                    Kind.CLOSED_ALWAYS -> stringResource(R.string.place_closed_now)
-                    Kind.OPENS_AT -> stringResource(R.string.place_closed_opens_at, time)
-                    Kind.OPENS_TOMORROW -> stringResource(R.string.place_closed_opens_tomorrow, time)
-                    Kind.OPENS_ON -> stringResource(R.string.place_closed_opens_on, day, time)
-                    Kind.UNKNOWN -> stringResource(R.string.place_open_unknown)
-                },
-                tag = "place_open_state",
-            )
+            ExtraLine(openingText(summary), tag = "place_open_state")
             if (summary.holidaysIgnored) ExtraLine(stringResource(R.string.place_hours_holidays_note), tag = "place_hours_note")
+            extras.hoursSource?.let { s ->
+                val date = java.time.LocalDate.ofEpochDay(s.epochDay)
+                    .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(LocalConfiguration.current.locales[0]))
+                ExtraLine(stringResource(R.string.place_hours_source, s.name, date), tag = "place_hours_source")
+            }
         }
     }
 }

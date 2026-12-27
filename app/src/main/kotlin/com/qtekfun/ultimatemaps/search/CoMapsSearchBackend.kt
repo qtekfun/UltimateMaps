@@ -26,7 +26,11 @@ class CoMapsSearchBackend(
     @Synchronized
     override fun open(maps: CoreMaps): SearchEngine {
         val core = prepareCore(context, maps)
-        return engine ?: PlaceLocaleSearchEngine(core) { currentCoreLocale(placeLanguage) }.also { engine = it }
+        return engine ?: run {
+            val plain = PlaceLocaleSearchEngine(core) { currentCoreLocale(placeLanguage) }
+            val shops = (context.applicationContext as? com.qtekfun.ultimatemaps.MapasApp)?.shopHours
+            (if (shops == null) plain else com.qtekfun.ultimatemaps.shops.ShopHoursSearchEngine(plain, shops)).also { engine = it }
+        }
     }
 
     companion object {

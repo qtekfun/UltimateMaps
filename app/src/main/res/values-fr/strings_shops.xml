@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="place_hours_source">Horaires publiés par %1$s, consultés le %2$s. Les jours fériés peuvent varier.</string>
+    <string name="open_now_filter">Ouvert maintenant</string>
+    <string name="open_now_none">Rien d\'ouvert à proximité, d\'après les horaires connus.</string>
+    <string name="open_now_hidden">Lieux proches non affichés car leurs horaires sont inconnus : %1$d</string>
+    <string name="shops_title">Horaires des supermarchés</string>
+    <string name="shops_body">Affiche les horaires publiés par les enseignes, plus complets que ceux de la carte. Le fichier arrive avec la liste des cartes, du même serveur ; votre position n\'est jamais envoyée. Les jours fériés ne sont pas inclus.</string>
+    <string name="shops_count">%1$d magasins, données du %2$s</string>
+    <string name="shops_none">Pas encore téléchargé : il arrivera à la prochaine ouverture de Cartes avec une connexion.</string>
+    <string name="shops_attribution">Données : All the Places (CC0), recueillies sur les sites des enseignes.</string>
+</resources>

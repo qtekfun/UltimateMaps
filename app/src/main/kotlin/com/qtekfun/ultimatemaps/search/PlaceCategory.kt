@@ -23,6 +23,10 @@ enum class PlaceCategory(val id: String, @StringRes val label: Int, @StringRes v
     LODGING("lodging", R.string.category_lodging, R.string.category_query_lodging),
     TOILETS("toilets", R.string.category_toilets, R.string.category_query_toilets),
     DRINKING_WATER("drinking_water", R.string.category_drinking_water, R.string.category_query_drinking_water),
+    ;
+
+    /** Places one goes to while they are open: the "Open now" filter is offered. */
+    val hasHours: Boolean get() = this == PHARMACY || this == SUPERMARKET || this == RESTAURANT || this == CAFE || this == FUEL
 }
 
 /**
