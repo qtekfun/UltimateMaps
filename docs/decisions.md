@@ -191,7 +191,7 @@ Format: date · decision · reason · discarded alternatives · how to revert it
 
 ## 2026-10-07 · The code is published on GitHub (first push to `master`, authorised by the user)
 - **Decision:** `git push origin master` (a single exception to "never push to `master`"), after asking the user ("shall I upload the code now?" → "Yes"). 29 commits, public repository `qtekfun/UltimateMaps`, default branch `master`; local and remote identical (`aa9ebab`).
-- **Before publishing, everything versioned was scanned** (excluding `third_party`): no keys, tokens, phone serial numbers, private IPs or personal emails. What gets published: the commit author `Qtekfun <qtekfun@gmail.com>`, 19 `logcat` files from the spike tests (no personal data found).
+- **Before publishing, everything versioned was scanned** (excluding `third_party`): no keys, tokens, phone serial numbers, private IPs or personal emails. What gets published: the commit author (`Qtekfun` and their email), 19 `logcat` files from the spike tests (no personal data found).
 - **Not done:** removing the logs from history (it would require rewriting it: "When to ask" no. 5). Only the `spike/*` and `feat/*` branches remain local.
 - **Pending on the user:** protection of `master` and CI (without checks, PRs do not merge themselves); the `UM_*` secrets.
 - **From now on:** one branch and one PR per task; this very entry goes through a PR.
