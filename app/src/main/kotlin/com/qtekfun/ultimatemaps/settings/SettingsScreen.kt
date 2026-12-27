@@ -85,6 +85,8 @@ class SettingsEnv(
     val chargers: ChargersSettingsEnv? = null,
     /** "Low-emission zones" group of the Alerts category (switch, map toggle, prompt mode, data); null hides it. */
     val zbe: ZbeSettingsEnv? = null,
+    /** Opening hours of the supermarket chains; null leaves the group out. */
+    val shops: ShopHoursEnv? = null,
     /** "Hiking and cycling routes" group of the Navigation category (switch and kinds); null hides it. */
     val trails: TrailsSettingsEnv? = null,
     /** "Bike-share stations" group of the Navigation category (switch, live availability switch, data); null hides it. */

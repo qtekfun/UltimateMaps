@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="place_hours_source">Von %1$s veröffentlichte Zeiten, abgerufen am %2$s. An Feiertagen abweichend.</string>
+    <string name="open_now_filter">Jetzt geöffnet</string>
+    <string name="open_now_none">Nach den bekannten Öffnungszeiten ist in der Nähe nichts geöffnet.</string>
+    <string name="open_now_hidden">Orte in der Nähe ohne bekannte Öffnungszeiten, nicht angezeigt: %1$d</string>
+    <string name="shops_title">Öffnungszeiten der Supermärkte</string>
+    <string name="shops_body">Zeigt die Zeiten, die die Ketten veröffentlichen; sie sind vollständiger als die der Karte. Die Datei kommt mit der Kartenliste vom selben Server; dein Standort wird nie gesendet. Feiertage sind nicht enthalten.</string>
+    <string name="shops_count">%1$d Filialen, Daten vom %2$s</string>
+    <string name="shops_none">Noch nicht heruntergeladen: Sie kommt, wenn du das nächste Mal Karten mit Verbindung öffnest.</string>
+    <string name="shops_attribution">Daten: All the Places (CC0), von den Websites der Ketten.</string>
+</resources>

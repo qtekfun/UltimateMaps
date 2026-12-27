@@ -155,6 +155,7 @@ dependencies {
     implementation(project(":core-chargers")) // optional EV-charging-station layer
     implementation(project(":core-bikeshare")) // optional bike-share station layer and live availability
     implementation(project(":core-zbe")) // optional low-emission-zone layer, route warning and prompt
+    implementation(project(":core-shops")) // opening hours of the supermarket chains
     implementation(project(":core-traffic")) // optional live traffic (TomTom, user API key; play flavor only in practice)
     implementation(project(":core-weather")) // optional AEMET weather warnings (user API key)
     implementation(project(":core-routes")) // optional hiking and cycling route overlay

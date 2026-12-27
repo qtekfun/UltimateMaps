@@ -5,6 +5,7 @@ import com.qtekfun.ultimatemaps.core.cameras.AlertSoundMode
 import com.qtekfun.ultimatemaps.core.cameras.CameraSettings
 import com.qtekfun.ultimatemaps.core.cameras.MIN_INCIDENT_REFRESH_MINUTES
 import com.qtekfun.ultimatemaps.chargers.PrefsChargerSettingsStore
+import com.qtekfun.ultimatemaps.shops.PrefsShopSettings
 import com.qtekfun.ultimatemaps.zbe.PrefsZbeSettingsStore
 import com.qtekfun.ultimatemaps.weather.KeystoreApiKeyStore
 import com.qtekfun.ultimatemaps.traffic.PrefsTrafficSettingsStore
@@ -103,6 +104,7 @@ object SettingsSchema {
     const val GROUP_CAMERAS = "cameras"
     const val GROUP_CHARGERS = "chargers"
     const val GROUP_ZBE = "zbe"
+    const val GROUP_SHOPS = "shops"
     const val GROUP_BIKESHARE = "bikeshare"
     const val GROUP_WEATHER = "weather"
     const val GROUP_TRAILS = "trails"
@@ -240,6 +242,9 @@ object SettingsSchema {
         bool(GROUP_TRAILS, trailPrefs, PrefsRouteSettingsStore.KEY_ENABLED, trails.enabled, RestorePolicy.NEEDS_CONSENT),
         bool(GROUP_TRAILS, trailPrefs, PrefsRouteSettingsStore.KEY_HIKING, trails.hiking),
         bool(GROUP_TRAILS, trailPrefs, PrefsRouteSettingsStore.KEY_CYCLING, trails.cycling),
+
+        // Opening hours of the chains: on by default, no connection of its own.
+        bool(GROUP_SHOPS, PrefsShopSettings.PREFS, PrefsShopSettings.KEY_ENABLED, true),
 
         // Search history switch (not the history itself).
         bool(GROUP_HISTORY, PrefsHistorySettings.PREFS, PrefsHistorySettings.KEY_ENABLED, true),

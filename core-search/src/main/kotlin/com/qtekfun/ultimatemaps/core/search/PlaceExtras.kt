@@ -14,6 +14,9 @@ enum class Wheelchair {
     }
 }
 
+/** Hours published by the chain [name], read on [epochDay] (days since 1970-01-01). */
+data class HoursSource(val name: String, val epochDay: Long)
+
 /**
  * Optional details of a place, from its OSM tags. Every field is raw text as stored in the map data: the app only
  * reshapes it for display and for the dialer and browser. The CoMaps core wrapper fills it in for the results it returns
@@ -25,6 +28,8 @@ data class PlaceExtras(
     val wheelchair: Wheelchair? = null,
     /** The OSM `opening_hours` text, shown as is. */
     val openingHours: String? = null,
+    /** Who says [openingHours], when it is not OpenStreetMap. */
+    val hoursSource: HoursSource? = null,
 ) {
     val isEmpty: Boolean
         get() = phone.isNullOrBlank() && website.isNullOrBlank() && wheelchair == null && openingHours.isNullOrBlank()

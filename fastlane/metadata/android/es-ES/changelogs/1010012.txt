@@ -1,0 +1,4 @@
+Novedades:
+- Horarios de Mercadona, Dia, Lidl, Aldi, Consum, Ahorramas y otras cadenas, con el día en que se consultaron. No incluyen festivos.
+- "Abierto ahora" en supermercados, farmacias, restaurantes, cafeterías y gasolineras.
+- La lista dice hasta cuándo abre cada sitio.

@@ -1,0 +1,4 @@
+New:
+- Opening hours of Mercadona, Dia, Lidl, Aldi, Consum, Ahorramas and other chains, with the day they were read. Public holidays are not included.
+- "Open now" for supermarkets, pharmacies, restaurants, cafés and petrol stations.
+- The list says until when each place is open.

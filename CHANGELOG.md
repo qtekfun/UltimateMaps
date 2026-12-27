@@ -4,6 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.12] - 2026-12-27
+
+### Added
+- **The hours that the supermarket chains publish:** Ahorramas, Aldi, Condis, Consum, Dia, Gadis, Lidl, Mercadona and Supercor, some 8,600 shops in Spain. The card of the place says who publishes them and the day they were read. Public holidays are not included. They come in one small file with the catalog of maps, renewed every week, and work without a connection. A switch in Settings turns them off.
+- **"Open now"** in supermarkets, pharmacies, restaurants, cafés and petrol stations. It lists the nearest ones that are open, and says how many were left out because their hours are unknown.
+- **The list of a category says whether each place is open** and until when.
+
 ## [1.1.0-rc.11] - 2026-12-27
 
 ### Added

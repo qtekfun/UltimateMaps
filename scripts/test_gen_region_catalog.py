@@ -143,6 +143,20 @@ class GenCatalogTest(unittest.TestCase):
                 gen.build(COUNTRIES, catalog_version="t", bikeshare_file=f)
         self.assertNotIn("bikeshare", gen.build(COUNTRIES, catalog_version="t"))
 
+    def test_optional_shops_block(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = os.path.join(t, "shops-es.bin")
+            put(f, b"b" * 9)
+            c = gen.build(COUNTRIES, catalog_version="t", shops_file=f, shops_base="https://x/rel/")["shops"]
+            self.assertEqual("https://x/rel/shops-es.bin", c["url"])
+            self.assertEqual(9, c["size"])
+            self.assertEqual(hashlib.sha256(b"b" * 9).hexdigest(), c["sha256"])
+            self.assertEqual("shops-es.bin", c["file"])
+            self.assertNotIn("shops", gen.build(COUNTRIES, catalog_version="t", shops_file=os.path.join(t, "nope.bin"), shops_base="https://x"))
+            with self.assertRaises(SystemExit):
+                gen.build(COUNTRIES, catalog_version="t", shops_file=f)
+        self.assertNotIn("shops", gen.build(COUNTRIES, catalog_version="t"))
+
     def test_optional_routes_block(self):
         with tempfile.TemporaryDirectory() as t:
             f = os.path.join(t, "routes-es.bin")
