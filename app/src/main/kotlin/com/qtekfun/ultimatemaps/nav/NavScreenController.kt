@@ -16,6 +16,7 @@ import com.qtekfun.ultimatemaps.core.nav.RouteProvider
 import com.qtekfun.ultimatemaps.core.routing.Detours
 import com.qtekfun.ultimatemaps.core.routing.RouteSpeeds
 import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
+import com.qtekfun.ultimatemaps.route.AroundTraffic
 import com.qtekfun.ultimatemaps.route.RoutePreviewController
 import com.qtekfun.ultimatemaps.core.traffic.NoTrafficProvider
 import com.qtekfun.ultimatemaps.core.traffic.RouteTraffic
@@ -383,9 +384,22 @@ class NavScreenController(
         val trip = currentTrip ?: return
         if (st.stopsRemaining != 0 || _ui.value.suggestion != null || clock() < suggestAfterMillis) return
         val destination = rest.lastOrNull() ?: return
+        val around = AroundTraffic.find(
+            rest, current, SUGGEST_MIN_SAVING_SECONDS,
+            route = { slow ->
+                try {
+                    provider.route(st.position, st.bearingDegrees, emptyList(), destination, trip.copy(slowRoads = slow))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    null
+                }
+            },
+            estimate = { plan -> (withContext(io) { traffic.estimate(plan.geometry, plan.durationSeconds, RouteSpeeds.of(plan.geometry, plan.pointSeconds)?.let { it::at }) } as? TrafficOutcome.Ready)?.estimate },
+        )
         val remainingPlan = RoutePlan(rest, st.remainingMeters, st.remainingSeconds)
-        var best: RoutePlan? = null
-        var bestSeconds = current.adjustedSeconds
+        var best: RoutePlan? = around?.plan
+        var bestSeconds = around?.traffic?.adjustedSeconds ?: current.adjustedSeconds
         for (side in listOf(Detours.Side.LEFT, Detours.Side.RIGHT)) {
             val via = Detours.viaPoint(rest, side) ?: continue
             val alt = try {

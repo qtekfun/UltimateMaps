@@ -187,20 +187,21 @@ extern "C"
 {
 // Returns [code, distanceM, durationS, lat0, lon0, lat1, lon1, ..., (alt0..altN-1, N, marker)?, (sec0..secN-1, N, marker)?].
 JNIEXPORT jdoubleArray JNICALL Java_com_qtekfun_ultimatemaps_nativecomaps_NativeCore_nativeRoute(
-    JNIEnv * env, jobject, jint profile, jdoubleArray points, jint avoidFlags, jint timeoutSec)
+    JNIEnv * env, jobject, jint profile, jdoubleArray points, jint avoidFlags, jint timeoutSec, jdoubleArray slowRoads)
 {
   auto const r =
-      um::Core::Instance().Route(static_cast<um::Profile>(profile), ReadDoubles(env, points), avoidFlags, timeoutSec);
+      um::Core::Instance().Route(static_cast<um::Profile>(profile), ReadDoubles(env, points), avoidFlags, timeoutSec,
+                                 false /* withGuidance */, ReadDoubles(env, slowRoads));
   return ToJDoubles(env, RouteFlat(r));
 }
 
 // Like nativeRoute but with guidance. Returns Object[3]: { double[] route (same format as nativeRoute),
 // double[] guidance (see um_core.hpp; empty if none), String[] street names }.
 JNIEXPORT jobjectArray JNICALL Java_com_qtekfun_ultimatemaps_nativecomaps_NativeCore_nativeRouteGuidance(
-    JNIEnv * env, jobject, jint profile, jdoubleArray points, jint avoidFlags, jint timeoutSec)
+    JNIEnv * env, jobject, jint profile, jdoubleArray points, jint avoidFlags, jint timeoutSec, jdoubleArray slowRoads)
 {
   auto const r = um::Core::Instance().Route(static_cast<um::Profile>(profile), ReadDoubles(env, points), avoidFlags,
-                                            timeoutSec, true /* withGuidance */);
+                                            timeoutSec, true /* withGuidance */, ReadDoubles(env, slowRoads));
   jclass objCls = env->FindClass("java/lang/Object");
   jclass strCls = env->FindClass("java/lang/String");
   jobjectArray out = env->NewObjectArray(3, objCls, nullptr);

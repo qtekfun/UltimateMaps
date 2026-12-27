@@ -13,4 +13,5 @@
     <string name="route_alt_avoid_ferries">Ferryak saihestuz</string>
     <string name="route_alt_via_left">Beste bide bat (ezkerretik)</string>
     <string name="route_alt_via_right">Beste bide bat (eskuinetik)</string>
+    <string name="route_alt_around_traffic">Trafikoa saihestuz</string>
 </resources>

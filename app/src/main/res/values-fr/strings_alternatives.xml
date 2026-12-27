@@ -13,4 +13,5 @@
     <string name="route_alt_avoid_ferries">Sans ferries</string>
     <string name="route_alt_via_left">Un autre chemin (par la gauche)</string>
     <string name="route_alt_via_right">Un autre chemin (par la droite)</string>
+    <string name="route_alt_around_traffic">En évitant les bouchons</string>
 </resources>

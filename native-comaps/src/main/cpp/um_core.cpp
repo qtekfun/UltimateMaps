@@ -23,7 +23,9 @@
 #include "storage/routing_helpers.hpp"
 #include "storage/storage.hpp"
 
+#include "traffic/speed_groups.hpp"
 #include "traffic/traffic_cache.hpp"
+#include "traffic/traffic_info.hpp"
 
 #include "indexer/categories_holder.hpp"
 #include "indexer/classificator_loader.hpp"
@@ -46,7 +48,9 @@
 #include "base/string_utils.hpp"
 
 #include <algorithm>
+#include <array>
 #include <chrono>
+#include <cmath>
 #include <condition_variable>
 #include <limits>
 #include <map>
@@ -207,7 +211,48 @@ void FillAltitudes(routing::Route const & route, RouteOut & out)
   }
 }
 
-// Fills out.pointSeconds: there is one more point than segments, and segment i ends at point i + 1.
+// The end points of a route step, rounded to about 10 cm.
+using StepKey = std::array<int32_t, 4>;
+
+StepKey KeyOf(double lat1, double lon1, double lat2, double lon2)
+{
+  auto const q = [](double v) { return static_cast<int32_t>(std::lround(v * 1e6)); };
+  return {q(lat1), q(lon1), q(lat2), q(lon2)};
+}
+
+/// The road segment behind a step of a route.
+struct StepRoad
+{
+  std::string country;
+  uint32_t feature;
+  uint32_t segment;
+  bool forward;
+};
+
+// About 40 long routes; the oldest knowledge is dropped all at once, and only costs a detour that is not found.
+size_t constexpr kMaxKnownSteps = 200000;
+
+/// Live traffic that we fill ourselves (CoMaps fills it from its server).
+class SlowRoads final : public traffic::TrafficCache
+{
+public:
+  void Put(MwmSet::MwmId const & id, traffic::TrafficInfo::Coloring c)
+  {
+    Set(id, std::make_shared<traffic::TrafficInfo::Coloring const>(std::move(c)));
+  }
+  void Reset() { Clear(); }
+};
+
+// How many times slower the router counted a segment with this traffic (the same table as CalcTrafficFactor in CoMaps).
+double SlowFactor(traffic::SpeedGroup g)
+{
+  if (g == traffic::SpeedGroup::TempBlock)
+    return 1.0E4;
+  return g < traffic::SpeedGroup::G5 ? 100.0 / traffic::kSpeedGroupThresholdPercentage[static_cast<size_t>(g)] : 1.0;
+}
+
+// Fills out.pointSeconds: there is one more point than segments, and segment i ends at point i + 1. The traffic the router
+// was given is taken out again.
 void FillPointSeconds(routing::Route const & route, RouteOut & out)
 {
   auto const & segs = route.GetRouteSegments();
@@ -215,8 +260,13 @@ void FillPointSeconds(routing::Route const & route, RouteOut & out)
     return;
   out.pointSeconds.reserve(segs.size() + 1);
   out.pointSeconds.push_back(0.0);
+  double before = 0.0;
   for (auto const & s : segs)
-    out.pointSeconds.push_back(std::max(out.pointSeconds.back(), s.GetTimeFromBeginningSec()));
+  {
+    double const at = s.GetTimeFromBeginningSec();
+    out.pointSeconds.push_back(out.pointSeconds.back() + std::max(0.0, at - before) / SlowFactor(s.GetTraffic()));
+    before = at;
+  }
 }
 
 // Fills out.guidance / out.guidanceNames from route.GetRouteSegments(). The geometry indices are those of
@@ -377,9 +427,14 @@ struct Core::Impl
   std::unique_ptr<storage::Storage> storage;
   std::unique_ptr<storage::CountryInfoGetter> infoGetter;
   std::unique_ptr<search::Engine> engine;
-  traffic::TrafficCache trafficCache;
+  SlowRoads trafficCache;
+  std::map<StepKey, StepRoad> knownSteps;
   std::vector<platform::LocalCountryFile> localFiles;
   std::map<routing::VehicleType, std::unique_ptr<routing::IndexRouter>> routers;
+  std::shared_ptr<routing::NumMwmIds> carMaps;
+
+  void ApplySlowRoads(std::vector<double> const & slow);
+  void Remember(routing::Route const & route, RouteOut const & out);
 
   routing::IndexRouter & Router(routing::VehicleType vt)
   {
@@ -415,11 +470,54 @@ struct Core::Impl
                                                          getMwmRect, numMwmIds,
                                                          routing::MakeNumMwmTree(*numMwmIds, *infoGetter),
                                                          trafficCache, dataSource);
+    if (vt == routing::VehicleType::Car)
+      carMaps = numMwmIds;
     auto & ref = *router;
     routers.emplace(vt, std::move(router));
     return ref;
   }
 };
+
+void Core::Impl::ApplySlowRoads(std::vector<double> const & slow)
+{
+  trafficCache.Reset();
+  std::map<std::string, traffic::TrafficInfo::Coloring> byMap;
+  for (size_t i = 0; i + 4 < slow.size(); i += 5)
+  {
+    auto const it = knownSteps.find(KeyOf(slow[i], slow[i + 1], slow[i + 2], slow[i + 3]));
+    int const level = static_cast<int>(slow[i + 4]);
+    if (it == knownSteps.end() || level < 0 || level > static_cast<int>(traffic::SpeedGroup::TempBlock))
+      continue;
+    using Id = traffic::TrafficInfo::RoadSegmentId;
+    auto const & r = it->second;
+    byMap[r.country][Id(r.feature, static_cast<uint16_t>(r.segment), r.forward ? Id::kForwardDirection : Id::kReverseDirection)] =
+        static_cast<traffic::SpeedGroup>(level);
+  }
+  for (auto & [country, coloring] : byMap)
+  {
+    auto const id = dataSource.GetMwmIdByCountryFile(platform::CountryFile(country));
+    if (id.IsAlive())
+      trafficCache.Put(id, std::move(coloring));
+  }
+}
+
+void Core::Impl::Remember(routing::Route const & route, RouteOut const & out)
+{
+  auto const & segs = route.GetRouteSegments();
+  if (!carMaps || 2 * (segs.size() + 1) != out.latLon.size())
+    return;
+  if (knownSteps.size() + segs.size() > kMaxKnownSteps)
+    knownSteps.clear();
+  for (size_t i = 0; i < segs.size(); ++i)
+  {
+    auto const & s = segs[i].GetSegment();
+    if (s.GetMwmId() == routing::kFakeNumMwmId || s.GetSegmentIdx() >= (1u << 15))
+      continue;
+    double const * p = &out.latLon[2 * i];
+    knownSteps[KeyOf(p[0], p[1], p[2], p[3])] = {carMaps->GetFile(s.GetMwmId()).GetName(), s.GetFeatureId(), s.GetSegmentIdx(),
+                                               s.IsForward()};
+  }
+}
 
 Core::Core() : m_impl(new Impl) {}
 Core::~Core() = default;  // immortal singleton: CoMaps' global state is not destroyed
@@ -499,6 +597,9 @@ int Core::RefreshMaps()
   }
   m_impl->localFiles = std::move(files);
   m_impl->routers.clear();
+  m_impl->carMaps.reset();
+  m_impl->knownSteps.clear(); // feature numbers belong to one version of a map
+  m_impl->trafficCache.Reset();
   m_impl->engine->ClearCaches();
   m_impl->engine->LoadCitiesBoundaries();
   m_impl->engine->LoadCountriesTree();
@@ -647,7 +748,7 @@ std::vector<SearchHit> Core::Search(std::string const & query, bool hasPos, doub
 }
 
 RouteOut Core::Route(Profile profile, std::vector<double> const & pts, int32_t avoidFlags, int timeoutSec,
-                     bool withGuidance)
+                     bool withGuidance, std::vector<double> const & slowRoads)
 {
   RouteOut out;
   if (!m_impl->initialized || pts.size() < 4 || pts.size() % 2 != 0)
@@ -675,6 +776,8 @@ RouteOut Core::Route(Profile profile, std::vector<double> const & pts, int32_t a
       delegate.SetTimeout(static_cast<uint32_t>(timeoutSec));
     routing::Route route("um", 0 /* routeId */);
     auto & router = m_impl->Router(vt);
+    // Set on every route, so that the jams of one never leak into the next.
+    m_impl->ApplySlowRoads(vt == routing::VehicleType::Car ? slowRoads : std::vector<double>());
     auto const code = router.CalculateRoute(routing::Checkpoints(std::move(mercatorPts)), m2::PointD::Zero(),
                                             false /* adjust */, delegate, route);
     router.SetGuides({});
@@ -698,7 +801,9 @@ RouteOut Core::Route(Profile profile, std::vector<double> const & pts, int32_t a
       FillAltitudes(route, out);
       FillPointSeconds(route, out);
       out.distanceMeters = route.GetTotalDistanceMeters();
-      out.durationSeconds = route.GetTotalTimeSec();
+      out.durationSeconds = out.pointSeconds.empty() ? route.GetTotalTimeSec() : out.pointSeconds.back();
+      if (vt == routing::VehicleType::Car)
+        m_impl->Remember(route, out);
       if (withGuidance)
       {
         try

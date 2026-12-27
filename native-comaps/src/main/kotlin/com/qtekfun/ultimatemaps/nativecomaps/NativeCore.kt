@@ -15,10 +15,10 @@ internal class NativeCore : NativeBridge {
         query: String, hasPos: Boolean, lat: Double, lon: Double, limit: Int, timeoutMs: Int, locale: String, categorial: Boolean,
     ): Array<String>
 
-    external fun nativeRoute(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): DoubleArray
+    external fun nativeRoute(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): DoubleArray
 
     /** `Object[3]`: `{ DoubleArray ruta, DoubleArray guiado, Array<String> nombres }` (ver [RawGuidedRoute]). */
-    external fun nativeRouteGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): Array<Any?>
+    external fun nativeRouteGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): Array<Any?>
 
     override fun init(apk: String, writableDir: String, tmpDir: String, locale: String): String =
         nativeInit(apk, writableDir, tmpDir, locale)
@@ -42,11 +42,11 @@ internal class NativeCore : NativeBridge {
         query: String, hasPos: Boolean, lat: Double, lon: Double, limit: Int, timeoutMs: Int, locale: String,
     ): Array<String> = nativeSearch(query, hasPos, lat, lon, limit, timeoutMs, locale, true)
 
-    override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): DoubleArray =
-        nativeRoute(profile, points, avoidFlags, timeoutSec)
+    override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): DoubleArray =
+        nativeRoute(profile, points, avoidFlags, timeoutSec, slowRoads)
 
-    override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): RawGuidedRoute {
-        val r = nativeRouteGuidance(profile, points, avoidFlags, timeoutSec)
+    override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): RawGuidedRoute {
+        val r = nativeRouteGuidance(profile, points, avoidFlags, timeoutSec, slowRoads)
         require(r.size == 3) { "malformed guided route response: ${r.size} elements" }
         val rawNames = r[2] as? Array<*> ?: throw IllegalArgumentException("names is not Array<String>")
         return RawGuidedRoute(
@@ -86,10 +86,10 @@ internal interface NativeBridge {
     ): Array<String> = search(query, hasPos, lat, lon, limit, timeoutMs, locale)
 
     /** `[code, distanciaM, duracionS, lat0, lon0, ...]`. */
-    fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): DoubleArray
+    fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): DoubleArray
 
     /** Same as [route] but with the guidance (maneuvers and limits). The extra computation only happens in this call. */
-    fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): RawGuidedRoute
+    fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): RawGuidedRoute
 }
 
 /** Route in the format of [NativeBridge.route] + guidance in that of [GuidanceWire] + street name table. */

@@ -1,0 +1,1 @@
+Routes around the traffic, calculated on the phone: when your route has a jam or a closed road, the app looks for a faster way. Also while driving.

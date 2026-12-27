@@ -32,7 +32,7 @@ class CoreRouteProvider(
             runInterruptible(io) {
                 val maps = regions.coreMaps() ?: return@runInterruptible null
                 val engine = CoMapsSearchBackend.prepareCore(app, maps).routingEngine(timeoutSec, withGuidance = true)
-                engine.routeDetailed(RouteRequest(from, destination, via, trip.profile, trip.options)).plan
+                engine.routeDetailed(RouteRequest(from, destination, via, trip.profile, trip.options, trip.slowRoads)).plan
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

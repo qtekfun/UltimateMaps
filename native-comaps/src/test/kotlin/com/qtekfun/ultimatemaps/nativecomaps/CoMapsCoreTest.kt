@@ -4,6 +4,8 @@ import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.routing.BikeCycleways
 import com.qtekfun.ultimatemaps.core.routing.RouteOptions
 import com.qtekfun.ultimatemaps.core.routing.RouteRequest
+import com.qtekfun.ultimatemaps.core.routing.SlowRoad
+import com.qtekfun.ultimatemaps.nativecomaps.isolation.CoreProtocol
 import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,6 +19,7 @@ internal class FakeBridge : NativeBridge {
     var routeReply = doubleArrayOf(0.0, 1500.0, 120.0, 40.0, -3.0, 40.1, -3.1)
     var searchReply = arrayOf("Cafe Central", "Calle Mayor 1", "cafe", "40.4168", "-3.7038", "", "", "", "")
     var plainSearches = 0
+    var lastSlow: List<Double>? = null
     var categorySearches = 0
     var lastCategoryQuery: String? = null
 
@@ -39,15 +42,16 @@ internal class FakeBridge : NativeBridge {
         return searchReply
     }
 
-    override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): DoubleArray {
+    override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): DoubleArray {
         lastRoute = Triple(profile, points.toList(), avoidFlags)
+        lastSlow = slowRoads.toList()
         return routeReply
     }
 
     var guidedReply = RawGuidedRoute(routeReply, DoubleArray(0), emptyArray())
     var guidedCalls = 0
 
-    override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int): RawGuidedRoute {
+    override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): RawGuidedRoute {
         guidedCalls++
         return guidedReply
     }
@@ -58,6 +62,15 @@ class CoMapsCoreTest {
     private val b = LatLon(40.1, -3.1)
 
     private fun core(f: FakeBridge = FakeBridge()) = CoMapsCore(f).also { it.init("a.apk", "/maps", "/tmp") }
+
+    @Test fun `the slow roads reach the native core as five numbers each`() {
+        val f = FakeBridge()
+        val roads = listOf(SlowRoad(a, b, 1), SlowRoad(b, a, SlowRoad.CLOSED))
+        core(f).routingEngine().routeDetailed(RouteRequest(a, b, slowRoads = roads))
+        assertEquals(listOf(40.0, -3.0, 40.1, -3.1, 1.0, 40.1, -3.1, 40.0, -3.0, 6.0), f.lastSlow)
+        val args = CoreProtocol.RouteArgs(0, doubleArrayOf(40.0, -3.0, 40.1, -3.1), 0, 1, true, SlowRoad.flat(roads))
+        assertEquals(roads, SlowRoad.ofFlat(CoreProtocol.decodeRoute(CoreProtocol.encodeRoute(args)).slowRoads))
+    }
 
     @Test fun `trimming before init does nothing and after init reaches the native core`() {
         val f = FakeBridge()

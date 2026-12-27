@@ -16,6 +16,11 @@ data class TrafficEstimate(
     val worstRatio: Double,
     val closedMeters: Double,
     val coverage: Double,
+    /**
+     * For every step between two points of the route, the share of the free speed it was counted with (1 = free, 0 = closed);
+     * empty without data. It is what a router needs to look for a way around.
+     */
+    val stepRatios: List<Double> = emptyList(),
 ) {
     val hasClosure: Boolean get() = closedMeters > 0.0
     val delayMinutes: Int get() = Math.round(delaySeconds / 60.0).toInt()
@@ -97,14 +102,30 @@ object RouteTraffic {
         }
         var elapsed = 0.0
         var delay = 0.0
+        val counted = DoubleArray(steps)
         for (k in 0 until steps) {
             val free = coreSeconds * (weights[k] / sumWeights)
             val slower = 1.0 / ratios[k] - 1.0
             val extra = free * slower * if (ratios[k] == CLOSED_RATIO) 1.0 else trust(elapsed)
             delay += extra
+            counted[k] = if (ratios[k] == CLOSED_RATIO) 0.0 else free / (free + extra)
             elapsed += free + extra
         }
-        return TrafficEstimate(coreSeconds + delay, delay, worst, closed, covered.toDouble() / steps)
+        return TrafficEstimate(coreSeconds + delay, delay, worst, closed, covered.toDouble() / steps, perStep(cum, len, counted))
+    }
+
+    /** The samples of [counted], one every [len] metres, brought to the steps between the points at the distances [cum]. */
+    private fun perStep(cum: DoubleArray, len: Double, counted: DoubleArray): List<Double> = List(cum.size - 1) { i ->
+        val first = (cum[i] / len).toInt().coerceIn(0, counted.lastIndex)
+        val last = (cum[i + 1] / len).toInt().coerceIn(first, counted.lastIndex)
+        if (last - first < 2) {
+            counted[(((cum[i] + cum[i + 1]) / 2) / len).toInt().coerceIn(first, last)]
+        } else {
+            // A long step: closed if any part is, and otherwise the speed that takes the same time as its parts.
+            var slowness = 0.0
+            for (k in first..last) slowness += if (counted[k] <= 0.0) Double.POSITIVE_INFINITY else 1.0 / counted[k]
+            (last - first + 1) / slowness
+        }
     }
 
     /** How much a jam seen now says about a place reached in [seconds]: 1 for the next hour, then down to 0. */

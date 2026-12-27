@@ -126,6 +126,16 @@ class TrafficCoreTest {
         assertTrue(RouteTraffic.estimate(route, 36_000.0, shut).delaySeconds > 36_000.0)
     }
 
+    @Test fun `every step says how slow it was counted`() {
+        val (route, field) = road(List(10) { if (it == 4) 0.5 else 1.0 })
+        val e = RouteTraffic.estimate(route, 600.0, field)
+        assertEquals(route.size - 1, e.stepRatios.size)
+        assertEquals(0.5, e.stepRatios[4], 0.05)
+        assertEquals(1.0, e.stepRatios[7], 1e-6)
+        val shut = FlowField.Builder().addSegment(FlowField.Segment(route[3].lat, route[3].lon, route[4].lat, route[4].lon, 0.0, false, true)).build()
+        assertEquals(0.0, RouteTraffic.estimate(route, 600.0, shut).stepRatios[3])
+    }
+
     @Test fun `no data and closures are told apart`() {
         val route = road(List(10) { 1.0 }).first
         val noData = FlowField.Builder().addSegment(FlowField.Segment(40.5, -2.0, 40.6, -2.0, 0.3, false, false)).build() // elsewhere

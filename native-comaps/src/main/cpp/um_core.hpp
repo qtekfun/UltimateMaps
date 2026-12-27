@@ -114,8 +114,12 @@ public:
                                 int timeoutMs, std::string const & locale, bool categorial = false);
 
   // withGuidance = false leaves the route exactly as before (no extra cost).
+  // slowRoads: live traffic for the car, five numbers per stretch: lat, lon of its two ends and the level (0..4 = slowest to
+  // almost free, 6 = closed). A stretch is one step between consecutive points of a car route this core calculated before,
+  // with the same coordinates; anything else is ignored. The route avoids them when it pays off, but its times are always
+  // those of the free road: the caller adds the delay.
   RouteOut Route(Profile profile, std::vector<double> const & latLonPoints, int32_t avoidFlags, int timeoutSec,
-                 bool withGuidance = false);
+                 bool withGuidance = false, std::vector<double> const & slowRoads = {});
 
   void Shutdown();
 

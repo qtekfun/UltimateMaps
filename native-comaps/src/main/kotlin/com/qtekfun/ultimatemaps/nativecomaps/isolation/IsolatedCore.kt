@@ -3,6 +3,7 @@ package com.qtekfun.ultimatemaps.nativecomaps.isolation
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import com.qtekfun.ultimatemaps.core.routing.RouteRequest
+import com.qtekfun.ultimatemaps.core.routing.SlowRoad
 import com.qtekfun.ultimatemaps.core.search.SearchEngine
 import com.qtekfun.ultimatemaps.core.search.SearchResult
 import com.qtekfun.ultimatemaps.nativecomaps.CoreHandle
@@ -180,7 +181,9 @@ class IsolatedCore(
         override fun routeDetailed(request: RouteRequest): RouteOutcome {
             val pts = (listOf(request.from) + request.via + request.to).flatMap { listOf(it.lat, it.lon) }
             val payload = CoreProtocol.encodeRoute(
-                CoreProtocol.RouteArgs(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, withGuidance),
+                CoreProtocol.RouteArgs(
+                    request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, withGuidance, SlowRoad.flat(request.slowRoads),
+                ),
             )
             return try {
                 val bytes = call(CoreProtocol.OP_ROUTE, payload, timeoutSec * 1000L + config.routeSlackMillis, "route") { it }

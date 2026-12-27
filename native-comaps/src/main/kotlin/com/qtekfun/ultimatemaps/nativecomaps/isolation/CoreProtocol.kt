@@ -116,7 +116,14 @@ object CoreProtocol {
         SearchArgs(query, if (has) LatLon.ofOrNull(lat, lon) else null, i.readInt(), readText(i) ?: "en", i.readInt())
     }
 
-    class RouteArgs(val profile: Int, val points: DoubleArray, val avoidFlags: Int, val timeoutSec: Int, val withGuidance: Boolean)
+    /** [slowRoads] is `SlowRoad.flat`; at most [MAX_SLOW_ROADS] of them travel, the first ones. */
+    class RouteArgs(
+        val profile: Int, val points: DoubleArray, val avoidFlags: Int, val timeoutSec: Int, val withGuidance: Boolean,
+        val slowRoads: DoubleArray = DoubleArray(0),
+    )
+
+    /** 200 KB: a request does not travel in pieces, and Binder shares about 1 MB between all the calls. */
+    const val MAX_SLOW_ROADS = 5_000
 
     fun encodeRoute(a: RouteArgs): ByteArray = write { out ->
         out.writeInt(a.profile)
@@ -125,6 +132,9 @@ object CoreProtocol {
         out.writeInt(a.avoidFlags)
         out.writeInt(a.timeoutSec)
         out.writeBoolean(a.withGuidance)
+        val slow = minOf(a.slowRoads.size / 5, MAX_SLOW_ROADS) * 5
+        out.writeInt(slow)
+        for (k in 0 until slow) out.writeDouble(a.slowRoads[k])
     }
 
     fun decodeRoute(bytes: ByteArray): RouteArgs = read(bytes) { i ->
@@ -132,7 +142,12 @@ object CoreProtocol {
         val n = i.readInt()
         if (n < 4 || n > 2_000 || n % 2 != 0) throw IOException("bad point count $n")
         val points = DoubleArray(n) { i.readDouble() }
-        RouteArgs(profile, points, i.readInt(), i.readInt(), i.readBoolean())
+        val avoidFlags = i.readInt()
+        val timeoutSec = i.readInt()
+        val withGuidance = i.readBoolean()
+        val slow = i.readInt()
+        if (slow < 0 || slow > MAX_SLOW_ROADS * 5 || slow % 5 != 0) throw IOException("bad slow road count $slow")
+        RouteArgs(profile, points, avoidFlags, timeoutSec, withGuidance, DoubleArray(slow) { i.readDouble() })
     }
 
     // ---- replies ----

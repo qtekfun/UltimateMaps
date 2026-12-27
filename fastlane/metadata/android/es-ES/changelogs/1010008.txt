@@ -1,0 +1,1 @@
+Rutas que evitan el tráfico, calculadas en el móvil: si tu ruta tiene un atasco o un corte, la app busca un camino más rápido. También durante el viaje.
