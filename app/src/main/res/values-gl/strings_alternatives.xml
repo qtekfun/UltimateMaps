@@ -13,4 +13,5 @@
     <string name="route_alt_avoid_ferries">Evitando transbordadores</string>
     <string name="route_alt_via_left">Outro camiño (pola esquerda)</string>
     <string name="route_alt_via_right">Outro camiño (pola dereita)</string>
+    <string name="route_alt_around_traffic">Evitando o tráfico</string>
 </resources>

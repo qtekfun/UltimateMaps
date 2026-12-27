@@ -1,0 +1,40 @@
+diff --git a/libs/routing/edge_estimator.cpp b/libs/routing/edge_estimator.cpp
+--- a/libs/routing/edge_estimator.cpp
++++ b/libs/routing/edge_estimator.cpp
+@@ -797,16 +797,8 @@
+   {
+     SpeedGroup const speedGroup = m_trafficStash->GetSpeedGroup(segment);
+     ASSERT_LESS(speedGroup, SpeedGroup::Count, ());
+-    double const trafficFactor = CalcTrafficFactor(speedGroup);
+-    result *= trafficFactor;
+-    if (speedGroup != SpeedGroup::Unknown && speedGroup != SpeedGroup::G5)
+-    {
+-      // Current time estimation are too optimistic.
+-      // Need more accurate tuning: traffic lights, traffic jams, road models and so on.
+-      // Add some penalty to make estimation more realistic.
+-      /// @todo Make accurate tuning, remove penalty.
+-      result *= 1.8;
+-    }
++    // The groups are measured against the free flow of each road: no extra penalty, or the detours would not be worth it.
++    result *= CalcTrafficFactor(speedGroup);
+   }
+ 
+   return result;
+diff --git a/libs/routing/index_router.cpp b/libs/routing/index_router.cpp
+--- a/libs/routing/index_router.cpp
++++ b/libs/routing/index_router.cpp
+@@ -208,10 +208,10 @@
+   UNREACHABLE();
+ }
+ 
+-shared_ptr<TrafficStash> CreateTrafficStash(VehicleType, shared_ptr<NumMwmIds>, traffic::TrafficCache const &)
+-{
+-  return nullptr;
+-  // return (vehicleType == VehicleType::Car ? make_shared<TrafficStash>(trafficCache, numMwmIds) : nullptr);
++shared_ptr<TrafficStash> CreateTrafficStash(VehicleType vehicleType, shared_ptr<NumMwmIds> numMwmIds,
++                                            traffic::TrafficCache const & trafficCache)
++{
++  return (vehicleType == VehicleType::Car ? make_shared<TrafficStash>(trafficCache, numMwmIds) : nullptr);
+ }
+ 
+ void PushPassedSubroutes(Checkpoints const & checkpoints, vector<Route::SubrouteAttrs> & subroutes)

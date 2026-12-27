@@ -8,6 +8,7 @@ import com.qtekfun.ultimatemaps.core.geo.distanceTo
 import com.qtekfun.ultimatemaps.core.routing.BikeCycleways
 import com.qtekfun.ultimatemaps.core.routing.Detours
 import com.qtekfun.ultimatemaps.core.routing.RouteSpeeds
+import com.qtekfun.ultimatemaps.core.routing.SlowRoad
 import com.qtekfun.ultimatemaps.core.routing.RouteOptions
 import com.qtekfun.ultimatemaps.core.routing.ElevationProfile
 import com.qtekfun.ultimatemaps.core.traffic.NoTrafficProvider
@@ -67,6 +68,9 @@ enum class AlternativeKind {
 
     /** A different road: the route through a point on the left / right of the middle of the main one (see [com.qtekfun.ultimatemaps.core.routing.Detours]). */
     VIA_LEFT, VIA_RIGHT,
+
+    /** The best route the engine finds when it knows the jams of the main one (see [AroundTraffic]). */
+    AROUND_TRAFFIC,
 }
 
 /** A route calculated with one more restriction than the main one; [options] are the full options it was made with. */
@@ -84,6 +88,8 @@ data class RouteAlternative(
     val traffic: TrafficEstimate? = null,
     /** See `RoutePlan.pointSeconds`. */
     val pointSeconds: List<Double> = emptyList(),
+    /** The jams it goes around, for [AlternativeKind.AROUND_TRAFFIC]: the guided calculation needs them again. */
+    val slowRoads: List<SlowRoad> = emptyList(),
 ) {
     /** The time to show and to compare: the router's, corrected by the traffic when there is any. */
     val effectiveSeconds: Double get() = traffic?.adjustedSeconds ?: durationSeconds
@@ -283,6 +289,20 @@ class RoutePreviewController(
         altJob = scope.launch {
             val found = mutableListOf<RouteAlternative>()
             try {
+                mainTraffic?.takeIf { base.profile == RoutingProfile.CAR }?.let { jammed ->
+                    AroundTraffic.find(
+                        main.geometry, jammed, AROUND_MIN_SAVING_SECONDS,
+                        route = { slow -> background(base.copy(slowRoads = slow)) },
+                        estimate = { plan -> estimateTraffic(plan.geometry, plan.durationSeconds, plan.pointSeconds) },
+                    )
+                }?.let { (plan, estimate, slow) ->
+                    found += RouteAlternative(
+                        AlternativeKind.AROUND_TRAFFIC, base.options, plan.geometry, plan.distanceMeters, plan.durationSeconds,
+                        altitudes = plan.altitudes, traffic = estimate, pointSeconds = plan.pointSeconds, slowRoads = slow,
+                    )
+                    state.alternatives = found.toList()
+                    redrawAlternatives()
+                }
                 for (kind in kinds) {
                     val options = base.options.withAvoiding(kind)
                     val request = base.copy(options = options)
@@ -339,6 +359,7 @@ class RoutePreviewController(
                 if (base.profile == RoutingProfile.CAR && traffic.enabled && found.isNotEmpty()) {
                     for (i in found.indices) {
                         val a = found[i]
+                        if (a.traffic != null) continue
                         found[i] = a.copy(traffic = estimateTraffic(a.geometry, a.durationSeconds, a.pointSeconds))
                         state.alternatives = found.toList()
                     }
@@ -352,6 +373,19 @@ class RoutePreviewController(
             state.alternativesStatus = AlternativesStatus.DONE
             chooseFastest()
         }
+    }
+
+    /** One more calculation under the shared core lock; null if there is no route or it takes too long. */
+    private suspend fun background(request: RouteRequest): RoutePlan? {
+        val work = scope.async(io) { mutex.withLock { runNative(request) } }
+        val native = try {
+            withTimeoutOrNull(timeoutMs) { work.await() }
+        } catch (e: CancellationException) {
+            work.cancel()
+            throw e
+        }
+        if (native == null) work.cancel() // a calculation that is stuck is not waited for
+        return (native as? Native.Done)?.outcome?.plan
     }
 
     /** Selects the alternative at [index], or the main route with null; the map and the figures follow. */
@@ -530,7 +564,7 @@ class RoutePreviewController(
         } ?: return null
         val alt = state.selectedAlternative?.let { state.alternatives.getOrNull(it) }
         val options = alt?.options ?: state.options
-        return RouteRequest(from, to.point, via = state.stops.map { it.point } + (alt?.via ?: emptyList()), profile = state.profile, options = options)
+        return RouteRequest(from, to.point, via = state.stops.map { it.point } + (alt?.via ?: emptyList()), profile = state.profile, options = options, slowRoads = alt?.slowRoads.orEmpty())
     }
 
     private fun compute() {
@@ -677,6 +711,9 @@ class RoutePreviewController(
         /** An alternative that is this much faster with the traffic is shown instead of the main route (unless the owner chose). */
         const val AUTO_SWITCH_SAVING_SECONDS = 120.0
 
+        /** A way around the traffic is offered when it saves at least this. */
+        const val AROUND_MIN_SAVING_SECONDS = 60.0
+
         /** A detour is worth showing when it is really another road and not much worse than the main route. */
         const val DETOUR_MAX_SHARED = 0.75
         const val DETOUR_MAX_TIME_FACTOR = 1.5
@@ -705,7 +742,7 @@ class RoutePreviewController(
             AlternativeKind.AVOID_TOLLS -> copy(avoidTolls = true)
             AlternativeKind.AVOID_UNPAVED -> copy(avoidUnpaved = true)
             AlternativeKind.AVOID_FERRIES -> copy(avoidFerries = true)
-            AlternativeKind.VIA_LEFT, AlternativeKind.VIA_RIGHT -> this
+            AlternativeKind.VIA_LEFT, AlternativeKind.VIA_RIGHT, AlternativeKind.AROUND_TRAFFIC -> this
         }
 
         /** Intermediate stops allowed (the native router does one leg per stop, so the time grows with them). */

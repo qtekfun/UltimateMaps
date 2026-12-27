@@ -4,6 +4,7 @@ import com.qtekfun.ultimatemaps.core.routing.RouteOptions
 import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import com.qtekfun.ultimatemaps.core.routing.RoutePlanCodec
 import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
+import com.qtekfun.ultimatemaps.core.routing.SlowRoad
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.DataInputStream
@@ -15,8 +16,15 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-/** How the route was asked for: the reroutes of the trip must use the same profile and avoid options. */
-data class NavTrip(val profile: RoutingProfile = RoutingProfile.CAR, val options: RouteOptions = RouteOptions())
+/**
+ * How the route was asked for: the reroutes of the trip must use the same profile and avoid options, and must not go back to
+ * the jams it went around ([slowRoads]; not saved to disk, they would be old after a restart).
+ */
+data class NavTrip(
+    val profile: RoutingProfile = RoutingProfile.CAR,
+    val options: RouteOptions = RouteOptions(),
+    val slowRoads: List<SlowRoad> = emptyList(),
+)
 
 /** What survives the death of the process: the route being followed and how far along it the user was. */
 data class PersistedNav(val plan: RoutePlan, val progressMeters: Double, val savedAtMillis: Long, val trip: NavTrip = NavTrip())

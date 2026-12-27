@@ -4,6 +4,7 @@ import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.routing.RouteOptions
 import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import com.qtekfun.ultimatemaps.core.routing.RouteRequest
+import com.qtekfun.ultimatemaps.core.routing.SlowRoad
 import com.qtekfun.ultimatemaps.core.routing.RoutingEngine
 import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
 import com.qtekfun.ultimatemaps.core.search.PlaceExtras
@@ -143,11 +144,12 @@ class CoMapsCore internal constructor(private val bridge: NativeBridge) : CoreHa
     internal fun route(request: RouteRequest, timeoutSec: Int, withGuidance: Boolean = false): RouteOutcome {
         check(initialized) { "CoMapsCore.init() not called" }
         val pts = (listOf(request.from) + request.via + request.to).flatMap { listOf(it.lat, it.lon) }
+        val slow = SlowRoad.flat(request.slowRoads)
         if (withGuidance) {
-            val g = bridge.routeGuidance(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec)
+            val g = bridge.routeGuidance(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, slow)
             return decodeGuidedRoute(g)
         }
-        val raw = bridge.route(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec)
+        val raw = bridge.route(request.profile.toNative(), pts.toDoubleArray(), request.options.toFlags(), timeoutSec, slow)
         return decodeRoute(raw)
     }
 

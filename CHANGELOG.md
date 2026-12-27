@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.8] - 2026-12-27
+
+### Added
+- **Routes around the traffic, calculated on the phone.** With live traffic on, when the route has a jam or a closed road the app looks for a way around it, reads the traffic there too, and tries up to three times. It appears as "Around the traffic" when it saves a minute or more, and is chosen by itself when it saves two or more, unless you already chose a route.
+- The same search while driving, in the card that offers a faster route. After a missed turn the new route still avoids the jams already known.
+
+### Tested and not tested
+- Tested: unit tests, and real maps on a computer with simulated jams and closed roads.
+- Not tested yet: with real traffic on a phone, and how long it takes there on long trips.
+
 ## [1.1.0-rc.7] - 2026-12-27
 
 ### Changed

@@ -1441,3 +1441,11 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **Decision:** the core also returns the seconds from the start to every point of the route (a second optional trailer of the route array; saved routes use version 5 and older ones are still read). `RouteTraffic` weighs each 100 m by the router's own speed there. A jam counts in full for the first hour, fades until the third and then is ignored; closures always count. Zoom 12 tiles are read within 8 km of both ends.
 - **Correction:** the entry of 2026-10-16 says that the CoMaps core has no live-cost hook. It has one (`TrafficStash` and `CarEstimator::CalcSegmentWeight`), switched off in `CreateTrafficStash`. Using it is the next step.
 - **Not verified:** the new times against real drives.
+
+## 2026-12-27 · Routes around the traffic, on the phone (release 1.1.0-rc.8)
+- **Decision:** CoMaps patch `0006-traffic-costs.patch` switches on its own traffic costs for the car and removes the fixed 1.8 penalty on every jam (it would make detours look better than they are). With no traffic given the routes are identical to before.
+- **How it is fed:** the core remembers the road segment behind each step of the car routes it calculates (up to 200,000 steps, dropped when the maps change). A route request may carry slow steps, as pairs of points of those routes with a level; the core turns them into segment costs for that request only. So the traffic does not have to be matched against the whole map, and only the tiles along the routes are read. `AroundTraffic` repeats it up to three times, adding the jams of each route it finds.
+- **Times:** the core takes the traffic out of the times it returns; the app adds the delay with `RouteTraffic`, as for any other route.
+- **Limits:** a jam on a road that no route has crossed yet is only found in the next round. If the core process restarts between the preview and the start, the guided route is the plain one. The jams kept for the reroutes of a trip are those of its start.
+- **Discarded:** asking a server for the route (kept as a possible opt-in setting); matching every traffic tile to the road graph.
+- **Not verified:** real traffic on a phone, and the time it takes there on long trips.

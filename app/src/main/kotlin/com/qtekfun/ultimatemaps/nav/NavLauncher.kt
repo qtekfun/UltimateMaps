@@ -118,7 +118,7 @@ class NavLauncher(
             state.status = LaunchStatus.FAILED
             return
         }
-        if (screen.begin(plan, req.via, NavTrip(req.profile, req.options), simulate)) {
+        if (screen.begin(plan, req.via, NavTrip(req.profile, req.options, req.slowRoads), simulate)) {
             state.status = LaunchStatus.IDLE
             onStarted()
         } else {

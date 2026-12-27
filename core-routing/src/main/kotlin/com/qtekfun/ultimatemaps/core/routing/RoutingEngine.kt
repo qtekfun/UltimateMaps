@@ -59,7 +59,48 @@ data class RouteRequest(
     val via: List<LatLon> = emptyList(),
     val profile: RoutingProfile = RoutingProfile.CAR,
     val options: RouteOptions = RouteOptions(),
+    /** Live traffic to route around, by car only. The times of the resulting [RoutePlan] do not include it. */
+    val slowRoads: List<SlowRoad> = emptyList(),
 )
+
+/**
+ * One step between two consecutive points of a route the engine calculated before, with the same coordinates, that is slow
+ * now: [level] is 0 (standstill) to 4 (almost free), or [CLOSED]. The engine ignores the ones it does not know.
+ */
+data class SlowRoad(val from: LatLon, val to: LatLon, val level: Int) {
+    companion object {
+        const val CLOSED = 6
+
+        /** The share of the free speed that the engine counts for each level. */
+        private val SHARES = doubleArrayOf(0.08, 0.16, 0.33, 0.58, 0.83)
+
+        /** The level closest to a [ratio] of the free speed; null when it is as good as free. */
+        fun levelOf(ratio: Double): Int? {
+            if (!(ratio < 0.91)) return null
+            return SHARES.indices.minByOrNull { kotlin.math.abs(kotlin.math.ln(SHARES[it] / ratio.coerceAtLeast(0.01))) }
+        }
+
+        /** Five numbers per road, as the engine reads them. */
+        fun flat(roads: List<SlowRoad>): DoubleArray {
+            val out = DoubleArray(roads.size * 5)
+            roads.forEachIndexed { i, r ->
+                out[5 * i] = r.from.lat
+                out[5 * i + 1] = r.from.lon
+                out[5 * i + 2] = r.to.lat
+                out[5 * i + 3] = r.to.lon
+                out[5 * i + 4] = r.level.toDouble()
+            }
+            return out
+        }
+
+        /** Inverse of [flat]; stretches with impossible numbers are left out. */
+        fun ofFlat(numbers: DoubleArray): List<SlowRoad> = (0..numbers.size - 5 step 5).mapNotNull { i ->
+            val from = LatLon.ofOrNull(numbers[i], numbers[i + 1]) ?: return@mapNotNull null
+            val to = LatLon.ofOrNull(numbers[i + 2], numbers[i + 3]) ?: return@mapNotNull null
+            SlowRoad(from, to, numbers[i + 4].toInt()).takeIf { it.level in 0..4 || it.level == CLOSED }
+        }
+    }
+}
 
 data class RoutePlan(
     val geometry: List<LatLon>,

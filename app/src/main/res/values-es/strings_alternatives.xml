@@ -12,4 +12,5 @@
     <string name="route_alt_avoid_ferries">Sin ferris</string>
     <string name="route_alt_via_left">Otro camino (por la izquierda)</string>
     <string name="route_alt_via_right">Otro camino (por la derecha)</string>
+    <string name="route_alt_around_traffic">Evitando el tráfico</string>
 </resources>
