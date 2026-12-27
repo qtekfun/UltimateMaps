@@ -40,9 +40,14 @@ backs up): there are no locks. The result of a reroute comes back through anothe
 Threshold `max(30 m, 2·accuracy)`: 30 m covers the road width and the typical error of a good GPS; 2·accuracy (Android's
 accuracy is a 68 % radius) leaves out the noise tail in an urban canyon.
 
-On foot (`NavConfig.forProfile`) the threshold is `max(40 m, 2.5·accuracy)`, it takes ten fixes and 12 s, and it doubles while the
-last 30 s advance along the route at half the walking speed or more: between buildings the GPS is off to the same side for half a
-minute, which three fixes cannot tell from a wrong turn.
+On foot none of this applies (`NavConfig.onFoot`). Between buildings the GPS is off to the same side for half a minute, by as much as
+the next street is away, and no distance or count of fixes can tell that from a wrong turn. `StreetFilter` follows 600 guesses of
+where the walker is instead: on the route, on another street around, or on open ground. Each carries its own error of the GPS. A
+guess that turns a corner the walker did not turn stops explaining the fixes and disappears. The share of guesses on the route is the
+probability of being on it. The arrow goes where the guesses are; below 1 % a new route is asked for, from that place and in
+the direction of the walk. The streets come from the map (`StreetSource`, 300 m around); without them only the route is known,
+and the same filter works with less certainty. In simulated walks, with 15 m of error to one side, no false exit in 100, and a wrong turn is noticed
+after 24 s (median; 42 s the worst).
 
 A fix is "off" if `distance > threshold` or if it goes the opposite way (heading more than 135° from the segment at ≥ 3 m/s). `OFF_ROUTE`
 is confirmed when any of the following holds:

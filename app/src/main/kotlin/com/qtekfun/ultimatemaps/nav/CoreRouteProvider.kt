@@ -33,9 +33,12 @@ class CoreRouteProvider(
             runInterruptible(io) {
                 val maps = regions.coreMaps() ?: return@runInterruptible null
                 val engine = CoMapsSearchBackend.prepareCore(app, maps).routingEngine(timeoutSec, withGuidance = true)
-                // A walker turns round at no cost, and the GPS heading at that speed is mostly noise.
-                val heading = bearingDegrees.takeIf { trip.profile != RoutingProfile.FOOT }
-                engine.routeDetailed(RouteRequest(from, destination, via, trip.profile, trip.options, trip.slowRoads, heading)).plan
+                fun plan(heading: Float?) = engine.routeDetailed(RouteRequest(from, destination, via, trip.profile, trip.options, trip.slowRoads, heading)).plan
+                if (trip.profile != RoutingProfile.FOOT) return@runInterruptible plan(bearingDegrees)
+                // A walker turns round at little cost, but someone who left the route meant to: going on is worth a small detour.
+                val shortest = plan(null)
+                val onwards = bearingDegrees?.let(::plan)
+                if (onwards != null && (shortest == null || onwards.distanceMeters <= shortest.distanceMeters + ONWARDS_METERS)) onwards else shortest
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -43,7 +46,19 @@ class CoreRouteProvider(
             null
         }
 
+    override suspend fun streets(at: LatLon, radiusMeters: Double): List<List<LatLon>>? =
+        try {
+            runInterruptible(io) { regions.coreMaps()?.let { CoMapsSearchBackend.prepareCore(app, it).streets(at, radiusMeters) } }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
     companion object {
+        /** How much longer than the shortest a walker's new route may be to go on in the same direction. */
+        const val ONWARDS_METERS = 80.0
+
         /** A reroute that takes longer than this is useless to a moving car; the follower will try again. */
         const val ROUTE_TIMEOUT_SEC = 25
     }

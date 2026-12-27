@@ -23,6 +23,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** Computes a new route from the user's position; null means no route was found. */
 typealias Rerouter = suspend (from: LatLon, bearingDegrees: Float?) -> RoutePlan?
 
+/** The ways a walker can take within a radius of a point, as lines that share a point where they meet; null or empty: unknown. */
+fun interface StreetSource {
+    suspend fun around(at: LatLon, radiusMeters: Double): List<List<LatLon>>?
+}
+
 /**
  * Turn-by-turn following of [plan], decoupled from the UI: it reads fixes from [location] and publishes [state]
  * and [announcements]. All tracking runs in one coroutine launched in [scope] (a single consumer, so no locks);
@@ -42,11 +47,13 @@ class NavigationSession(
     /** Where the tunnels are (and, if it is also a [TunnelObserver], where to remember new ones); null = unknown. */
     private val tunnelSpans: TunnelSpanSource? = null,
     private val stopGo: StopGoSignal = StopGoSignal.NONE,
+    /** On foot, to know which street the user is on; null: only the route is known. */
+    private val streets: StreetSource? = null,
     private val clock: () -> Long = System::currentTimeMillis,
 ) : AutoCloseable {
     private val _announcements = MutableSharedFlow<Announcement>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val _events = MutableSharedFlow<NavEvent>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    private var tracker = RouteTracker(plan, config, 0, startAlongMeters, ::emitEvent, tunnelSpans, stopGo, ::emitAnnouncement)
+    private var tracker = RouteTracker(plan, config, 0, startAlongMeters, ::emitEvent, tunnelSpans, stopGo, null, ::emitAnnouncement)
     private val _state = MutableStateFlow(tracker.snapshot())
     private val _route = MutableStateFlow(tracker.plan)
 
@@ -74,6 +81,10 @@ class NavigationSession(
     private var rerouteGeneration = 0
     private var nextRerouteAt = Long.MIN_VALUE
     private var lastFix: LocationFix? = null
+    private val streetsRead = Channel<StreetGraph>(Channel.CONFLATED)
+    private var streetsJob: Job? = null
+    private var streetsAt: LatLon? = null
+    private var streetsAskedAt = 0L
     private var revision = 0
 
     private var stillAt: LatLon? = null
@@ -118,6 +129,7 @@ class NavigationSession(
         location.stop()
         rerouteJob?.cancel()
         rerouteJob = null
+        streetsJob?.cancel()
         loop?.cancel()
         loop = null
         stopGo.release()
@@ -135,6 +147,7 @@ class NavigationSession(
                     null -> if (!expectsSilence() && tracker.onTick(clock())) publish()
                     else -> Unit // Wake
                 }
+                streetsRead.tryReceive().getOrNull()?.let { tracker.walker?.setStreets(it) }
                 replacement.tryReceive().getOrNull()?.let(::handleReplacement)
                 rerouteResult.tryReceive().getOrNull()?.let(::handleRerouteDone)
                 manageReroute()
@@ -153,6 +166,30 @@ class NavigationSession(
         tracker.onFix(fix)
         watchStillness(fix)
         publish()
+        readStreets(fix.point)
+    }
+
+    /** Reads the streets around the walker, and again before they walk out of what is known. */
+    private fun readStreets(at: LatLon) {
+        val source = streets ?: return
+        if (tracker.walker == null) return
+        if (streetsJob?.isActive == true || streetsAt?.let { it.distanceTo(at) < STREETS_RADIUS / 2 } == true) return
+        val now = clock()
+        if (streetsAskedAt != 0L && now - streetsAskedAt < STREETS_RETRY_MILLIS) return
+        streetsAskedAt = now
+        streetsJob = scope.launch {
+            val lines = try {
+                source.around(at, STREETS_RADIUS)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (lines.isNullOrEmpty()) return@launch // without streets the walker is followed with the route alone
+            streetsAt = at
+            streetsRead.send(StreetGraph(lines))
+            inbox.trySend(Wake)
+        }
     }
 
     /** Fixes are asked for less often while standing still, and at once every second when moving again. */
@@ -206,7 +243,7 @@ class NavigationSession(
         rerouteJob = null
         rerouteGeneration++
         revision++
-        tracker = RouteTracker(plan, config, revision, 0.0, ::emitEvent, tunnelSpans, stopGo, ::emitAnnouncement)
+        tracker = RouteTracker(plan, config, revision, 0.0, ::emitEvent, tunnelSpans, stopGo, tracker.walker, ::emitAnnouncement)
         _route.value = tracker.plan
         NavDiagnostics.routeAdopted(revision, clock())
         lastFix?.let(tracker::onFix)
@@ -281,5 +318,10 @@ class NavigationSession(
         val destination = _route.value.geometry.last()
         return first.distanceTo(from) <= config.reroute.maxStartDistanceMeters &&
             last.distanceTo(destination) <= config.reroute.maxEndDistanceMeters
+    }
+
+    private companion object {
+        const val STREETS_RADIUS = 300.0
+        const val STREETS_RETRY_MILLIS = 15_000L
     }
 }

@@ -34,6 +34,10 @@ object CoreProtocol {
     /** Same payload as [OP_SEARCH] ([SearchArgs]); the query is a category name and the core searches it as a pure category. */
     const val OP_SEARCH_CATEGORY = 8
 
+    /** The streets around a point: lat, lon and radius in metres; answers the flat list of `NativeBridge.streets`. */
+    const val OP_STREETS = 9
+    const val MAX_STREETS_RADIUS = 2_000.0
+
     /** Not a normal call: `oneway`, makes the core process kill itself (the only way to stop a native calculation). */
     const val OP_KILL = 99
 
@@ -54,6 +58,22 @@ object CoreProtocol {
     const val ERR_BAD_REQUEST = 4
 
     class Reply(val kind: Int, val bytes: ByteArray)
+
+    fun encodeStreets(streets: List<List<LatLon>>): ByteArray = write { out ->
+        out.writeInt(streets.size)
+        for (s in streets) {
+            out.writeInt(s.size)
+            for (p in s) {
+                out.writeDouble(p.lat)
+                out.writeDouble(p.lon)
+            }
+        }
+    }
+
+    fun decodeStreets(bytes: ByteArray): List<List<LatLon>> = read(bytes) { input ->
+        fun count(least: Int) = input.readInt().also { if (it < 0 || it > bytes.size / least) throw IOException("bad count $it") }
+        List(count(4)) { List(count(16)) { LatLon.ofOrNull(input.readDouble(), input.readDouble()) ?: throw IOException("bad point") } }
+    }
 
     inline fun write(block: (DataOutput) -> Unit): ByteArray {
         val bytes = ByteArrayOutputStream()

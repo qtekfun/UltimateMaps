@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Attiva</string>
     <string name="live_update_ask_no">Non ora</string>
     <string name="live_update_blocked">Il telefono lo tiene disattivato per questa app.</string>
+    <string name="record_trips_title">Registra i percorsi per trovare errori</string>
+    <string name="record_trips_body">Conserva su questo telefono gli ultimi tre percorsi, con tutte le posizioni, per poterli salvare in un file e segnalare un itinerario sbagliato. Non viene inviato nulla. Disattivandolo vengono eliminati.</string>
+    <string name="record_trips_save">Salva i percorsi in un file</string>
+    <string name="record_trips_none">Non è ancora stato registrato alcun percorso.</string>
 </resources>

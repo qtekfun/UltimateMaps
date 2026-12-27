@@ -4,6 +4,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.13] - 2026-12-27
+
+### Changed
+- **On foot, the arrow shows where you are, not where the route is.** The app compares your last steps with the streets of the map and works out which one you are on, even with a GPS that is off to one side. Before, it kept the arrow on the route while it waited to be sure.
+- **A new route on foot starts from the street you are on** and goes on the way you are walking, unless turning round is clearly shorter.
+
+### Added
+- **The arrow of the next turn before the distance in the status bar chip** on OPPO, OnePlus and realme phones, whose system always draws the icon of the app there.
+- **Record trips to find faults** (Settings > Navigation, off by default): keeps your last three trips on the phone, so that you can save them to a file and report a wrong route. Nothing is sent, and turning it off deletes them.
+
+### Fixed
+- **The arrow no longer runs along the streets to catch up with you** on foot.
+
 ## [1.1.0-rc.12] - 2026-12-27
 
 ### Added

@@ -34,7 +34,7 @@ private class Drive(
     startAlong: Double = 0.0,
     val onAnnouncement: (Announcement) -> Unit = {},
 ) {
-    val tracker = RouteTracker(plan, config, 0, startAlong, null, source, stopGo, onAnnouncement)
+    val tracker = RouteTracker(plan, config, 0, startAlong, null, source, stopGo, onAnnouncement = onAnnouncement)
     private val truthAlong = ArrayList<Double>().also { it += startAlong }
     var second = 0
         private set

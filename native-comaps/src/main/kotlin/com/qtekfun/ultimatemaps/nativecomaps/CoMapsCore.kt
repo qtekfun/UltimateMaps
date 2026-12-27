@@ -57,6 +57,9 @@ interface CoreHandle {
 
     fun searchEngine(locale: String = "en", timeoutMs: Int = 8000): SearchEngine
 
+    /** The ways a walker can take within [radiusMeters] of [at]; ways that meet share a point. Empty when there are none or it fails. */
+    fun streets(at: LatLon, radiusMeters: Double): List<List<LatLon>> = emptyList()
+
     fun routingEngine(timeoutSec: Int = 120, withGuidance: Boolean = false): DetailedRoutingEngine
 }
 
@@ -140,6 +143,8 @@ class CoMapsCore internal constructor(private val bridge: NativeBridge) : CoreHa
         }
         return decodeSearch(raw)
     }
+
+    override fun streets(at: LatLon, radiusMeters: Double): List<List<LatLon>> = decodeStreets(bridge.streets(at.lat, at.lon, radiusMeters))
 
     internal fun route(request: RouteRequest, timeoutSec: Int, withGuidance: Boolean = false): RouteOutcome {
         check(initialized) { "CoMapsCore.init() not called" }
@@ -240,6 +245,20 @@ internal object RouteWire {
     const val ALTITUDE_MARKER = -7_777_777.0
     const val TIME_MARKER = -8_888_888.0
     const val NO_ALTITUDE = -32768.0
+}
+
+/** Reads the flat list of [NativeBridge.streets]; a length that does not fit ends the reading. */
+internal fun decodeStreets(raw: DoubleArray): List<List<LatLon>> {
+    val out = ArrayList<List<LatLon>>()
+    var i = 0
+    while (i < raw.size) {
+        val n = raw[i++]
+        if (!(n >= 2 && n <= (raw.size - i) / 2)) break
+        val points = (0 until n.toInt()).mapNotNull { LatLon.ofOrNull(raw[i + 2 * it], raw[i + 2 * it + 1]) }
+        i += 2 * n.toInt()
+        if (points.size >= 2) out += points
+    }
+    return out
 }
 
 internal fun decodeRoute(raw: DoubleArray): RouteOutcome {

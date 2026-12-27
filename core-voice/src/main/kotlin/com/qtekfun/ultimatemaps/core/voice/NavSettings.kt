@@ -78,6 +78,8 @@ data class NavSettings(
     val motionSensorsInTunnels: Boolean = true,
     /** Hide the system status bar (other apps' notification icons) while a navigation is active; a swipe from the top shows it briefly. */
     val hideStatusBar: Boolean = false,
+    /** Keep the last trips on the phone, positions included, to find out what went wrong. Off until the user turns it on. */
+    val recordTrips: Boolean = false,
     /**
      * Package of the text-to-speech engine the guidance uses; empty means the system default. Some phones' own engine speaks
      * Spanish with a voice of another language: choosing another installed engine fixes it.

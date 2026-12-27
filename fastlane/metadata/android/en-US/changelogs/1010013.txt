@@ -1,0 +1,4 @@
+New:
+- On foot, the app works out which street you are on. The arrow shows where you are, and a new route starts there.
+- OPPO, OnePlus and realme: the arrow of the next turn before the distance in the status bar.
+- Optional: record your last trips on the phone to report a wrong route. Off by default.

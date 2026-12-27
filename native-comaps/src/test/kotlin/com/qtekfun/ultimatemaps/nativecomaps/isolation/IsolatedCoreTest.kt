@@ -540,6 +540,25 @@ class IsolatedCoreTest {
         host.parkedCount // the host is untouched
     }
 
+    @Test fun `the streets around a point come through the process, and a failure is no streets`() {
+        fun core(raw: () -> DoubleArray) = CoreHost(CoMapsCore(object : NativeBridge by Bridge() {
+            override fun streets(lat: Double, lon: Double, radiusMeters: Double) = raw()
+        })).let { host -> IsolatedCore({ _ -> hostConnection(host) }, fast()) }
+        val at = LatLon(40.0, -3.0)
+        val good = core { doubleArrayOf(2.0, 40.0, -3.0, 40.1, -3.1, 3.0, 40.1, -3.1, 40.2, -3.2, 40.3, -3.3) }
+        assertTrue(good.streets(at, 300.0).isEmpty(), "before init")
+        good.init("a.apk", "/maps", "/tmp", "en")
+        assertEquals(
+            listOf(listOf(LatLon(40.0, -3.0), LatLon(40.1, -3.1)), listOf(LatLon(40.1, -3.1), LatLon(40.2, -3.2), LatLon(40.3, -3.3))),
+            good.streets(at, 300.0),
+        )
+        assertTrue(good.streets(at, 1e9).isEmpty(), "an absurd radius")
+        for (broken in listOf(doubleArrayOf(5.0, 40.0), doubleArrayOf(Double.NaN), doubleArrayOf(-1.0, 1.0), doubleArrayOf(2.0, 400.0, 0.0, 40.0, -3.0))) {
+            assertTrue(core { broken }.also { it.init("a.apk", "/maps", "/tmp", "en") }.streets(at, 300.0).isEmpty())
+        }
+        assertTrue(core { error("no") }.also { it.init("a.apk", "/maps", "/tmp", "en") }.streets(at, 300.0).isEmpty())
+    }
+
     @Test fun `an out of memory error inside the host is an error reply, not a dead binder thread`() {
         val bridge = object : NativeBridge by Bridge() {
             override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray, bearing: Double): DoubleArray = throw OutOfMemoryError("huge")

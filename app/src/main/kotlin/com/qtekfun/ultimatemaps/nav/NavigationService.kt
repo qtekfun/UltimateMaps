@@ -151,7 +151,7 @@ class NavigationService : Service() {
         val locale = Locale.getDefault()
         return LiveUpdatePolicy.plan(
             settings.liveUpdateChip, Build.VERSION.SDK_INT, state, problem, settings.units.resolve(locale), locale,
-            ChipWords(getString(R.string.live_update_chip_reroute), getString(R.string.live_update_chip_no_signal)),
+            ChipWords(getString(R.string.live_update_chip_reroute), getString(R.string.live_update_chip_no_signal)), Build.MANUFACTURER,
         )
     }
 

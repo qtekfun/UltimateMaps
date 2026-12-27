@@ -1485,3 +1485,12 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **On by default without a connection of its own:** it is downloaded only when something else has just read the catalog, so the promise of no requests at start-up holds.
 - **Conflict with OpenStreetMap:** the chain wins for 90 days, and the card says so.
 - **Not covered:** public holidays, and the chains whose websites give no hours.
+
+## 2026-12-27 · Where a walker is (release 1.1.0-rc.13)
+- **Request (owner):** after rc.11 the new routes on foot were still wrong. Find the cause instead of adding another rule.
+- **Cause:** the app asked "how far is this fix from the route?" and, while in doubt, drew the arrow on the route. On foot the error of the GPS is as large as the distance to the next street, so every threshold was wrong for somebody: a short one invented exits, and the long one of rc.11 left the arrow on the old line for up to 50 s and then ran after the walker.
+- **Decision:** on foot the rules are replaced by an estimate of the place on the streets of the map (`docs/phase2/following.md`). The arrow shows that place, on the route or off it. The core gained one call, the ways for walkers around a point.
+- **The new route** starts at the estimated place. It goes on in the direction of the walk if that is at most 80 m longer than the shortest one.
+- **The car keeps its rules:** its heading is reliable and the streets it can take are far apart.
+- **The chip:** ColorOS draws the icon of the app instead of the one of the notification (seen on ColorOS 16), so on OPPO, OnePlus and realme the arrow is a character before the distance.
+- **Recording trips:** off by default, three trips, only on the phone. Real walks are the only way to check the estimate against real streets.

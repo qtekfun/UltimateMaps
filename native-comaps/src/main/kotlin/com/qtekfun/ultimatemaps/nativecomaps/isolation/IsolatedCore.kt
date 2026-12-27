@@ -175,6 +175,19 @@ class IsolatedCore(
         override fun close() = Unit
     }
 
+    override fun streets(at: LatLon, radiusMeters: Double): List<List<LatLon>> = try {
+        val payload = CoreProtocol.write {
+            it.writeDouble(at.lat)
+            it.writeDouble(at.lon)
+            it.writeDouble(radiusMeters)
+        }
+        call(CoreProtocol.OP_STREETS, payload, STREETS_BUDGET_MILLIS, "streets") { CoreProtocol.decodeStreets(it) }
+    } catch (e: CoreException) {
+        emptyList()
+    } catch (e: IOException) {
+        emptyList()
+    }
+
     override fun routingEngine(timeoutSec: Int, withGuidance: Boolean): DetailedRoutingEngine = object : DetailedRoutingEngine {
         override fun route(request: RouteRequest): RoutePlan? = routeDetailed(request).plan
 
@@ -389,6 +402,8 @@ class IsolatedCore(
     }
 
     companion object {
+        private const val STREETS_BUDGET_MILLIS = 5_000L
+
         fun codeFor(kind: CoreFailureKind): Int = when (kind) {
             CoreFailureKind.CRASHED -> RouteCode.CORE_CRASHED
             CoreFailureKind.TIMEOUT, CoreFailureKind.CANCELLED -> RouteCode.CANCELLED // "took too long" in the UI

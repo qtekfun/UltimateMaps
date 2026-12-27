@@ -37,6 +37,15 @@ class LiveUpdatePolicyTest {
         units: DistanceUnits = DistanceUnits.METRIC, locale: Locale = en,
     ) = LiveUpdatePolicy.plan(enabled, sdk, s, problem, units, locale, words)
 
+    @Test fun `where the system hides the icon the arrow is in the text`() {
+        fun chip(maker: String, s: NavState = state()) = LiveUpdatePolicy.plan(true, 36, s, null, DistanceUnits.METRIC, Locale.ENGLISH, words, maker)!!.chipText
+        val plain = chip("Google")
+        assertEquals("\u21B1 $plain", chip("OPPO"))
+        assertEquals("\u21B1 $plain", chip("OnePlus"))
+        assertEquals(words.noSignal, chip("OPPO", state(status = NavStatus.NO_SIGNAL)))
+        assertTrue(TurnType.entries.all { LiveUpdatePolicy.arrow(it).length == 1 })
+    }
+
     @Test fun `the chip carries the arrow of the next maneuver only while on the route`() {
         assertEquals(TurnType.RIGHT, plan()!!.turn)
         assertNull(plan(state(nextMeters = null))!!.turn)

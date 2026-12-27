@@ -25,7 +25,7 @@ import kotlin.math.sin
  * - Off the route (or with no route) the same law is applied to latitude and longitude along the fix's course.
  * - The error is corrected gently: the marker may slow down but moves backwards at most [MAX_BACK_MPS] (a stopped car
  *   that was predicted too far ahead slides back instead of jumping), and catches up at most at `3 * speed + 5` m/s.
- *   An error above [SNAP_METERS], a new route or a change between the two modes resynchronises at once, and so does a
+ *   An error of more than [SNAP_SECONDS] of travel (at most [SNAP_METERS]), a new route or a change between the two modes resynchronises at once, and so does a
  *   fix more than [GAP_METERS] away after [GAP_MILLIS] without any (the screen was off): running through the way in
  *   between at several times the real speed would look like the trip played again.
  * - The heading follows the route heading a few metres ahead of D (or the fix course) over [HEADING_TAU_MILLIS] by the
@@ -115,7 +115,7 @@ class PuckInterpolator {
         if (routeMode && g != null) {
             val target = min(fixAlong + speed * sinceFix, g.totalMeters)
             val err = target - dAlong
-            if (abs(err) > SNAP_METERS) {
+            if (abs(err) > snapMeters()) {
                 dAlong = target
             } else {
                 val rate = (vEff + err / tau).coerceIn(-MAX_BACK_MPS, 3.0 * vEff + 5.0)
@@ -140,12 +140,15 @@ class PuckInterpolator {
             val tLon = fixLon + speed * sinceFix * sin(rad) / (METERS_PER_DEGREE * cosLat)
             val eLat = tLat - lat
             val eLon = tLon - lon
-            if (hypot(eLat * METERS_PER_DEGREE, eLon * METERS_PER_DEGREE * cosLat) > SNAP_METERS) {
+            if (hypot(eLat * METERS_PER_DEGREE, eLon * METERS_PER_DEGREE * cosLat) > snapMeters()) {
                 lat = tLat
                 lon = tLon
             } else {
-                lat += (vLat + eLat / tau) * dt
-                lon += (vLon + eLon / tau) * dt
+                // The correction has the same ceiling as on the route.
+                val pull = hypot(eLat * METERS_PER_DEGREE, eLon * METERS_PER_DEGREE * cosLat) / tau
+                val part = if (pull > 2.0 * vEff + 5.0) (2.0 * vEff + 5.0) / pull else 1.0
+                lat += (vLat + eLat / tau * part) * dt
+                lon += (vLon + eLon / tau * part) * dt
             }
             targetBearing = fixBearing
         }
@@ -158,6 +161,9 @@ class PuckInterpolator {
             bearing = NavCameraPlanner.normalize(bearing + step.coerceIn(-cap, cap))
         }
     }
+
+    /** A vehicle covers tens of metres between two late fixes; a walker does not, and running after them looks like a replay. */
+    private fun snapMeters() = (speed * SNAP_SECONDS).coerceIn(SNAP_MIN_METERS, SNAP_METERS)
 
     /** Forgets everything (navigation ended): the next fix places the marker without any glide. */
     fun reset() {
@@ -190,6 +196,8 @@ class PuckInterpolator {
 
         /** Error beyond which the marker is placed on the prediction at once (a reroute, a tunnel exit). */
         const val SNAP_METERS = 150.0
+        const val SNAP_MIN_METERS = 15.0
+        const val SNAP_SECONDS = 6.0
 
         /** After this long without a fix the marker does not run to a place further than [GAP_METERS]: it appears there. */
         const val GAP_MILLIS = 5_000L

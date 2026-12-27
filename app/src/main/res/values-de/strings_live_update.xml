@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Aktivieren</string>
     <string name="live_update_ask_no">Nicht jetzt</string>
     <string name="live_update_blocked">Dein Telefon hat es für diese App ausgeschaltet.</string>
+    <string name="record_trips_title">Fahrten und Wege zur Fehlersuche aufzeichnen</string>
+    <string name="record_trips_body">Behält die letzten drei Strecken mit allen Positionen auf diesem Telefon, damit du sie in einer Datei speichern und eine falsche Route melden kannst. Es wird nichts gesendet. Beim Ausschalten werden sie gelöscht.</string>
+    <string name="record_trips_save">Strecken in einer Datei speichern</string>
+    <string name="record_trips_none">Es wurde noch keine Strecke aufgezeichnet.</string>
 </resources>

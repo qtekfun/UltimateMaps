@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Ativar</string>
     <string name="live_update_ask_no">Agora não</string>
     <string name="live_update_blocked">O telemóvel tem isto desligado para esta app.</string>
+    <string name="record_trips_title">Gravar trajetos para encontrar falhas</string>
+    <string name="record_trips_body">Guarda neste telefone os seus três últimos trajetos, com todas as posições, para os poder guardar num ficheiro e comunicar uma rota errada. Nada é enviado. Ao desligar, são apagados.</string>
+    <string name="record_trips_save">Guardar os trajetos num ficheiro</string>
+    <string name="record_trips_none">Ainda não há nenhum trajeto gravado.</string>
 </resources>

@@ -45,6 +45,7 @@ class PrefsNavSettingsStore(private val prefs: SharedPreferences) : NavSettingsS
             .putBoolean(KEY_LIVE_UPDATE_CHIP, next.liveUpdateChip)
             .putBoolean(KEY_MOTION_TUNNELS, next.motionSensorsInTunnels)
             .putBoolean(KEY_HIDE_STATUS_BAR, next.hideStatusBar)
+            .putBoolean(KEY_RECORD_TRIPS, next.recordTrips)
             .putString(KEY_VOICE_ENGINE, next.voiceEngine)
             .putBoolean(KEY_COMPASS_ARROW, next.compassArrow)
             .putInt(KEY_FRAME_RATE, next.frameRate)
@@ -71,6 +72,7 @@ class PrefsNavSettingsStore(private val prefs: SharedPreferences) : NavSettingsS
             liveUpdateChip = bool(KEY_LIVE_UPDATE_CHIP, d.liveUpdateChip),
             motionSensorsInTunnels = bool(KEY_MOTION_TUNNELS, d.motionSensorsInTunnels),
             hideStatusBar = bool(KEY_HIDE_STATUS_BAR, d.hideStatusBar),
+            recordTrips = bool(KEY_RECORD_TRIPS, d.recordTrips),
             voiceEngine = runCatching { prefs.getString(KEY_VOICE_ENGINE, "") }.getOrNull().orEmpty(),
             compassArrow = bool(KEY_COMPASS_ARROW, d.compassArrow),
             frameRate = runCatching { prefs.getInt(KEY_FRAME_RATE, d.frameRate) }.getOrDefault(d.frameRate),
@@ -106,5 +108,6 @@ class PrefsNavSettingsStore(private val prefs: SharedPreferences) : NavSettingsS
         const val KEY_LIVE_UPDATE_CHIP = "live_update_chip"
         const val KEY_MOTION_TUNNELS = "motion_sensors_tunnels"
         const val KEY_HIDE_STATUS_BAR = "hide_status_bar"
+        const val KEY_RECORD_TRIPS = "record_trips"
     }
 }

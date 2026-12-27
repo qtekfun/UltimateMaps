@@ -36,6 +36,7 @@ object LiveUpdatePolicy {
         units: DistanceUnits,
         locale: Locale,
         words: ChipWords,
+        maker: String = "",
     ): LiveUpdatePlan? {
         if (!enabled || sdkInt < MIN_SDK || state == null || state.status == NavStatus.ARRIVED) return null
         val text = when {
@@ -47,7 +48,24 @@ object LiveUpdatePolicy {
         val total = state.traveledMeters + state.remainingMeters
         val percent = if (total > 0.0) (state.traveledMeters / total * 100.0).roundToInt().coerceIn(0, 100) else 0
         val turn = state.nextManeuver?.maneuver?.type.takeIf { problem == null && state.status == NavStatus.ON_ROUTE }
-        return LiveUpdatePlan(text.ifBlank { words.noSignal }, percent, turn)
+        val arrow = turn?.let(::arrow)?.takeIf { maker.lowercase(Locale.ROOT) in ICON_REPLACED }
+        return LiveUpdatePlan(listOfNotNull(arrow, text.ifBlank { words.noSignal }).joinToString(" "), percent, turn)
+    }
+
+    /** These makers' system draws the icon of the app in the chip instead of the one of the notification (seen on ColorOS 16). */
+    private val ICON_REPLACED = setOf("oppo", "oneplus", "realme")
+
+    /** The turn as a character, for the chips that show no icon of ours. */
+    fun arrow(turn: TurnType): String = when (turn) {
+        TurnType.DEPART, TurnType.STRAIGHT -> "\u2191"
+        TurnType.SLIGHT_RIGHT, TurnType.EXIT_RIGHT, TurnType.MERGE -> "\u2197"
+        TurnType.RIGHT, TurnType.SHARP_RIGHT -> "\u21B1"
+        TurnType.SLIGHT_LEFT, TurnType.EXIT_LEFT -> "\u2196"
+        TurnType.LEFT, TurnType.SHARP_LEFT -> "\u21B0"
+        TurnType.U_TURN_LEFT -> "\u21B6"
+        TurnType.U_TURN_RIGHT -> "\u21B7"
+        TurnType.ROUNDABOUT_ENTER, TurnType.ROUNDABOUT_LEAVE -> "\u21BB"
+        TurnType.ARRIVE, TurnType.ARRIVE_LEFT, TurnType.ARRIVE_RIGHT -> "\u2691"
     }
 
     /**
@@ -86,7 +104,7 @@ class NotificationDedupe {
     private var last: String? = null
 
     fun shouldPost(title: String, text: String, plan: LiveUpdatePlan?, force: Boolean = false): Boolean {
-        val signature = "$title\u0000$text\u0000${plan?.chipText}\u0000${plan?.progressPercent}"
+        val signature = "$title\u0000$text\u0000${plan?.chipText}\u0000${plan?.progressPercent}\u0000${plan?.turn}"
         if (!force && signature == last) return false
         last = signature
         return true

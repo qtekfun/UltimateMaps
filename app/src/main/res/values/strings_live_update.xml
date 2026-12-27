@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Turn on</string>
     <string name="live_update_ask_no">Not now</string>
     <string name="live_update_blocked">Your phone has it off for this app.</string>
+    <string name="record_trips_title">Record trips to find faults</string>
+    <string name="record_trips_body">Keeps your last three trips on this phone, with every position, so that you can save them to a file and report a wrong route. Nothing is sent. Turning it off deletes them.</string>
+    <string name="record_trips_save">Save the trips to a file</string>
+    <string name="record_trips_none">No trip has been recorded yet.</string>
 </resources>

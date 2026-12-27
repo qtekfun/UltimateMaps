@@ -14,6 +14,7 @@
 
 #include "routing_common/bicycle_model.hpp"
 #include "routing_common/num_mwm_id.hpp"
+#include "routing_common/pedestrian_model.hpp"
 
 #include "search/engine.hpp"
 #include "search/result.hpp"
@@ -35,6 +36,7 @@
 #include "indexer/feature_data.hpp"
 #include "indexer/feature_meta.hpp"
 #include "indexer/feature_utils.hpp"
+#include "indexer/scales.hpp"
 
 #include "platform/local_country_file.hpp"
 #include "platform/local_country_file_utils.hpp"
@@ -744,6 +746,40 @@ std::vector<SearchHit> Core::Search(std::string const & query, bool hasPos, doub
   // Metadata only for the hits being returned (at most `limit`), never for the candidates the engine ranked.
   for (size_t i = 0; i < out.size() && i < ids.size(); ++i)
     ReadPlaceTags(m_impl->dataSource, ids[i], out[i]);
+  return out;
+}
+
+std::vector<double> Core::Streets(double lat, double lon, double radiusM)
+{
+  std::vector<double> out;
+  if (!m_impl->initialized)
+    return out;
+  std::lock_guard<std::mutex> lock(m_impl->mu);
+  try
+  {
+    auto const & model = routing::PedestrianModel::AllLimitsInstance();
+    auto const rect = mercator::RectByCenterXYAndSizeInMeters(mercator::FromLatLon(lat, lon), radiusM);
+    m_impl->dataSource.ForEachInRect([&](FeatureType & ft)
+    {
+      if (ft.GetGeomType() != feature::GeomType::Line || !model.IsRoad(feature::TypesHolder(ft)))
+        return;
+      ft.ParseGeometry(FeatureType::BEST_GEOMETRY);
+      size_t const count = ft.GetPointsCount();
+      if (count < 2)
+        return;
+      out.push_back(static_cast<double>(count));
+      for (size_t i = 0; i < count; ++i)
+      {
+        auto const point = mercator::ToLatLon(ft.GetPoint(i));
+        out.push_back(point.m_lat);
+        out.push_back(point.m_lon);
+      }
+    }, rect, scales::GetUpperScale());
+  }
+  catch (RootException const &)
+  {
+    out.clear();
+  }
   return out;
 }
 
