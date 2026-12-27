@@ -1,0 +1,37 @@
+# Checks out the CoMaps core and the libraries it needs, keeping a copy between runs. Codeberg, which hosts four of them, is
+# down or cuts downloads at times. Run it after actions/checkout.
+name: CoMaps core
+description: Checks out the pinned CoMaps core and the libraries it needs, from a copy when there is one.
+runs:
+  using: composite
+  steps:
+    - id: pin
+      shell: bash
+      run: echo "key=comaps-v1-$(git rev-parse HEAD:third_party/comaps)-${{ hashFiles('scripts/comaps-fetch.sh') }}" >> "$GITHUB_OUTPUT"
+
+    - id: copy
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .git/modules/third_party/comaps
+        key: ${{ steps.pin.outputs.key }}
+        # First, what an interrupted download of this version left. Then the copy of an earlier version: the parts whose version
+        # changed are always downloaded, and only the others are reused.
+        restore-keys: |
+          ${{ steps.pin.outputs.key }}-part-
+          comaps-v1-
+
+    - id: fetch
+      shell: bash
+      run: scripts/comaps-fetch.sh
+
+    - if: ${{ success() && steps.copy.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .git/modules/third_party/comaps
+        key: ${{ steps.pin.outputs.key }}
+
+    - if: ${{ failure() && steps.fetch.outcome == 'failure' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .git/modules/third_party/comaps
+        key: ${{ steps.pin.outputs.key }}-part-${{ github.run_id }}-${{ github.run_attempt }}

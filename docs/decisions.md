@@ -1465,3 +1465,9 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **Finding:** on a trip the camera moves once per frame, and MapLibre reports a stop after each of those moves. The layers wait for a pause in those reports, so they could go without new data for as long as the vehicle moved. The engine now reports at most one every 2 s on a trip.
 - **Arrow:** moving, the course; standing, the compass plus the angle between phone and car learned above 5 m/s (`VehicleHeading`). Off the route the marker uses the real position and course.
 - **Not verified:** a real car. With another app on the car screen our warnings cannot be seen.
+
+## 2026-12-27 · The CI keeps a copy of the CoMaps core
+- **Request (owner):** Codeberg was down or cut the downloads for hours and no check could pass. The runs must not fail for that, and must still use new versions as soon as they are available.
+- **Decision:** the action `.github/actions/comaps` keeps the git data of `third_party/comaps` between runs, under the pinned commit. `scripts/comaps-fetch.sh` tries each part up to six times. An interrupted download is kept too, so the next run goes on from there.
+- **New versions:** a changed pin has another key. It starts from the copy of the version before, downloads the parts that changed and reuses the rest. A new part that cannot be downloaded fails the run: going on with the old one would build something else than what the repository says.
+- **Limit:** GitHub does not share the copy of a pull request with `master`, so the first run on `master` after a change downloads it again.

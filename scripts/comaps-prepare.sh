@@ -17,11 +17,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 C="$ROOT/third_party/comaps"
 
-echo "== required submodules (without glfw, imgui, freetype, harfbuzz, vulkan, googletest...)"
-(cd "$C" && git submodule update --init --recursive --depth 1 -- \
-  3party/boost 3party/expat 3party/jansson/jansson 3party/pugixml/pugixml 3party/protobuf/protobuf \
-  3party/icu/icu 3party/glm 3party/fast_double_parser 3party/utfcpp 3party/glaze 3party/just_gtfs \
-  3party/fast_obj 3party/gflags tools/kothic tools/osmctools)
+echo "== required submodules"
+"$ROOT/scripts/comaps-fetch.sh"
 
 "$ROOT/scripts/comaps-generate.sh"
 "$ROOT/scripts/comaps-stage.sh"
