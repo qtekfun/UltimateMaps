@@ -1468,6 +1468,7 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 
 ## 2026-12-27 · The CI keeps a copy of the CoMaps core
 - **Request (owner):** Codeberg was down or cut the downloads for hours and no check could pass. The runs must not fail for that, and must still use new versions as soon as they are available.
-- **Decision:** the action `.github/actions/comaps` keeps the git data of `third_party/comaps` between runs, under the pinned commit. `scripts/comaps-fetch.sh` tries each part up to six times. An interrupted download is kept too, so the next run goes on from there.
+- **Decision:** the action `.github/actions/comaps` keeps the git data of `third_party/comaps` between runs, under the pinned commit. `scripts/comaps-fetch.sh` tries each part up to six times, changing after a failure between Codeberg and the mirror that CoMaps keeps on GitHub. An interrupted download is kept too, so the next run goes on from there.
+- **Finding:** Codeberg cuts the request after 30 seconds, and preparing a pinned version without its history takes longer, so trying again there was not enough. The mirror had the four parts that Codeberg hosts at their pinned commits; git checks that the commit is the pinned one.
 - **New versions:** a changed pin has another key. It starts from the copy of the version before, downloads the parts that changed and reuses the rest. A new part that cannot be downloaded fails the run: going on with the old one would build something else than what the repository says.
 - **Limit:** GitHub does not share the copy of a pull request with `master`, so the first run on `master` after a change downloads it again.
