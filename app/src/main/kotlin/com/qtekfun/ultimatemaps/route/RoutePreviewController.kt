@@ -564,7 +564,7 @@ class RoutePreviewController(
         } ?: return null
         val alt = state.selectedAlternative?.let { state.alternatives.getOrNull(it) }
         val options = alt?.options ?: state.options
-        return RouteRequest(from, to.point, via = state.stops.map { it.point } + (alt?.via ?: emptyList()), profile = state.profile, options = options, slowRoads = alt?.slowRoads.orEmpty())
+        return RouteRequest(from, to.point, via = state.stops.map { it.point } + (alt?.via ?: emptyList()), profile = state.profile, options = options, slowRoads = alt?.slowRoads.orEmpty(), shapingPoints = alt?.via?.size ?: 0)
     }
 
     private fun compute() {

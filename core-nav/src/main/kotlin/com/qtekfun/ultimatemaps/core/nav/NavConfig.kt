@@ -79,4 +79,15 @@ data class NavConfig(
     // Reroute and session loop
     val reroute: RerouteConfig = RerouteConfig(),
     val tickMillis: Long = 1_000L,
+    // Standing still (a break, a parked car with the trip left open): the GPS every second is the biggest battery cost of a trip
+    /** Moving less than this from one place is standing still. */
+    val stillRadiusMeters: Double = 40.0,
+    val stillMaxSpeedMps: Double = 2.5,
+    /** After this long the position is asked for every [stillPaceMillis] instead of every [movingPaceMillis]. */
+    val stillSlowAfterMillis: Long = 3 * 60_000L,
+    val stillPaceMillis: Long = 10_000L,
+    val movingPaceMillis: Long = 1_000L,
+    /** Parked this long within [stillArrivalMeters] of the destination (a car park, the next street): the trip is over. */
+    val stillArrivalMillis: Long = 5 * 60_000L,
+    val stillArrivalMeters: Double = 300.0,
 )

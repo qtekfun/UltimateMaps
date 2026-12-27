@@ -61,6 +61,9 @@ data class NavState(
     val errorMeters: Double = 0.0,
     /** The signal was lost inside (or just before) a known tunnel span: the loss is expected and the exit is known. */
     val inTunnel: Boolean = false,
+    /** Where the vehicle really is while off the route ([position] stays on the line); null on it. */
+    val offRoutePosition: LatLon? = null,
+    val offRouteBearing: Float? = null,
 )
 
 /** Things that happen on the way besides voice prompts. Each is emitted once. */

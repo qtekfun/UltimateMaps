@@ -11,6 +11,11 @@ import androidx.car.app.testing.TestScreenManager
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import com.qtekfun.ultimatemaps.MapasApp
+import com.qtekfun.ultimatemaps.core.cameras.AlertCategory
+import com.qtekfun.ultimatemaps.core.cameras.AlertEvent
+import com.qtekfun.ultimatemaps.core.cameras.AlertStage
+import com.qtekfun.ultimatemaps.core.cameras.AlertTarget
+import com.qtekfun.ultimatemaps.core.cameras.AxisSense
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.nav.NavTrip
 import com.qtekfun.ultimatemaps.core.routing.Maneuver
@@ -19,6 +24,7 @@ import com.qtekfun.ultimatemaps.core.routing.RouteOptions
 import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
 import com.qtekfun.ultimatemaps.core.routing.TurnType
+import com.qtekfun.ultimatemaps.core.voice.DistanceUnits
 import com.qtekfun.ultimatemaps.nav.NavPhase
 import java.time.Duration
 import kotlin.test.assertEquals
@@ -140,6 +146,35 @@ class CarSessionTest {
         assertTrue(app.navScreen.begin(short, emptyList(), NavTrip(RoutingProfile.CAR, RouteOptions()), true))
         settle()
         assertIs<CarDriveScreen>(screens.top)
+        app.navScreen.stop()
+        settle()
+    }
+
+    @Test
+    fun `a camera ahead is shown over the guidance, once, and nowhere else`() {
+        val app = ApplicationProvider.getApplicationContext<MapasApp>()
+        fun camera(meters: Int) = AlertEvent(
+            AlertTarget("c", "c", AlertCategory.FIXED_CAMERA, 40.41, -3.7, 0, AxisSense.BOTH, 50, 90), AlertStage.FAR, meters, 90, 80, false,
+        )
+        open(Intent(Intent.ACTION_MAIN))
+        app.alertBanner.onAlert(camera(700))
+        settle()
+        assertEquals(0, session.alerts)
+        app.alertBanner.clear()
+        settle()
+        val line = List(30) { LatLon(40.4 + it * 0.001, -3.7) }
+        val plan = RoutePlan(line, 3_200.0, 300.0, RouteGuidance(listOf(Maneuver(29, TurnType.ARRIVE))))
+        assertTrue(app.navScreen.begin(plan, emptyList(), NavTrip(RoutingProfile.CAR, RouteOptions()), true))
+        settle()
+        app.alertBanner.onAlert(camera(700))
+        settle()
+        app.alertBanner.onAlert(camera(600))
+        settle()
+        assertEquals(1, session.alerts)
+        val alert = CarTemplates(car).alert(1, app.alertBanner.state.value!!, DistanceUnits.METRIC)
+        assertEquals("Speed camera ahead", alert.title.toString())
+        assertEquals("600 m · 90 km/h", alert.subtitle.toString())
+        app.alertBanner.clear()
         app.navScreen.stop()
         settle()
     }

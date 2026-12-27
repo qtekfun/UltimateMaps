@@ -4,6 +4,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.10] - 2026-12-27
+
+### Fixed
+- **A new route after leaving the old one took you back to it.** The app now tells the engine which way the car is heading, so it starts ahead instead of turning round when the road allows it. And when the trip started from an alternative, the point that gave it its shape is no longer kept as a stop: every new route had to go back through it.
+- **Speed cameras in the car:** the warning now appears on the car screen, not only on the phone. The chime is no longer lost when a turn is close, and cameras ahead also warn while you are off the route.
+
+### Changed
+- **Less battery:** standing still for 3 minutes on a trip, the position is read every 10 seconds instead of every second. Parked for 5 minutes within 300 m of the destination, the trip ends by itself. In the car, the position is no longer read twice during a trip, the map is redrawn 20 times a second instead of 30 (10 on a straight fast road), and it stops while another app is on the car screen. With the phone's screen off, the notification changes less often.
+
+### Tested and not tested
+- Tested: every new rule has its own test, and the engine was checked on real maps from points in the middle of several routes, in both directions.
+- Not tested yet: a real car, and how much battery it saves on a phone.
+
 ## [1.1.0-rc.9] - 2026-12-27
 
 ### Fixed

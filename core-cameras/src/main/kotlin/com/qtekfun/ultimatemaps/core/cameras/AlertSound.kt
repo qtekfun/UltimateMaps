@@ -17,13 +17,14 @@ enum class AlertDelivery { CHIME, SPEAK, NONE }
  * The pure decision "chime / speak / nothing". Order of precedence: [navigationVoiceOn] false silences everything (the
  * public-transport trip prompts pass the guidance switch; the camera and incident alerts always pass true, so the guidance
  * Mute does not silence them); the alerts' quick mute silences both categories without touching their modes; a maneuver that is
- * being announced or about to be wins over any alert (the visual alert still shows, nothing is queued for later).
+ * being announced or about to be wins over the spoken alerts (the visual alert still shows, nothing is queued for later);
+ * with [chimeOverManeuver] (the speed cameras, which are never announced twice) a chime is played instead of saying nothing.
  */
 object AlertDeliveryPolicy {
-    fun decide(mode: AlertSoundMode, alertsMuted: Boolean, navigationVoiceOn: Boolean, maneuverImminent: Boolean): AlertDelivery = when {
+    fun decide(mode: AlertSoundMode, alertsMuted: Boolean, navigationVoiceOn: Boolean, maneuverImminent: Boolean, chimeOverManeuver: Boolean = false): AlertDelivery = when {
         !navigationVoiceOn -> AlertDelivery.NONE
         alertsMuted -> AlertDelivery.NONE
-        maneuverImminent -> AlertDelivery.NONE
+        maneuverImminent -> if (chimeOverManeuver && mode != AlertSoundMode.SILENT) AlertDelivery.CHIME else AlertDelivery.NONE
         mode == AlertSoundMode.SOUND -> AlertDelivery.CHIME
         mode == AlertSoundMode.VOICE -> AlertDelivery.SPEAK
         else -> AlertDelivery.NONE

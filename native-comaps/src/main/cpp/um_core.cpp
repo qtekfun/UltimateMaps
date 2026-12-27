@@ -748,7 +748,7 @@ std::vector<SearchHit> Core::Search(std::string const & query, bool hasPos, doub
 }
 
 RouteOut Core::Route(Profile profile, std::vector<double> const & pts, int32_t avoidFlags, int timeoutSec,
-                     bool withGuidance, std::vector<double> const & slowRoads)
+                     bool withGuidance, std::vector<double> const & slowRoads, double bearing)
 {
   RouteOut out;
   if (!m_impl->initialized || pts.size() < 4 || pts.size() % 2 != 0)
@@ -778,7 +778,13 @@ RouteOut Core::Route(Profile profile, std::vector<double> const & pts, int32_t a
     auto & router = m_impl->Router(vt);
     // Set on every route, so that the jams of one never leak into the next.
     m_impl->ApplySlowRoads(vt == routing::VehicleType::Car ? slowRoads : std::vector<double>());
-    auto const code = router.CalculateRoute(routing::Checkpoints(std::move(mercatorPts)), m2::PointD::Zero(),
+    m2::PointD direction = m2::PointD::Zero();
+    if (std::isfinite(bearing))
+    {
+      double const radians = math::DegToRad(bearing);
+      direction = {std::sin(radians), std::cos(radians)};
+    }
+    auto const code = router.CalculateRoute(routing::Checkpoints(std::move(mercatorPts)), direction,
                                             false /* adjust */, delegate, route);
     router.SetGuides({});
     out.code = static_cast<int32_t>(code);

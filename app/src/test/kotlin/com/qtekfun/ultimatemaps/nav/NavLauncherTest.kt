@@ -77,6 +77,14 @@ class NavLauncherTest {
         assertEquals(0, rig.service.starts.get())
     }
 
+    @Test fun `the point that shaped an alternative is not a stop of the trip`() {
+        request = request!!.copy(shapingPoints = 1)
+        launcher.start(simulate = true)
+        waitFor("started") { started == 1 }
+        assertEquals(listOf(pt(250.0, 1000.0)), engine.requests.single().via) // the engine still needs it
+        assertEquals(0, rig.controller.route.value!!.guidance.stops.size)
+    }
+
     @Test fun `Start is real, the service starts and the real location is used`() {
         launcher.start(simulate = false)
         waitFor("started") { started == 1 }

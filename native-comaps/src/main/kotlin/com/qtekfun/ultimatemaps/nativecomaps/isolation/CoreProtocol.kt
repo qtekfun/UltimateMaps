@@ -120,6 +120,8 @@ object CoreProtocol {
     class RouteArgs(
         val profile: Int, val points: DoubleArray, val avoidFlags: Int, val timeoutSec: Int, val withGuidance: Boolean,
         val slowRoads: DoubleArray = DoubleArray(0),
+        /** Degrees from north; NaN when unknown. */
+        val bearing: Double = Double.NaN,
     )
 
     /** 200 KB: a request does not travel in pieces, and Binder shares about 1 MB between all the calls. */
@@ -135,6 +137,7 @@ object CoreProtocol {
         val slow = minOf(a.slowRoads.size / 5, MAX_SLOW_ROADS) * 5
         out.writeInt(slow)
         for (k in 0 until slow) out.writeDouble(a.slowRoads[k])
+        out.writeDouble(a.bearing)
     }
 
     fun decodeRoute(bytes: ByteArray): RouteArgs = read(bytes) { i ->
@@ -147,7 +150,7 @@ object CoreProtocol {
         val withGuidance = i.readBoolean()
         val slow = i.readInt()
         if (slow < 0 || slow > MAX_SLOW_ROADS * 5 || slow % 5 != 0) throw IOException("bad slow road count $slow")
-        RouteArgs(profile, points, avoidFlags, timeoutSec, withGuidance, DoubleArray(slow) { i.readDouble() })
+        RouteArgs(profile, points, avoidFlags, timeoutSec, withGuidance, DoubleArray(slow) { i.readDouble() }, i.readDouble())
     }
 
     // ---- replies ----

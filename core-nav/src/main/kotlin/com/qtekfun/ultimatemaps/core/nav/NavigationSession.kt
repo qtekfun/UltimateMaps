@@ -76,12 +76,18 @@ class NavigationSession(
     private var lastFix: LocationFix? = null
     private var revision = 0
 
+    private var stillAt: LatLon? = null
+    private var stillFrom = 0L
+    private var lastFixAt = 0L
+    private var slow = false
+
     private class RerouteDone(val generation: Int, val plan: RoutePlan?)
     private object Wake
 
     /** Starts listening to [location]. Idempotent. */
     fun start() {
         if (loop != null) return
+        location.setPace(config.movingPaceMillis)
         location.start { fix -> inbox.trySend(fix) }
         location.lastKnown()?.let { inbox.trySend(it) }
         loop = scope.launch { run() }
@@ -126,12 +132,13 @@ class NavigationSession(
             try {
                 when (message) {
                     is LocationFix -> handleFix(message)
-                    null -> if (tracker.onTick(clock())) publish()
+                    null -> if (!expectsSilence() && tracker.onTick(clock())) publish()
                     else -> Unit // Wake
                 }
                 replacement.tryReceive().getOrNull()?.let(::handleReplacement)
                 rerouteResult.tryReceive().getOrNull()?.let(::handleRerouteDone)
                 manageReroute()
+                arriveIfParked()
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -144,6 +151,41 @@ class NavigationSession(
         val fix = if (raw.timeMillis == 0L) raw.copy(timeMillis = clock()) else raw
         lastFix = fix
         tracker.onFix(fix)
+        watchStillness(fix)
+        publish()
+    }
+
+    /** Fixes are asked for less often while standing still, and at once every second when moving again. */
+    private fun watchStillness(fix: LocationFix) {
+        val now = clock()
+        lastFixAt = now
+        val accuracy = fix.accuracyMeters ?: config.defaultAccuracyMeters
+        if (accuracy > config.maxUsableAccuracyMeters) return
+        val at = stillAt
+        if (at == null || at.distanceTo(fix.point) > config.stillRadiusMeters || (fix.speedMps ?: 0f) > config.stillMaxSpeedMps) {
+            stillAt = fix.point
+            stillFrom = now
+            setSlow(false)
+        } else if (now - stillFrom >= config.stillSlowAfterMillis) {
+            setSlow(true)
+        }
+    }
+
+    private fun setSlow(value: Boolean) {
+        if (slow == value) return
+        slow = value
+        location.setPace(if (value) config.stillPaceMillis else config.movingPaceMillis)
+    }
+
+    /** With the slow pace a few seconds without a fix are normal, not a lost signal. */
+    private fun expectsSilence() = slow && clock() - lastFixAt < 3 * config.stillPaceMillis
+
+    /** Parked near the destination and never quite "there": without this the GPS would stay on until the user remembers the trip. */
+    private fun arriveIfParked() {
+        val at = stillAt ?: return
+        if (tracker.status == NavStatus.ARRIVED || clock() - stillFrom < config.stillArrivalMillis) return
+        if (at.distanceTo(_route.value.geometry.last()) > config.stillArrivalMeters) return
+        tracker.arrive()
         publish()
     }
 

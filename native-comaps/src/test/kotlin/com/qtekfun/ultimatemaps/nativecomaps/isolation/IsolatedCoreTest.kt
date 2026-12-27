@@ -45,7 +45,7 @@ class IsolatedCoreTest {
             categorySearches.incrementAndGet()
             return arrayOf("Farmacia Sol", "Calle Luna 2", "pharmacy", "40.42", "-3.70", "+34 911 111 111", "https://farmacia.example", "yes", "24/7")
         }
-        override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): DoubleArray {
+        override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray, bearing: Double): DoubleArray {
             routes.incrementAndGet()
             lastAvoidFlags = avoidFlags
             onRoute()
@@ -64,8 +64,8 @@ class IsolatedCoreTest {
             }
             return raw
         }
-        override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray) =
-            RawGuidedRoute(route(profile, points, avoidFlags, timeoutSec, slowRoads), guidance, names)
+        override fun routeGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray, bearing: Double) =
+            RawGuidedRoute(route(profile, points, avoidFlags, timeoutSec, slowRoads, bearing), guidance, names)
     }
 
     /** A fake "process": a [CoreHost] with its own state. A new connect starts a new one (state lost, like a restart). */
@@ -542,7 +542,7 @@ class IsolatedCoreTest {
 
     @Test fun `an out of memory error inside the host is an error reply, not a dead binder thread`() {
         val bridge = object : NativeBridge by Bridge() {
-            override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray): DoubleArray = throw OutOfMemoryError("huge")
+            override fun route(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray, bearing: Double): DoubleArray = throw OutOfMemoryError("huge")
         }
         val host = CoreHost(CoMapsCore(bridge))
         host.handle(CoreProtocol.OP_INIT, CoreProtocol.encodeInit(CoreProtocol.InitArgs("a", "m", "t", "en")))

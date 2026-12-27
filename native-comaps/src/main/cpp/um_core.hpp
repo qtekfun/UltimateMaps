@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -118,8 +119,11 @@ public:
   // almost free, 6 = closed). A stretch is one step between consecutive points of a car route this core calculated before,
   // with the same coordinates; anything else is ignored. The route avoids them when it pays off, but its times are always
   // those of the free road: the caller adds the delay.
+  // bearing: where the vehicle is heading, degrees from north (NaN: unknown). The route starts along a road that goes that
+  // way when there is one next to the first point, instead of turning round.
   RouteOut Route(Profile profile, std::vector<double> const & latLonPoints, int32_t avoidFlags, int timeoutSec,
-                 bool withGuidance = false, std::vector<double> const & slowRoads = {});
+                 bool withGuidance = false, std::vector<double> const & slowRoads = {},
+                 double bearing = std::numeric_limits<double>::quiet_NaN());
 
   void Shutdown();
 

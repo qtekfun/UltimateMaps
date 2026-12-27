@@ -14,9 +14,11 @@ import androidx.car.app.navigation.NavigationManager
 import androidx.car.app.navigation.NavigationManagerCallback
 import androidx.car.app.validation.HostValidator
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.qtekfun.ultimatemaps.MapasApp
+import com.qtekfun.ultimatemaps.core.cameras.AlertBannerState
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.nav.NavTrip
 import com.qtekfun.ultimatemaps.core.routing.RouteRequest
@@ -45,6 +47,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -83,7 +87,12 @@ class CarSession : Session(), CarActions {
     }
     private var map: CarMap? = null
     private var reported = false
+
+    /** The warnings shown so far; the last one is the id of the next to replace. */
+    internal var alerts = 0
+        private set
     private var leaving: Job? = null
+    private var locating = false
 
     /** The desktop simulator and Google's reviewers ask for a simulated drive; a real car never does. */
     private var simulate = false
@@ -93,11 +102,11 @@ class CarSession : Session(), CarActions {
             override fun onCreate(owner: LifecycleOwner) = connect()
 
             override fun onStart(owner: LifecycleOwner) {
-                if (hasLocationPermission()) location.start { fix -> lifecycleScope.launch { map?.showPlace(fix.point) } }
+                refreshLocation()
                 location.lastKnown()?.let { map?.showPlace(it.point) }
             }
 
-            override fun onStop(owner: LifecycleOwner) = location.stop()
+            override fun onStop(owner: LifecycleOwner) = refreshLocation()
 
             override fun onDestroy(owner: LifecycleOwner) {
                 // The host ends the navigation of an app that goes away by itself; the phone goes on guiding.
@@ -107,6 +116,14 @@ class CarSession : Session(), CarActions {
                 }
             }
         })
+    }
+
+    /** Our own fixes, only for the dot on the map: not behind another app, nor on a trip, which already has its own. */
+    private fun refreshLocation() {
+        val want = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !app.navScreen.ui.value.active && hasLocationPermission()
+        if (want == locating) return
+        locating = want
+        if (want) location.start { fix -> lifecycleScope.launch { map?.showPlace(fix.point) } } else location.stop()
     }
 
     override fun onCreateScreen(intent: Intent): Screen {
@@ -160,6 +177,14 @@ class CarSession : Session(), CarActions {
             }
         })
         lifecycleScope.launch { app.navScreen.ui.collect { drawn.render(it) } }
+        lifecycleScope.launch { app.navScreen.ui.map { it.active }.distinctUntilChanged().collect { refreshLocation() } }
+        lifecycleScope.launch(Dispatchers.Main) {
+            var before: AlertBannerState? = null
+            app.alertBanner.state.collect { now ->
+                if (now != null && CarAlerts.isNew(before, now)) warn(now)
+                before = now
+            }
+        }
         // Posted, not run now: the library adds the first screen after this, and a trip already in progress needs it.
         lifecycleScope.launch(Dispatchers.Main) {
             var shown: CarGuidance? = null
@@ -172,6 +197,12 @@ class CarSession : Session(), CarActions {
                 }
             }
         }
+    }
+
+    /** A camera ahead, over the guidance card: the phone's own notice cannot be seen in the car. */
+    private fun warn(alert: AlertBannerState) {
+        if (carContext.getCarService(ScreenManager::class.java).run { stackSize > 0 && top !is CarDriveScreen }) return
+        carContext.getCarService(AppManager::class.java).showAlert(templates.alert(++alerts, alert, units()))
     }
 
     /** Puts the right screen on top and tells the host about the trip. */
@@ -216,7 +247,7 @@ class CarSession : Session(), CarActions {
 
     // --- CarActions ---
 
-    override fun position(): LatLon? = location.lastKnown()?.point
+    override fun position(): LatLon? = app.navScreen.ui.value.nav?.position ?: location.lastKnown()?.point
 
     override fun hasLocationPermission(): Boolean =
         listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)

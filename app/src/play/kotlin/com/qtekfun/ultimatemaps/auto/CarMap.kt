@@ -9,6 +9,7 @@ import androidx.car.app.CarContext
 import androidx.car.app.SurfaceCallback
 import androidx.car.app.SurfaceContainer
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.geo.distanceTo
@@ -17,12 +18,14 @@ import com.qtekfun.ultimatemaps.core.map.CameraState
 import com.qtekfun.ultimatemaps.core.map.CameraStateStore
 import com.qtekfun.ultimatemaps.core.map.MapTheme
 import com.qtekfun.ultimatemaps.core.nav.NavState
+import com.qtekfun.ultimatemaps.core.nav.NavStatus
 import com.qtekfun.ultimatemaps.core.nav.RouteGeometry
 import com.qtekfun.ultimatemaps.core.traffic.TrafficProvider
 import com.qtekfun.ultimatemaps.map.MapFiles
 import com.qtekfun.ultimatemaps.map.MapLibreEngine
 import com.qtekfun.ultimatemaps.map.PrefsCameraStateStore
 import com.qtekfun.ultimatemaps.map.TrafficMapLayer
+import com.qtekfun.ultimatemaps.nav.CruiseDetector
 import com.qtekfun.ultimatemaps.nav.NavCamera
 import com.qtekfun.ultimatemaps.nav.NavPoseDriver
 import com.qtekfun.ultimatemaps.nav.NavScreenController
@@ -50,6 +53,8 @@ class CarMap(
 ) : SurfaceCallback, DefaultLifecycleObserver {
     private val files = MapFiles(car.applicationContext)
     private val camera = NavCamera()
+    private val cruise = CruiseDetector()
+    private var geometry: RouteGeometry? = null
     private val store = MemoryCameraStore(PrefsCameraStateStore(car.applicationContext).load())
 
     private var display: VirtualDisplay? = null
@@ -116,6 +121,16 @@ class CarMap(
 
     override fun onDestroy(owner: LifecycleOwner) = release()
 
+    /** Another app is on the car screen: nothing is drawn until ours comes back. */
+    override fun onStop(owner: LifecycleOwner) {
+        frames?.cancel()
+    }
+
+    override fun onStart(owner: LifecycleOwner) {
+        lastNav = null
+        render(screen.ui.value)
+    }
+
     fun onThemeChanged() {
         engine?.setTheme(theme())
     }
@@ -177,6 +192,7 @@ class CarMap(
 
     /** One snapshot of the trip: the line, the arrow and the camera. */
     fun render(ui: NavUi) {
+        if (!owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
         val map = engine ?: return
         val driver = pose ?: return
         val nav = ui.nav
@@ -187,13 +203,19 @@ class CarMap(
         if (nav.routeRevision != revision) {
             val line = screen.navigation.route.value?.geometry.orEmpty()
             map.showRoute(line, fit = false)
-            driver.setRoute(line.takeIf { it.size >= 2 }?.let(::RouteGeometry))
+            geometry = line.takeIf { it.size >= 2 }?.let(::RouteGeometry)
+            driver.setRoute(geometry)
             map.setNavigating(true)
             if (revision == NONE) free = false // a new trip starts at the car
             revision = nav.routeRevision
         }
         if (nav !== lastNav) {
             driver.onFix(nav, SystemClock.elapsedRealtime())
+            cruise.update(
+                SystemClock.elapsedRealtime(), nav.speedMps, nav.nextManeuver?.distanceMeters,
+                geometry?.let { CruiseDetector.headingChange(it, nav.traveledMeters) } ?: Double.MAX_VALUE,
+                steady = nav.status == NavStatus.ON_ROUTE && !nav.estimated && !nav.inTunnel,
+            )
             if (!free) {
                 val target = camera.target(nav, mode3d = ui.view3d, screenHeightPx = height, covered = covered())
                 driver.retarget(target, transition = easePending, current = map.cameraState())
@@ -208,6 +230,8 @@ class CarMap(
         frames?.cancel()
         driver.reset()
         camera.forget()
+        cruise.reset()
+        geometry = null
         if (revision != NONE) {
             free = false
             map.clearRoute()
@@ -227,7 +251,7 @@ class CarMap(
         frames = scope.launch {
             while (driver.needsFrames(SystemClock.elapsedRealtime())) {
                 driver.frame(SystemClock.elapsedRealtime())
-                delay(FRAME_MILLIS)
+                delay(if (cruise.cruising) CRUISE_FRAME_MILLIS else FRAME_MILLIS)
             }
         }
     }
@@ -269,7 +293,9 @@ class CarMap(
     companion object {
         private const val DISPLAY_NAME = "UltimateMaps car"
         private const val IDLE_ZOOM = 14.0
-        private const val FRAME_MILLIS = 33L
+        /** Drawing the map is what a trip in the car costs most: 20 redraws a second, and 10 on a straight fast road. */
+        private const val FRAME_MILLIS = 50L
+        private const val CRUISE_FRAME_MILLIS = 100L
         private const val NONE = -1
         private const val FREE_MILLIS = 20_000L
         private const val FOLLOW_METERS = 10.0

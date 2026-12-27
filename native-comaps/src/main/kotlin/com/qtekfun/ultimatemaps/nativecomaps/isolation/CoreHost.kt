@@ -85,7 +85,10 @@ class CoreHost(private val core: CoreHandle, private val maxParked: Int = 4) {
                 val pts = a.points
                 val points = (0 until pts.size / 2).map { LatLon.ofOrNull(pts[2 * it], pts[2 * it + 1]) ?: return errorReply(CoreProtocol.ERR_BAD_REQUEST, "bad point") }
                 val profile = RoutingProfile.entries.firstOrNull { it.toNative() == a.profile } ?: return errorReply(CoreProtocol.ERR_BAD_REQUEST, "bad profile")
-                val request = RouteRequest(points.first(), points.last(), points.subList(1, points.size - 1), profile, optionsOf(a.avoidFlags), SlowRoad.ofFlat(a.slowRoads))
+                val request = RouteRequest(
+                    points.first(), points.last(), points.subList(1, points.size - 1), profile, optionsOf(a.avoidFlags), SlowRoad.ofFlat(a.slowRoads),
+                    a.bearing.takeIf { it.isFinite() }?.toFloat(),
+                )
                 val outcome: RouteOutcome = core.routingEngine(a.timeoutSec, a.withGuidance).routeDetailed(request)
                 respond(CoreProtocol.encodeOutcome(outcome))
             }

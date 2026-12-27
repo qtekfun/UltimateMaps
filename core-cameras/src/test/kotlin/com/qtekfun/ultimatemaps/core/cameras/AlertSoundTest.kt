@@ -99,6 +99,11 @@ class AlertSoundTest {
             assertEquals(AlertDelivery.NONE, d(m, imminent = true), "a maneuver wins over $m")
             assertEquals(AlertDelivery.NONE, d(m, muted = true, nav = false, imminent = true))
         }
+        fun camera(m: AlertSoundMode, muted: Boolean = false) = AlertDeliveryPolicy.decide(m, muted, true, maneuverImminent = true, chimeOverManeuver = true)
+        assertEquals(AlertDelivery.CHIME, camera(AlertSoundMode.SOUND), "a camera near a turn is not lost")
+        assertEquals(AlertDelivery.CHIME, camera(AlertSoundMode.VOICE))
+        assertEquals(AlertDelivery.NONE, camera(AlertSoundMode.SILENT))
+        assertEquals(AlertDelivery.NONE, camera(AlertSoundMode.SOUND, muted = true))
     }
 
     // ---- dispatch ----
@@ -172,8 +177,11 @@ class AlertSoundTest {
     @Test fun navigationMuteAndAnImminentManeuverSkipTheChime() {
         var imminent = true
         val r = Rig(all, NavSettings(), { imminent })
-        r.voice.onAlert(event(AlertCategory.FIXED_CAMERA))
+        r.voice.onAlert(event(AlertCategory.CLOSURE))
         assertTrue(r.player.played.isEmpty(), "no chime over a maneuver prompt")
+        r.voice.onAlert(event(AlertCategory.FIXED_CAMERA))
+        assertEquals(1, r.player.played.size, "but a camera is announced only once: it is not lost")
+        r.player.played.clear()
         imminent = false
         r.voice.onAlert(event(AlertCategory.FIXED_CAMERA))
         assertEquals(1, r.player.played.size)

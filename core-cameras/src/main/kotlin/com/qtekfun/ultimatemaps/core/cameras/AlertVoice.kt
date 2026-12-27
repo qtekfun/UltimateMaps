@@ -85,7 +85,7 @@ class AlertVoice(
     private val locale: () -> Locale = Locale::getDefault,
 ) {
     /**
-     * Chimes or speaks [e] as its category's mode says, unless the alerts are quick-muted or a maneuver is imminent. The
+     * Chimes or speaks [e] as its category's mode says, unless the alerts are quick-muted; near a maneuver a camera only chimes and the rest say nothing. The
      * navigation voice switch (the guidance Mute button) does NOT silence the alerts: a driver who mutes the spoken
      * directions still wants the warning about a camera, and has the alerts' own mute for that. It does not depend on "important prompts only",
      * which is about maneuvers. Spoken alerts use [VoicePriority.ADVISORY]: they wait behind every driving instruction and
@@ -93,7 +93,7 @@ class AlertVoice(
      */
     fun onAlert(e: AlertEvent) {
         val s = settings.value
-        val delivery = AlertDeliveryPolicy.decide(modeFor(e.target.category), alertsMuted(), navigationVoiceOn = true, maneuverImminent())
+        val delivery = AlertDeliveryPolicy.decide(modeFor(e.target.category), alertsMuted(), navigationVoiceOn = true, maneuverImminent(), chimeOverManeuver = e.target.category.isCamera)
         if (delivery == AlertDelivery.NONE) return
         if (delivery == AlertDelivery.CHIME) {
             player.play(e.target.category.chimeKind, s.volumePercent)

@@ -118,7 +118,8 @@ class NavLauncher(
             state.status = LaunchStatus.FAILED
             return
         }
-        if (screen.begin(plan, req.via, NavTrip(req.profile, req.options, req.slowRoads), simulate)) {
+        // Only the real stops: a point that shaped an alternative would drag every later reroute back to it.
+        if (screen.begin(plan, req.stops, NavTrip(req.profile, req.options, req.slowRoads), simulate)) {
             state.status = LaunchStatus.IDLE
             onStarted()
         } else {
