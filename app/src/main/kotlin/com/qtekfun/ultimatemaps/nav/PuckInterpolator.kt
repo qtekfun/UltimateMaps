@@ -1,5 +1,7 @@
 package com.qtekfun.ultimatemaps.nav
 
+import com.qtekfun.ultimatemaps.core.geo.LatLon
+import com.qtekfun.ultimatemaps.core.geo.distanceTo
 import com.qtekfun.ultimatemaps.core.nav.RouteGeometry
 import kotlin.math.abs
 import kotlin.math.cos
@@ -23,7 +25,9 @@ import kotlin.math.sin
  * - Off the route (or with no route) the same law is applied to latitude and longitude along the fix's course.
  * - The error is corrected gently: the marker may slow down but moves backwards at most [MAX_BACK_MPS] (a stopped car
  *   that was predicted too far ahead slides back instead of jumping), and catches up at most at `3 * speed + 5` m/s.
- *   An error above [SNAP_METERS], a new route revision or a change between the two modes resynchronises at once.
+ *   An error above [SNAP_METERS], a new route or a change between the two modes resynchronises at once, and so does a
+ *   fix more than [GAP_METERS] away after [GAP_MILLIS] without any (the screen was off): running through the way in
+ *   between at several times the real speed would look like the trip played again.
  * - The heading follows the route heading a few metres ahead of D (or the fix course) over [HEADING_TAU_MILLIS] by the
  *   shortest angle;
  *   below [NavCameraPlanner.STOPPED_MPS] it is kept, as a stopped receiver reports a random course.
@@ -45,6 +49,7 @@ class PuckInterpolator {
 
     private var route: RouteGeometry? = null
     private var routeMode = false
+    private var routeChanged = false
     private var revision = Int.MIN_VALUE
     private val tmp = DoubleArray(2)
 
@@ -57,11 +62,12 @@ class PuckInterpolator {
     private var lastT = 0L
     private var dAlong = 0.0
 
-    /** The route the `along` values of the fixes refer to; call it before the fix that comes with a new route. */
     /** The speed of the last fix, m/s. */
     val speedMps: Double get() = speed
 
+    /** The route the `along` values of the fixes refer to; call it before the fix that comes with a new route. */
     fun setRoute(geometry: RouteGeometry?) {
+        if (geometry !== route) routeChanged = true // the metres walked so far mean nothing on another line
         route = geometry
     }
 
@@ -75,7 +81,9 @@ class PuckInterpolator {
      */
     fun onFix(t: Long, lat: Double, lon: Double, along: Double, speedMps: Double, bearingDegrees: Double, revision: Int, onRoute: Boolean) {
         val useRoute = onRoute && route != null
-        val snap = !hasPose || revision != this.revision || useRoute != routeMode
+        val away = if (!hasPose || t - fixT < GAP_MILLIS) 0.0 else LatLon(this.lat, this.lon).distanceTo(LatLon(lat, lon))
+        val snap = !hasPose || routeChanged || revision != this.revision || useRoute != routeMode || away > GAP_METERS
+        routeChanged = false
         fixT = t
         fixLat = lat
         fixLon = lon
@@ -182,6 +190,10 @@ class PuckInterpolator {
 
         /** Error beyond which the marker is placed on the prediction at once (a reroute, a tunnel exit). */
         const val SNAP_METERS = 150.0
+
+        /** After this long without a fix the marker does not run to a place further than [GAP_METERS]: it appears there. */
+        const val GAP_MILLIS = 5_000L
+        const val GAP_METERS = 25.0
 
         /** A frame that comes after a stall counts for at most this long, so the maths cannot overshoot. */
         const val MAX_STEP_MILLIS = 250L

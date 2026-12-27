@@ -236,4 +236,24 @@ class PuckInterpolatorTest {
         p.fix(east, 5_000, 700.0, 10.0)
         assertEquals(0.0, p.at().distanceTo(east.pointAt(700.0)), 0.01)
     }
+
+    @Test fun `after the screen was off the marker appears where one is instead of running there`() {
+        val p = PuckInterpolator().apply { setRoute(east) }
+        p.fix(east, 0, 0.0, 1.4)
+        p.run(0, 1_000)
+        p.fix(east, 80_000, 110.0, 1.4) // a minute and a half in the pocket
+        p.advance(80_016)
+        assertEquals(0.0, p.at().distanceTo(east.pointAt(110.0)), 1.0)
+    }
+
+    @Test fun `another route places the marker on it at once even with the same number`() {
+        val p = PuckInterpolator().apply { setRoute(east) }
+        p.fix(east, 0, 100.0, 1.4)
+        p.run(0, 1_000)
+        val north = route(pt(101.0, 0.0), pt(101.0, 900.0))
+        p.setRoute(north)
+        p.fix(north, 1_000, 0.0, 1.4)
+        p.advance(1_016)
+        assertEquals(0.0, p.at().distanceTo(north.pointAt(0.0)), 0.5)
+    }
 }

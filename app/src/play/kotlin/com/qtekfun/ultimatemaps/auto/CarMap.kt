@@ -24,6 +24,7 @@ import com.qtekfun.ultimatemaps.core.map.VehicleHeading
 import com.qtekfun.ultimatemaps.core.nav.NavState
 import com.qtekfun.ultimatemaps.core.nav.NavStatus
 import com.qtekfun.ultimatemaps.core.nav.RouteGeometry
+import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import com.qtekfun.ultimatemaps.location.AndroidHeadingSource
 import com.qtekfun.ultimatemaps.map.MapFiles
 import com.qtekfun.ultimatemaps.map.MapLibreEngine
@@ -87,6 +88,7 @@ class CarMap(
     private var place: LatLon? = null
     private var lastNav: NavState? = null
     private var revision = NONE
+    private var planShown: RoutePlan? = null
     private var easePending = true
 
     override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
@@ -251,8 +253,10 @@ class CarMap(
             if (revision != NONE || lastNav != null || !ui.active) leaveTrip(map, driver)
             return
         }
-        if (nav.routeRevision != revision) {
-            val line = screen.navigation.route.value?.geometry.orEmpty()
+        val plan = nav.route ?: screen.navigation.route.value
+        if (nav.routeRevision != revision || plan !== planShown) {
+            planShown = plan
+            val line = plan?.geometry.orEmpty()
             map.showRoute(line, fit = false)
             geometry = line.takeIf { it.size >= 2 }?.let(::RouteGeometry)
             driver.setRoute(geometry)

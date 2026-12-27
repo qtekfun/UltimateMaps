@@ -171,6 +171,7 @@ fun NavigationSection(env: NavigationSettingsEnv) {
                 tag = "nav_live_update_switch",
                 onChange = { on -> env.store.update { it.copy(liveUpdateChip = on) } },
             )
+            if (s.liveUpdateChip) com.qtekfun.ultimatemaps.nav.LiveUpdateBlockedRow()
         }
     }
     Spacer(Modifier.height(10.dp))

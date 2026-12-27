@@ -12,4 +12,9 @@
     <string name="driving_focus_hide_bar_body">Le icone di notifica delle altre app restano nascoste nella schermata di navigazione. Scorri verso il basso dal bordo superiore per vedere la barra per un momento. Disattivato per impostazione predefinita.</string>
     <string name="driving_focus_open_dnd">Apri le impostazioni Non disturbare</string>
     <string name="driving_focus_dnd_note">Android non permette a un\'app di bloccare i pop-up delle altre app. Per evitarli mentre guidi, imposta una modalità Non disturbare che consenta le chiamate (Impostazioni, Non disturbare, Persone, Chiamate: Tutti) e attivala quando guidi.</string>
+    <string name="live_update_ask_title">Mostrare la prossima svolta in alto sullo schermo?</string>
+    <string name="live_update_ask_body">Il telefono lo tiene disattivato per ogni app finché non lo consenti. Una volta attivo, la freccia e la distanza della prossima svolta restano visibili mentre usi altre app.</string>
+    <string name="live_update_ask_yes">Attiva</string>
+    <string name="live_update_ask_no">Non ora</string>
+    <string name="live_update_blocked">Il telefono lo tiene disattivato per questa app.</string>
 </resources>

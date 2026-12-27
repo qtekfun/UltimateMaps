@@ -1,0 +1,5 @@
+New:
+- The arrow of the next turn, next to the distance, in the capsule at the top of the screen (Android 16 or later).
+- If your phone keeps that capsule off, the app offers to open the right setting when a trip starts.
+- On foot between buildings, the app no longer believes that you left the route.
+- After a new route, the arrow no longer goes back to the start.

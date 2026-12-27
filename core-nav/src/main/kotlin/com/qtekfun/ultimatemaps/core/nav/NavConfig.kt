@@ -1,5 +1,7 @@
 package com.qtekfun.ultimatemaps.core.nav
 
+import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
+
 /**
  * A distance threshold that scales with speed: `clamp(speed * seconds, minMeters, maxMeters)`.
  * Walking falls back to [minMeters]; a motorway to roughly `speed * seconds`.
@@ -47,6 +49,12 @@ data class NavConfig(
     val divergeBand: Double = 0.8,
     val divergeFixes: Int = 2,
     val onRouteBand: Double = 0.7,
+    /**
+     * Advancing along the route at least half as fast as one moves, over this many seconds, is being on it with a GPS that is
+     * off to one side: the threshold is then multiplied by [parallelFactor]. 0 switches it off.
+     */
+    val parallelSeconds: Int = 0,
+    val parallelFactor: Double = 2.0,
     val wrongWayDegrees: Double = 135.0,
     val wrongWayMinSpeedMps: Double = 3.0,
     // Fix filtering
@@ -90,4 +98,18 @@ data class NavConfig(
     /** Parked this long within [stillArrivalMeters] of the destination (a car park, the next street): the trip is over. */
     val stillArrivalMillis: Long = 5 * 60_000L,
     val stillArrivalMeters: Double = 300.0,
-)
+) {
+    /**
+     * The rules for how one travels. On foot the GPS is off by tens of metres between buildings, to the same side for half a
+     * minute and without saying so; three fixes are not a wrong turn as they are in a car, and waiting costs a walker little.
+     */
+    fun forProfile(profile: RoutingProfile): NavConfig = if (profile != RoutingProfile.FOOT) this else copy(
+        offRouteMinMeters = 40.0,
+        accuracyFactor = 2.5,
+        offRouteFixes = 10,
+        offRouteMinMillis = 12_000L,
+        offRouteMaxMillis = 20_000L,
+        farFixes = 8,
+        parallelSeconds = 30,
+    )
+}

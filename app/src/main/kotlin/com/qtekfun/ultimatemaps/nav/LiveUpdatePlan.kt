@@ -3,6 +3,7 @@ package com.qtekfun.ultimatemaps.nav
 import com.qtekfun.ultimatemaps.core.nav.NavProblem
 import com.qtekfun.ultimatemaps.core.nav.NavState
 import com.qtekfun.ultimatemaps.core.nav.NavStatus
+import com.qtekfun.ultimatemaps.core.routing.TurnType
 import com.qtekfun.ultimatemaps.core.voice.DistanceUnits
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -12,9 +13,10 @@ data class ChipWords(val reroute: String, val noSignal: String)
 
 /**
  * What the promoted ("Live Update") notification shows: the text of the status-bar chip and the trip progress.
- * Never contains a position, only a distance or a short word.
+ * Never contains a position, only a distance or a short word. [turn] is the maneuver whose arrow goes next to the text; null
+ * (recalculating, no signal, public transport) keeps the icon of the app.
  */
-data class LiveUpdatePlan(val chipText: String, val progressPercent: Int)
+data class LiveUpdatePlan(val chipText: String, val progressPercent: Int, val turn: TurnType? = null)
 
 /** Pure decisions for the Android 16+ status-bar chip, unit-tested without Android. */
 object LiveUpdatePolicy {
@@ -44,7 +46,8 @@ object LiveUpdatePolicy {
         }
         val total = state.traveledMeters + state.remainingMeters
         val percent = if (total > 0.0) (state.traveledMeters / total * 100.0).roundToInt().coerceIn(0, 100) else 0
-        return LiveUpdatePlan(text.ifBlank { words.noSignal }, percent)
+        val turn = state.nextManeuver?.maneuver?.type.takeIf { problem == null && state.status == NavStatus.ON_ROUTE }
+        return LiveUpdatePlan(text.ifBlank { words.noSignal }, percent, turn)
     }
 
     /**

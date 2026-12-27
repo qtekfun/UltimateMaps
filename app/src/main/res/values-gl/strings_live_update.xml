@@ -12,4 +12,9 @@
     <string name="driving_focus_hide_bar_body">As iconas de notificación doutras aplicacións quedan fóra da vista na pantalla de navegación. Desliza cara abaixo desde o bordo superior para ver a barra un momento. Desactivado por defecto.</string>
     <string name="driving_focus_open_dnd">Abrir a configuración de Non molestar</string>
     <string name="driving_focus_dnd_note">Android non permite que unha aplicación bloquee as xanelas emerxentes doutras. Para evitalas mentres conduces, configura un modo Non molestar que permita chamadas (Configuración, Non molestar, Persoas, Chamadas: Todos) e actívao cando conduzas.</string>
+    <string name="live_update_ask_title">Mostrar o próximo xiro arriba na pantalla?</string>
+    <string name="live_update_ask_body">O móbil teno apagado para cada app ata que o permites. Ao activalo, a frecha e a distancia do próximo xiro seguen á vista mentres usas outras apps.</string>
+    <string name="live_update_ask_yes">Activar</string>
+    <string name="live_update_ask_no">Agora non</string>
+    <string name="live_update_blocked">O móbil teno apagado para esta app.</string>
 </resources>

@@ -3,6 +3,7 @@ package com.qtekfun.ultimatemaps.core.nav
 import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.routing.Lane
 import com.qtekfun.ultimatemaps.core.routing.Maneuver
+import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 
 /** Where the follower thinks the user is relative to the route. */
 enum class NavStatus {
@@ -64,6 +65,11 @@ data class NavState(
     /** Where the vehicle really is while off the route ([position] stays on the line); null on it. */
     val offRoutePosition: LatLon? = null,
     val offRouteBearing: Float? = null,
+    /**
+     * The route that [traveledMeters] and [position] belong to. Whoever draws both must take it from here: read from anywhere
+     * else it may still be the route before a reroute, and the arrow lands at the start of that one.
+     */
+    val route: RoutePlan? = null,
 )
 
 /** Things that happen on the way besides voice prompts. Each is emitted once. */

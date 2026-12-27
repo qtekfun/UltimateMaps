@@ -292,6 +292,9 @@ object SettingsSchema {
      * Everything here is private, device-specific, or must be accepted again by the owner.
      */
     val excluded: Map<String, String> = mapOf(
+        "${com.qtekfun.ultimatemaps.nav.SharedNavUiPrefs.PREFS}/${com.qtekfun.ultimatemaps.nav.LiveUpdateAsk.KEY_ASKS}" to
+            "how often this phone was asked about its own system setting for the status bar chip; another phone has another setting",
+        "${com.qtekfun.ultimatemaps.nav.SharedNavUiPrefs.PREFS}/${com.qtekfun.ultimatemaps.nav.LiveUpdateAsk.KEY_DECLINED}" to "the answer about this phone's system setting (see above)",
         "${PrefsCameraSettingsStore.PREFS}/${PrefsCameraSettingsStore.KEY_MUTED}" to
             "transient quick mute of the navigation screen: restoring it on a new phone would leave the alerts silent with no obvious reason",
         "${PrefsCameraSettingsStore.PREFS}/${PrefsCameraSettingsStore.KEY_VOICE_LEGACY}" to

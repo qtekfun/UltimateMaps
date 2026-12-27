@@ -6,6 +6,7 @@ import com.qtekfun.ultimatemaps.core.nav.NavTrip
 import com.qtekfun.ultimatemaps.core.nav.RouteProvider
 import com.qtekfun.ultimatemaps.core.routing.RoutePlan
 import com.qtekfun.ultimatemaps.core.routing.RouteRequest
+import com.qtekfun.ultimatemaps.core.routing.RoutingProfile
 import com.qtekfun.ultimatemaps.search.CoMapsSearchBackend
 import com.qtekfun.ultimatemaps.search.DirectoryInstalledRegions
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,7 +33,9 @@ class CoreRouteProvider(
             runInterruptible(io) {
                 val maps = regions.coreMaps() ?: return@runInterruptible null
                 val engine = CoMapsSearchBackend.prepareCore(app, maps).routingEngine(timeoutSec, withGuidance = true)
-                engine.routeDetailed(RouteRequest(from, destination, via, trip.profile, trip.options, trip.slowRoads, bearingDegrees)).plan
+                // A walker turns round at no cost, and the GPS heading at that speed is mostly noise.
+                val heading = bearingDegrees.takeIf { trip.profile != RoutingProfile.FOOT }
+                engine.routeDetailed(RouteRequest(from, destination, via, trip.profile, trip.options, trip.slowRoads, heading)).plan
             }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e

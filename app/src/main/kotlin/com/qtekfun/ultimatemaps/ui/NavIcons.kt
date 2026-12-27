@@ -1,9 +1,13 @@
 package com.qtekfun.ultimatemaps.ui
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
@@ -113,6 +117,30 @@ object NavIcons {
     @Synchronized
     fun lane(direction: LaneDirection): ImageVector = laneCache.getOrPut(direction) { build("lane_${direction.name.lowercase()}", laneSpec(direction)) }
 
+    private val bitmapCache = HashMap<TurnType, Bitmap>()
+
+    /** The same glyph as [turn], white on transparent, for the places that only take an image (the notification's small icon). */
+    @Synchronized
+    fun turnBitmap(type: TurnType): Bitmap = bitmapCache.getOrPut(type) {
+        val spec = turnSpec(type)
+        val bitmap = Bitmap.createBitmap(BITMAP_PX, BITMAP_PX, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.scale(BITMAP_PX / GRID, BITMAP_PX / GRID)
+        canvas.scale(BITMAP_INSET, BITMAP_INSET, GRID / 2, GRID / 2) // some strokes reach the edge of the grid
+        if (spec.mirror) canvas.scale(-1f, 1f, GRID / 2, 0f)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            strokeWidth = STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        for (piece in spec.pieces) {
+            paint.style = if (piece.filled) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
+            canvas.drawPath(PathParser().parsePathString(piece.d).toPath().asAndroidPath(), paint)
+        }
+        bitmap
+    }
+
     private fun build(name: String, spec: Spec): ImageVector {
         val b = ImageVector.Builder(name, 48.dp, 48.dp, 48f, 48f)
         if (spec.mirror) b.addGroup(scaleX = -1f, pivotX = 24f)
@@ -132,4 +160,7 @@ object NavIcons {
     }
 
     private const val STROKE = 4.5f
+    private const val GRID = 48f
+    private const val BITMAP_PX = 96
+    private const val BITMAP_INSET = 0.95f
 }

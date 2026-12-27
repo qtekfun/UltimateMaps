@@ -6,11 +6,13 @@ import android.graphics.drawable.Icon
 import android.os.Bundle
 import androidx.annotation.DrawableRes
 import androidx.annotation.RequiresApi
+import com.qtekfun.ultimatemaps.ui.NavIcons
 
 /**
  * Turns an already built navigation notification into a promoted ongoing one (Android 16 "Live Update"): the
  * platform builder is recovered from it and given a request for promotion, the short critical text of the status
- * bar chip, and a [Notification.ProgressStyle] with the trip progress. Uses only the platform API.
+ * bar chip, the arrow of the next maneuver as its icon, and a [Notification.ProgressStyle] with the trip progress.
+ * Uses only the platform API.
  *
  * The request goes in as the extra [Notification.EXTRA_REQUEST_PROMOTED_ONGOING] (the documented form) rather
  * than `Builder.setRequestPromotedOngoing`, which the reference lists as added in 36.1 and would crash on 36.0.
@@ -32,6 +34,7 @@ object LiveUpdateNotification {
             .addExtras(Bundle().apply { putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true) })
             .setShortCriticalText(plan.chipText)
             .setStyle(style)
+            .apply { plan.turn?.let { setSmallIcon(Icon.createWithBitmap(NavIcons.turnBitmap(it))) } }
             .build()
     }
 }
