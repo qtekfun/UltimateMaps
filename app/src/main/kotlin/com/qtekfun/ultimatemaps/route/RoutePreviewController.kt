@@ -7,6 +7,7 @@ import com.qtekfun.ultimatemaps.core.geo.LatLon
 import com.qtekfun.ultimatemaps.core.geo.distanceTo
 import com.qtekfun.ultimatemaps.core.routing.BikeCycleways
 import com.qtekfun.ultimatemaps.core.routing.Detours
+import com.qtekfun.ultimatemaps.core.routing.RouteSpeeds
 import com.qtekfun.ultimatemaps.core.routing.RouteOptions
 import com.qtekfun.ultimatemaps.core.routing.ElevationProfile
 import com.qtekfun.ultimatemaps.core.traffic.NoTrafficProvider
@@ -81,6 +82,8 @@ data class RouteAlternative(
     val altitudes: List<Double> = emptyList(),
     /** What live traffic does to this route's time (optional TomTom feed); null while unknown or when the feature is off. */
     val traffic: TrafficEstimate? = null,
+    /** See `RoutePlan.pointSeconds`. */
+    val pointSeconds: List<Double> = emptyList(),
 ) {
     /** The time to show and to compare: the router's, corrected by the traffic when there is any. */
     val effectiveSeconds: Double get() = traffic?.adjustedSeconds ?: durationSeconds
@@ -297,7 +300,10 @@ class RoutePreviewController(
                     val plan = (native as? Native.Done)?.outcome?.plan ?: continue
                     if (plan.geometry.size < 2) continue
                     if (plan.geometry == main.geometry || found.any { it.geometry == plan.geometry }) continue
-                    found += RouteAlternative(kind, options, plan.geometry, plan.distanceMeters, plan.durationSeconds, altitudes = plan.altitudes)
+                    found += RouteAlternative(
+                        kind, options, plan.geometry, plan.distanceMeters, plan.durationSeconds,
+                        altitudes = plan.altitudes, pointSeconds = plan.pointSeconds,
+                    )
                     state.alternatives = found.toList()
                     redrawAlternatives()
                 }
@@ -324,6 +330,7 @@ class RoutePreviewController(
                         found += RouteAlternative(
                             if (side == Detours.Side.LEFT) AlternativeKind.VIA_LEFT else AlternativeKind.VIA_RIGHT,
                             base.options, plan.geometry, plan.distanceMeters, plan.durationSeconds, listOf(via), plan.altitudes,
+                            pointSeconds = plan.pointSeconds,
                         )
                         state.alternatives = found.toList()
                         redrawAlternatives()
@@ -332,7 +339,7 @@ class RoutePreviewController(
                 if (base.profile == RoutingProfile.CAR && traffic.enabled && found.isNotEmpty()) {
                     for (i in found.indices) {
                         val a = found[i]
-                        found[i] = a.copy(traffic = estimateTraffic(a.geometry, a.durationSeconds))
+                        found[i] = a.copy(traffic = estimateTraffic(a.geometry, a.durationSeconds, a.pointSeconds))
                         state.alternatives = found.toList()
                     }
                     state.selectedAlternative?.let { select(it) } // its time now includes the traffic
@@ -377,8 +384,8 @@ class RoutePreviewController(
     }
 
     /** Asks the traffic feed for [geometry]'s time; null when it says nothing (the reason goes to [RouteState.trafficProblem]). */
-    private suspend fun estimateTraffic(geometry: List<LatLon>, seconds: Double): TrafficEstimate? = try {
-        when (val outcome = withContext(io) { traffic.estimate(geometry, seconds) }) {
+    private suspend fun estimateTraffic(geometry: List<LatLon>, seconds: Double, pointSeconds: List<Double>): TrafficEstimate? = try {
+        when (val outcome = withContext(io) { traffic.estimate(geometry, seconds, RouteSpeeds.of(geometry, pointSeconds)?.let { it::at }) }) {
             is TrafficOutcome.Ready -> outcome.estimate.also { state.trafficProblem = null }
             is TrafficOutcome.Unavailable -> {
                 state.trafficProblem = outcome.reason.takeIf { it == TrafficOutcome.Reason.BAD_KEY || it == TrafficOutcome.Reason.RATE_LIMITED }
@@ -396,7 +403,7 @@ class RoutePreviewController(
     private fun launchTraffic(plan: RoutePlan) {
         if (state.profile != RoutingProfile.CAR || !traffic.enabled) return
         trafficJob = scope.launch {
-            val estimate = estimateTraffic(plan.geometry, plan.durationSeconds) ?: return@launch
+            val estimate = estimateTraffic(plan.geometry, plan.durationSeconds, plan.pointSeconds) ?: return@launch
             mainTraffic = estimate
             state.baseDurationSeconds = estimate.adjustedSeconds
             if (state.selectedAlternative == null) state.durationSeconds = estimate.adjustedSeconds

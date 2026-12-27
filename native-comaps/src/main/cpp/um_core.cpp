@@ -207,6 +207,18 @@ void FillAltitudes(routing::Route const & route, RouteOut & out)
   }
 }
 
+// Fills out.pointSeconds: there is one more point than segments, and segment i ends at point i + 1.
+void FillPointSeconds(routing::Route const & route, RouteOut & out)
+{
+  auto const & segs = route.GetRouteSegments();
+  if (segs.empty() || segs.size() + 1 != route.GetPoly().GetSize())
+    return;
+  out.pointSeconds.reserve(segs.size() + 1);
+  out.pointSeconds.push_back(0.0);
+  for (auto const & s : segs)
+    out.pointSeconds.push_back(std::max(out.pointSeconds.back(), s.GetTimeFromBeginningSec()));
+}
+
 // Fills out.guidance / out.guidanceNames from route.GetRouteSegments(). The geometry indices are those of
 // route.GetPoly(): there is one more point than segments and the maneuver of segment i falls on point i+1 (TurnItem::m_index).
 void FillGuidance(routing::Route const & route, RouteOut & out)
@@ -684,6 +696,7 @@ RouteOut Core::Route(Profile profile, std::vector<double> const & pts, int32_t a
         out.latLon.push_back(ll.m_lon);
       }
       FillAltitudes(route, out);
+      FillPointSeconds(route, out);
       out.distanceMeters = route.GetTotalDistanceMeters();
       out.durationSeconds = route.GetTotalTimeSec();
       if (withGuidance)
@@ -729,6 +742,7 @@ RouteOut Core::Route(Profile profile, std::vector<double> const & pts, int32_t a
   {
     out.latLon.clear();
     out.altitudes.clear();
+    out.pointSeconds.clear();
     out.guidance.clear();
     out.guidanceNames.clear();
   }

@@ -145,6 +145,20 @@ class CoMapsCoreTest {
         assertTrue(withAlt.altitudes[1].isNaN())
     }
 
+    @Test fun `the time trailer is read with and without heights`() {
+        val a = RouteWire.ALTITUDE_MARKER
+        val t = RouteWire.TIME_MARKER
+        val both = decodeRoute(doubleArrayOf(0.0, 1000.0, 60.0, 40.0, -3.0, 40.001, -3.0, 650.0, 651.0, 2.0, a, 0.0, 60.0, 2.0, t)).plan!!
+        assertEquals(listOf(650.0, 651.0), both.altitudes)
+        assertEquals(listOf(0.0, 60.0), both.pointSeconds)
+        assertEquals(2, both.geometry.size)
+        val only = decodeRoute(doubleArrayOf(0.0, 1000.0, 60.0, 40.0, -3.0, 40.001, -3.0, 0.0, 60.0, 2.0, t)).plan!!
+        assertTrue(only.altitudes.isEmpty())
+        assertEquals(listOf(0.0, 60.0), only.pointSeconds)
+        // One time for two points: none rather than misplaced ones.
+        assertTrue(decodeRoute(doubleArrayOf(0.0, 1.0, 1.0, 40.0, -3.0, 40.001, -3.0, 5.0, 1.0, t)).plan!!.pointSeconds.isEmpty())
+    }
+
     @Test fun `a trailer that does not match the geometry drops the heights and a lying one is rejected`() {
         val m = RouteWire.ALTITUDE_MARKER
         // One height for two points: no profile rather than a misaligned one.

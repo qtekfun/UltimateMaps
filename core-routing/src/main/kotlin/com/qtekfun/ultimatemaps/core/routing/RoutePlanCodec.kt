@@ -17,9 +17,10 @@ object RoutePlanCodec {
     /**
      * 2 adds the tunnel ranges after the stops; 3 adds the altitudes (whole metres in a short, unknown = min value).
      * 4 adds, after the altitudes, the motorway exit fields of the maneuvers (exit ref, toward ref, toward name), only
-     * for the maneuvers that have some. Versions 1 to 3 (older saved states) are still read, without what they lack.
+     * for the maneuvers that have some. 5 adds the seconds from the start to every point (floats).
+     * Versions 1 to 4 (older saved states) are still read, without what they lack.
      */
-    const val VERSION = 4
+    const val VERSION = 5
     private const val UNKNOWN_ALTITUDE = Short.MIN_VALUE.toInt()
     const val MAX_POINTS = 4_000_000
     private const val MAX_ITEMS = 1_000_000
@@ -72,6 +73,8 @@ object RoutePlanCodec {
             writeText(out, m.towardRef)
             writeText(out, m.towardName)
         }
+        out.writeInt(plan.pointSeconds.size)
+        for (s in plan.pointSeconds) out.writeFloat(s.toFloat())
     }
 
     @Throws(IOException::class)
@@ -125,7 +128,13 @@ object RoutePlanCodec {
                 maneuvers[i] = maneuvers[i].copy(exitRef = readText(input), towardRef = readText(input), towardName = readText(input))
             }
         }
-        return RoutePlan(geometry, distance, duration, RouteGuidance(maneuvers, limits, stops, tunnels), altitudes)
+        val seconds = ArrayList<Double>()
+        if (version >= 5) {
+            val n = bounded(input.readInt(), MAX_POINTS)
+            if (n != 0 && n != geometry.size) throw IOException("time count $n does not match the geometry")
+            repeat(n) { seconds += input.readFloat().toDouble() }
+        }
+        return RoutePlan(geometry, distance, duration, RouteGuidance(maneuvers, limits, stops, tunnels), altitudes, seconds)
     }
 
     private fun bounded(n: Int, max: Int): Int {

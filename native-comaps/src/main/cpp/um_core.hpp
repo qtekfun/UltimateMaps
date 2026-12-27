@@ -59,6 +59,10 @@ struct RouteOut
   // route has none at all. Independent of `guidance`: it rides on the plain route array (see RouteFlat in um_jni.cpp).
   std::vector<double> altitudes;
 
+  // Seconds from the start to every point of `latLon` (same count and order, never decreasing), as the router counts them:
+  // the speed of each road plus turns and lights. It tells where along the route the time goes. Empty when unknown.
+  std::vector<double> pointSeconds;
+
   // Guidance (only if requested): empty = not requested. Format in docs/phase2/maneuvers.md and in `GuidanceWire` (Kotlin):
   //   [version, nManeuvers, nLimits,
   //    per maneuver: geometryIndex, turn(WireTurn), roundaboutExit(-1 = no), nameIndex(-1 = no), nLanes,

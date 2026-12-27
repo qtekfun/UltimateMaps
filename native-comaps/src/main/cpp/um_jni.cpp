@@ -146,6 +146,7 @@ jdoubleArray ToJDoubles(JNIEnv * env, std::vector<double> const & v)
 }
 
 constexpr double kAltitudeMarker = -7777777.0;  // same value as RouteWire.ALTITUDE_MARKER in Kotlin
+constexpr double kTimeMarker = -8888888.0;      // same value as RouteWire.TIME_MARKER in Kotlin
 
 std::vector<double> RouteFlat(um::RouteOut const & r)
 {
@@ -163,6 +164,13 @@ std::vector<double> RouteFlat(um::RouteOut const & r)
     flat.push_back(static_cast<double>(r.altitudes.size()));
     flat.push_back(kAltitudeMarker);
   }
+  // Second optional trailer, after the heights: n seconds from the start (one per point), n, then its own marker.
+  if (!r.pointSeconds.empty())
+  {
+    flat.insert(flat.end(), r.pointSeconds.begin(), r.pointSeconds.end());
+    flat.push_back(static_cast<double>(r.pointSeconds.size()));
+    flat.push_back(kTimeMarker);
+  }
   return flat;
 }
 
@@ -177,7 +185,7 @@ std::vector<double> ReadDoubles(JNIEnv * env, jdoubleArray a)
 
 extern "C"
 {
-// Returns [code, distanceM, durationS, lat0, lon0, lat1, lon1, ..., (alt0..altN-1, N, marker)?].
+// Returns [code, distanceM, durationS, lat0, lon0, lat1, lon1, ..., (alt0..altN-1, N, marker)?, (sec0..secN-1, N, marker)?].
 JNIEXPORT jdoubleArray JNICALL Java_com_qtekfun_ultimatemaps_nativecomaps_NativeCore_nativeRoute(
     JNIEnv * env, jobject, jint profile, jdoubleArray points, jint avoidFlags, jint timeoutSec)
 {
