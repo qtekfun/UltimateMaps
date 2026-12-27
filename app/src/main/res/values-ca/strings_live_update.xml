@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Activa</string>
     <string name="live_update_ask_no">Ara no</string>
     <string name="live_update_blocked">El mòbil ho té apagat per a aquesta app.</string>
+    <string name="record_trips_title">Enregistra trajectes per trobar errors</string>
+    <string name="record_trips_body">Desa en aquest telèfon els tres últims trajectes, amb totes les posicions, perquè els puguis passar a un fitxer i avisar d\'una ruta incorrecta. No s\'envia res. En desactivar-ho s\'esborren.</string>
+    <string name="record_trips_save">Desa els trajectes en un fitxer</string>
+    <string name="record_trips_none">Encara no hi ha cap trajecte enregistrat.</string>
 </resources>

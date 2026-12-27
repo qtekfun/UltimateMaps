@@ -20,6 +20,10 @@ internal class NativeCore : NativeBridge {
     /** `Object[3]`: `{ DoubleArray ruta, DoubleArray guiado, Array<String> nombres }` (ver [RawGuidedRoute]). */
     external fun nativeRouteGuidance(profile: Int, points: DoubleArray, avoidFlags: Int, timeoutSec: Int, slowRoads: DoubleArray, bearing: Double): Array<Any?>
 
+    external fun nativeStreets(lat: Double, lon: Double, radiusMeters: Double): DoubleArray
+
+    override fun streets(lat: Double, lon: Double, radiusMeters: Double): DoubleArray = nativeStreets(lat, lon, radiusMeters)
+
     override fun init(apk: String, writableDir: String, tmpDir: String, locale: String): String =
         nativeInit(apk, writableDir, tmpDir, locale)
 
@@ -74,6 +78,9 @@ internal interface NativeBridge {
 
     /** See [NativeCore.installCrashNote]; nothing to do for a fake. */
     fun installCrashNote(path: String) = Unit
+
+    /** The ways for walkers around a point: per way its number of points, then lat, lon of each. A fake has none. */
+    fun streets(lat: Double, lon: Double, radiusMeters: Double): DoubleArray = DoubleArray(0)
 
     /** 5 strings per result: name, address, category, lat, lon. */
     fun search(

@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Activer</string>
     <string name="live_update_ask_no">Pas maintenant</string>
     <string name="live_update_blocked">Votre téléphone le désactive pour cette appli.</string>
+    <string name="record_trips_title">Enregistrer les trajets pour trouver les erreurs</string>
+    <string name="record_trips_body">Conserve sur ce téléphone vos trois derniers trajets, avec toutes les positions, pour pouvoir les enregistrer dans un fichier et signaler un mauvais itinéraire. Rien n\'est envoyé. Les désactiver les supprime.</string>
+    <string name="record_trips_save">Enregistrer les trajets dans un fichier</string>
+    <string name="record_trips_none">Aucun trajet enregistré pour l\'instant.</string>
 </resources>

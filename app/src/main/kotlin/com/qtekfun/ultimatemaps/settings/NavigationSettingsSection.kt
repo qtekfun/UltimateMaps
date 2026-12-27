@@ -43,6 +43,10 @@ class NavigationSettingsEnv(
     val voiceEngines: () -> List<Pair<String, String>> = { emptyList() },
     /** Opens the phone's own text-to-speech settings (where the default engine and its voices are chosen and installed). */
     val openTtsSettings: () -> Unit = {},
+    /** Saves the recorded trips to a file the user chooses. */
+    val saveTrips: () -> Unit = {},
+    /** Deletes the recorded trips. */
+    val clearTrips: () -> Unit = {},
 )
 
 /**
@@ -256,6 +260,23 @@ fun NavigationSection(env: NavigationSettingsEnv) {
             )
             Spacer(Modifier.height(4.dp))
             BasicText(stringResource(R.string.transit_rt_source), style = Mapas.typography.caption.copy(color = Mapas.colors.secondaryLabel), modifier = Modifier.testTag("nav_transit_rt_source"))
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    Card("nav_record_trips_card") {
+        SwitchRow(
+            title = stringResource(R.string.record_trips_title),
+            body = stringResource(R.string.record_trips_body),
+            checked = s.recordTrips,
+            tag = "nav_record_trips_switch",
+            onChange = { on ->
+                env.store.update { it.copy(recordTrips = on) }
+                if (!on) env.clearTrips()
+            },
+        )
+        if (s.recordTrips) {
+            Spacer(Modifier.height(8.dp))
+            TextButton(stringResource(R.string.record_trips_save), "nav_record_trips_save", onClick = env.saveTrips)
         }
     }
     env.transitTrip?.let { TransitPlanningCards(it) }

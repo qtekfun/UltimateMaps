@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Activar</string>
     <string name="live_update_ask_no">Agora non</string>
     <string name="live_update_blocked">O móbil teno apagado para esta app.</string>
+    <string name="record_trips_title">Gravar traxectos para buscar fallos</string>
+    <string name="record_trips_body">Garda neste teléfono os teus tres últimos traxectos, con todas as posicións, para que poidas pasalos a un ficheiro e avisar dunha ruta mal feita. Non se envía nada. Ao apagalo bórranse.</string>
+    <string name="record_trips_save">Gardar os traxectos nun ficheiro</string>
+    <string name="record_trips_none">Aínda non hai ningún traxecto gravado.</string>
 </resources>

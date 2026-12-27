@@ -28,6 +28,7 @@ class RouteTracker(
     tunnelSpans: TunnelSpanSource? = null,
     /** Optional stop/go detection (IMU) used only while there is no signal inside a known tunnel. */
     private val stopGo: StopGoSignal = StopGoSignal.NONE,
+    walker: StreetFilter? = null,
     private val onAnnouncement: ((Announcement) -> Unit)? = null,
 ) {
     /** The plan as followed: unusable points removed (see [sanitized]). */
@@ -66,8 +67,12 @@ class RouteTracker(
         private set
 
     /** Last usable raw fix, for starting a reroute; null before the first one. */
-    val lastFixBearing: Float? get() = if (rawBearing.isNaN()) null else rawBearing
-    fun lastFixPoint(): LatLon? = if (hasRaw) LatLon(rawLat, rawLon) else null
+    val lastFixBearing: Float? get() = where?.bearingDegrees?.toFloat() ?: if (rawBearing.isNaN()) null else rawBearing
+    fun lastFixPoint(): LatLon? = where?.position ?: if (hasRaw) LatLon(rawLat, rawLon) else null
+
+    /** On foot, what knows the streets; it goes on from one route to the next (see [StreetFilter.follow]). */
+    val walker: StreetFilter? = if (config.onFoot) walker?.follow(geometry) ?: StreetFilter(geometry, null, progressAtStart(startAlongMeters)) else null
+    private var where: Whereabouts? = null
 
     private var progress = if (startAlongMeters.isFinite()) startAlongMeters.coerceIn(0.0, geometry.totalMeters) else 0.0
     private var anchor = progress
@@ -90,12 +95,6 @@ class RouteTracker(
     private var rawLon = 0.0
     private var rawBearing = Float.NaN
     private val match = RouteMatch()
-
-    // One sample a second of where the fix falls along the route, for [parallel].
-    private val trailAlong = DoubleArray(config.parallelSeconds + 1)
-    private val trailTime = LongArray(config.parallelSeconds + 1)
-    private var trailSize = 0
-    private var trailNext = 0
 
     fun onFix(fix: LocationFix) {
         if (status == NavStatus.ARRIVED) return
@@ -132,6 +131,7 @@ class RouteTracker(
         val reported = fix.speedMps
         val fixSpeed = if (reported != null && reported.isFinite() && reported >= 0f) reported.toDouble() else Double.NaN
         lastFixTime = t
+        walker?.let { return onWalkerFix(it, t, prevFixTime, acc, fixSpeed, first) }
 
         val heading = if (!rawBearing.isNaN() && (fixSpeed.isNaN() || fixSpeed >= config.headingMinSpeedMps)) {
             rawBearing.toDouble()
@@ -164,8 +164,7 @@ class RouteTracker(
 
         val d = match.distance
         val movingNow = if (fixSpeed.isNaN()) speed else fixSpeed
-        val threshold = max(config.offRouteMinMeters, config.accuracyFactor * acc) *
-            (if (parallel(t, match.along, movingNow)) config.parallelFactor else 1.0)
+        val threshold = max(config.offRouteMinMeters, config.accuracyFactor * acc)
         offDistance = d
         val movingSpeed = movingNow
         val wrongWay = !heading.isNaN() && !match.segmentBearing.isNaN() && movingSpeed >= config.wrongWayMinSpeedMps &&
@@ -231,7 +230,35 @@ class RouteTracker(
             }
             progress = max(anchor, newProgress)
         }
-        progress = progress.coerceIn(0.0, geometry.totalMeters)
+        settle(t, progress, acc, fixSpeed, resync)
+    }
+
+    /** A walker's fix: [walker] says where they are; the rules of distance and heading above are for whoever moves faster. */
+    private fun onWalkerFix(filter: StreetFilter, t: Long, prevFixTime: Long, acc: Double, fixSpeed: Double, first: Boolean) {
+        val wasNoSignal = status == NavStatus.NO_SIGNAL
+        val afresh = first || wasNoSignal || t - prevFixTime > 10_000
+        val near = if (first) config.firstFixWindowMeters else geometry.totalMeters
+        geometry.search(rawLat, rawLon, if (afresh) max(0.0, anchor - near) else anchor - 100.0, if (afresh) anchor + near else anchor + 200.0, Double.NaN, 0.0, match)
+        offDistance = match.distance
+        if (!fixSpeed.isNaN()) speed = if (afresh) fixSpeed else 0.5 * speed + 0.5 * fixSpeed
+        val w = filter.onFix(t, LatLon(rawLat, rawLon), if (fixSpeed.isNaN()) (if (first) 0.0 else speed) else fixSpeed, acc, match.along)
+        where = w
+        if (wasNoSignal) status = NavStatus.ON_ROUTE
+        estimated = false
+        if (w.onRoute < config.leftBelow) {
+            if (status == NavStatus.ON_ROUTE) status = NavStatus.OFF_ROUTE
+            return
+        }
+        val back = status == NavStatus.OFF_ROUTE || status == NavStatus.REROUTING
+        if (!w.shownOnRoute) return
+        if (back) status = NavStatus.ON_ROUTE
+        val resync = afresh || back || w.alongMeters < progress - WALKER_BACK_METERS
+        settle(t, if (resync) w.alongMeters else max(progress, w.alongMeters), acc, fixSpeed, resync)
+    }
+
+    /** The place on the route is known: everything that follows from it. */
+    private fun settle(t: Long, along: Double, acc: Double, fixSpeed: Double, resync: Boolean) {
+        progress = along.coerceIn(0.0, geometry.totalMeters)
         anchor = progress
         anchorTime = t
         estimated = false
@@ -247,24 +274,6 @@ class RouteTracker(
             stillSince = -1
         }
         derive(t, allowArrival = true, resynced = resync)
-    }
-
-    /** Whether the last [NavConfig.parallelSeconds] of fixes advance along the route like someone who walks on it. */
-    private fun parallel(t: Long, along: Double, movingSpeed: Double): Boolean {
-        val capacity = config.parallelSeconds
-        if (capacity <= 0) return false
-        val slots = trailAlong.size
-        val latest = (trailNext + slots - 1) % slots
-        if (trailSize == 0 || t - trailTime[latest] >= 900L) {
-            trailAlong[trailNext] = along
-            trailTime[trailNext] = t
-            trailNext = (trailNext + 1) % slots
-            if (trailSize < slots) trailSize++
-        }
-        val oldest = (trailNext + slots - trailSize) % slots
-        val seconds = (t - trailTime[oldest]) / 1000.0
-        if (seconds < capacity / 2.0 || movingSpeed < config.stationarySpeedMps) return false
-        return along - trailAlong[oldest] >= 0.5 * movingSpeed * seconds
     }
 
     /**
@@ -432,7 +441,7 @@ class RouteTracker(
     private fun laneShowMeters(): Double = (speed * LANE_SECONDS).coerceIn(LANE_MIN_METERS, LANE_MAX_METERS)
 
     fun snapshot(): NavState {
-        val away = status == NavStatus.OFF_ROUTE || status == NavStatus.REROUTING
+        val away = status == NavStatus.OFF_ROUTE || status == NavStatus.REROUTING || (status == NavStatus.ON_ROUTE && where?.shownOnRoute == false)
         val total = geometry.totalMeters
         val remaining = max(0.0, total - progress)
         val next = if (mIdx < maneuvers.size) ManeuverInfo(maneuvers[mIdx], mAlong[mIdx] - progress) else null
@@ -476,5 +485,6 @@ class RouteTracker(
         const val LONG_GAP_SECONDS = 30.0
         const val JUMP_SLACK_METERS = 60.0
         const val JUMP_CONFIRM_FIXES = 3
+        const val WALKER_BACK_METERS = 12.0
     }
 }

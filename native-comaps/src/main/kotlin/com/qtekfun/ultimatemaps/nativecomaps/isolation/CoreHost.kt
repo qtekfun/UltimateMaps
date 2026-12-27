@@ -92,6 +92,13 @@ class CoreHost(private val core: CoreHandle, private val maxParked: Int = 4) {
                 val outcome: RouteOutcome = core.routingEngine(a.timeoutSec, a.withGuidance).routeDetailed(request)
                 respond(CoreProtocol.encodeOutcome(outcome))
             }
+            CoreProtocol.OP_STREETS -> {
+                if (!initialized) return errorReply(CoreProtocol.ERR_NOT_INITIALIZED, "not initialized")
+                val (lat, lon, radius) = CoreProtocol.read(payload) { Triple(it.readDouble(), it.readDouble(), it.readDouble()) }
+                val at = LatLon.ofOrNull(lat, lon) ?: return errorReply(CoreProtocol.ERR_BAD_REQUEST, "bad point")
+                if (!(radius > 0 && radius <= CoreProtocol.MAX_STREETS_RADIUS)) return errorReply(CoreProtocol.ERR_BAD_REQUEST, "bad radius")
+                respond(CoreProtocol.encodeStreets(core.streets(at, radius)))
+            }
             CoreProtocol.OP_FETCH -> {
                 val (id, offset) = CoreProtocol.decodeFetch(payload)
                 val data = parked[id] ?: return errorReply(CoreProtocol.ERR_BAD_REQUEST, "unknown reply")

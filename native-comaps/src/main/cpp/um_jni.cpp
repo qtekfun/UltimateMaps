@@ -185,6 +185,12 @@ std::vector<double> ReadDoubles(JNIEnv * env, jdoubleArray a)
 
 extern "C"
 {
+JNIEXPORT jdoubleArray JNICALL Java_com_qtekfun_ultimatemaps_nativecomaps_NativeCore_nativeStreets(
+    JNIEnv * env, jobject, jdouble lat, jdouble lon, jdouble radiusM)
+{
+  return ToJDoubles(env, um::Core::Instance().Streets(lat, lon, radiusM));
+}
+
 // Returns [code, distanceM, durationS, lat0, lon0, lat1, lon1, ..., (alt0..altN-1, N, marker)?, (sec0..secN-1, N, marker)?].
 JNIEXPORT jdoubleArray JNICALL Java_com_qtekfun_ultimatemaps_nativecomaps_NativeCore_nativeRoute(
     JNIEnv * env, jobject, jint profile, jdoubleArray points, jint avoidFlags, jint timeoutSec, jdoubleArray slowRoads,

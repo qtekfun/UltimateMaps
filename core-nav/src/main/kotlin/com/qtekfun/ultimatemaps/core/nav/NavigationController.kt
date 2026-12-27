@@ -41,6 +41,9 @@ interface NavEnvironment {
 /** Computes a route for rerouting: from [from] through the remaining [via] stops to [destination]. Null = none. */
 fun interface RouteProvider {
     suspend fun route(from: LatLon, bearingDegrees: Float?, via: List<LatLon>, destination: LatLon, trip: NavTrip): RoutePlan?
+
+    /** The ways a walker can take around a point; null: not known (see [StreetSource]). */
+    suspend fun streets(at: LatLon, radiusMeters: Double): List<List<LatLon>>? = null
 }
 
 /**
@@ -222,7 +225,7 @@ class NavigationController(
                 provider.route(from, bearing, remaining, destination, trip)?.withStops(remaining)
             }
         }
-        val s = NavigationSession(plan, location, scope, config.forProfile(trip.profile), rerouter, startAlong, tunnelSpans, stopGo, clock)
+        val s = NavigationSession(plan, location, scope, config.forProfile(trip.profile), rerouter, startAlong, tunnelSpans, stopGo, routes?.let { r -> StreetSource(r::streets) }, clock)
         session = s
         stopPoints = pointsOfStops(s.route.value)
         _route.value = s.route.value

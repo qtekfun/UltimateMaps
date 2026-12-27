@@ -125,6 +125,10 @@ public:
                  bool withGuidance = false, std::vector<double> const & slowRoads = {},
                  double bearing = std::numeric_limits<double>::quiet_NaN());
 
+  // The ways a walker can take within radiusM of a point: for each one its number of points and then lat, lon of each. Ways
+  // that meet share the point, with the same coordinates.
+  std::vector<double> Streets(double lat, double lon, double radiusM);
+
   void Shutdown();
 
 private:

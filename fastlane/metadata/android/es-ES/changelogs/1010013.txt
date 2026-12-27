@@ -1,0 +1,4 @@
+Novedades:
+- A pie, la app averigua en qué calle estás. La flecha muestra dónde estás y la ruta nueva sale de ahí.
+- OPPO, OnePlus y realme: flecha del próximo giro delante de la distancia en la barra de estado.
+- Opcional: grabar tus últimos trayectos en el teléfono para avisar de una ruta mal hecha. Apagado de fábrica.

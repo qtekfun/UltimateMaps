@@ -17,4 +17,8 @@
     <string name="live_update_ask_yes">Aktibatu</string>
     <string name="live_update_ask_no">Orain ez</string>
     <string name="live_update_blocked">Mugikorrak itzalita dauka aplikazio honetarako.</string>
+    <string name="record_trips_title">Grabatu ibilbideak akatsak aurkitzeko</string>
+    <string name="record_trips_body">Azken hiru ibilbideak telefono honetan gordetzen ditu, posizio guztiekin, fitxategi batean gorde eta ibilbide oker baten berri eman ahal izateko. Ez da ezer bidaltzen. Itzaltzean ezabatu egiten dira.</string>
+    <string name="record_trips_save">Gorde ibilbideak fitxategi batean</string>
+    <string name="record_trips_none">Oraindik ez dago grabatutako ibilbiderik.</string>
 </resources>

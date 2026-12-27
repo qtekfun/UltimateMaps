@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import com.qtekfun.ultimatemaps.MapasApp
+import com.qtekfun.ultimatemaps.R
 import com.qtekfun.ultimatemaps.places.openPlacesService
 import com.qtekfun.ultimatemaps.regions.RegionsActivity
 import com.qtekfun.ultimatemaps.search.PrefsHistorySettings
@@ -38,6 +39,9 @@ class SettingsActivity : ComponentActivity() {
     private val createEverything = registerForActivityResult(ActivityResultContracts.CreateDocument(SettingsFile.MIME_ZIP)) { uri ->
         if (uri != null) coordinator?.exportEverything { openOut(uri) }
     }
+    private val createTrips = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        if (uri != null) io.execute { runCatching { openOut(uri).use { it.write((application as MapasApp).tripLog.read().toByteArray()) } } }
+    }
     private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) coordinator?.load { openIn(uri) }
     }
@@ -48,6 +52,17 @@ class SettingsActivity : ComponentActivity() {
         com.qtekfun.ultimatemaps.voice.VoiceInstall.installedEngines(this).map { pkg ->
             pkg to (runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrNull() ?: pkg)
         }.sortedBy { it.second.lowercase() }
+
+    private fun saveTrips() {
+        if ((application as MapasApp).tripLog.isEmpty()) {
+            android.widget.Toast.makeText(this, R.string.record_trips_none, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        try {
+            createTrips.launch("maps-trips-${today()}.txt")
+        } catch (_: android.content.ActivityNotFoundException) {
+        }
+    }
 
     private fun openTtsSettings() {
         com.qtekfun.ultimatemaps.voice.VoiceInstall.open(this, com.qtekfun.ultimatemaps.voice.VoiceInstall.ttsSettingsIntent())
@@ -82,7 +97,7 @@ class SettingsActivity : ComponentActivity() {
             setOffline = regions::setOfflineMode,
             catalogUrl = { regions.serverUrl },
             openMaps = { startActivity(Intent(this, RegionsActivity::class.java)) },
-            navigation = NavigationSettingsEnv(VoiceModule.settings(this), VoiceModule.guide(this), transitTrip = app.transitTripSettings, openDoNotDisturb = ::openDoNotDisturbSettings, voiceEngines = ::installedVoiceEngines, openTtsSettings = ::openTtsSettings),
+            navigation = NavigationSettingsEnv(VoiceModule.settings(this), VoiceModule.guide(this), transitTrip = app.transitTripSettings, openDoNotDisturb = ::openDoNotDisturbSettings, voiceEngines = ::installedVoiceEngines, openTtsSettings = ::openTtsSettings, saveTrips = ::saveTrips, clearTrips = app.tripLog::clear),
             history = HistorySettingsEnv(PrefsHistorySettings(this), clear = ::clearSearchHistory),
             cameras = CamerasSettingsEnv(
                 app.cameraSettings, app.cameraData, app.incidents, offline = { regions.offline }, onChanged = app::ensureCameraAlerts,

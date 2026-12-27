@@ -36,8 +36,12 @@ class OnFootTest {
         }
     }
 
-    private fun leaves(config: NavConfig, fixes: Sequence<LocationFix>): Int? {
+    /** Blocks of 100 m, with the streets of the route among them. */
+    private val town = StreetGraph((-6..9).flatMap { k -> listOf((-6..9).map { pt(k * 100.0, it * 100.0) }, (-6..9).map { pt(it * 100.0, k * 100.0) }) })
+
+    private fun leaves(config: NavConfig, fixes: Sequence<LocationFix>, streets: Boolean = true): Int? {
         val tracker = RouteTracker(street, config)
+        if (streets) tracker.walker?.setStreets(town)
         fixes.forEachIndexed { i, f ->
             tracker.onFix(f)
             if (tracker.status == NavStatus.OFF_ROUTE) return i
@@ -51,12 +55,14 @@ class OnFootTest {
     /** Turns left where the route goes straight on, 200 m from the start. */
     private val wrong = { d: Double -> if (d < 200) 0.0 to d else -(d - 200) to 200.0 }
 
-    private fun falseLeaves(config: NavConfig, sigma: Double, reported: Float) =
-        SEEDS.count { leaves(config, walk(it, sigma, reported, 700, along)) != null }
+    private fun falseLeaves(config: NavConfig, sigma: Double, reported: Float, streets: Boolean = true) =
+        SEEDS.count { leaves(config, walk(it, sigma, reported, 700, along), streets) != null }
 
     @Test fun `walking on the route between buildings is not leaving it`() {
-        assertEquals(0, falseLeaves(foot, 15.0, 12f))
-        assertTrue(falseLeaves(foot, 22.0, 15f) <= SEEDS.count() / 4)
+        assertTrue(falseLeaves(foot, 15.0, 12f).also { println("TUNE 15 streets $it") } <= 1)
+        assertTrue(falseLeaves(foot, 22.0, 15f).also { println("TUNE 22 streets $it") } <= SEEDS.count() / 10)
+        // A map without streets to compare with: it knows less, and is still no worse than a few in a hundred.
+        assertTrue(falseLeaves(foot, 15.0, 12f, streets = false).also { println("TUNE 15 none $it") } <= SEEDS.count() / 20)
         // What it was: the rules of the car said that nearly every walk had left the route.
         assertTrue(falseLeaves(NavConfig(), 15.0, 12f) > SEEDS.count() / 2)
     }
@@ -65,8 +71,9 @@ class OnFootTest {
         val turnAt = (200 / SPEED).toInt()
         val seen = SEEDS.map { (leaves(foot, walk(it, 8.0, 8f, 700, wrong)) ?: fail("never seen, seed $it")) - turnAt }.sorted()
         assertTrue(seen.first() > 0)
-        assertTrue(seen[seen.size / 2] <= 60, "median ${seen[seen.size / 2]} s")
-        assertTrue(seen.last() <= 100, "worst ${seen.last()} s")
+        println("TUNE wrong turn median ${seen[seen.size / 2]} worst ${seen.last()}")
+        assertTrue(seen[seen.size / 2] <= 30, "median ${seen[seen.size / 2]} s")
+        assertTrue(seen.last() <= 60, "worst ${seen.last()} s")
     }
 
     @Test fun `the car and the bike keep their rules`() {

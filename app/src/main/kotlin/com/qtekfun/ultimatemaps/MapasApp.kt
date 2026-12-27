@@ -402,10 +402,26 @@ class MapasApp : Application() {
      * activity, and is kept running by [com.qtekfun.ultimatemaps.nav.NavigationService]. Its saved state is private and
      * expires on its own, so a process killed by the system can resume.
      */
-    val navigation: NavigationController by lazy {
-        NavigationController(
+    val navigation: NavigationController by lazy { newNavigation() }
+
+    /** The last trips, only if the user turned it on (Settings > Navigation). */
+    val tripLog: com.qtekfun.ultimatemaps.nav.TripLog by lazy {
+        com.qtekfun.ultimatemaps.nav.TripLog(
+            dir = File(noBackupFilesDir, "trips"),
+            enabled = { VoiceModule.settings(this).settings.value.recordTrips },
+            writer = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "mapas-trip-log").apply { isDaemon = true } },
+        )
+    }
+
+    private fun newNavigation(): NavigationController {
+        return NavigationController(
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
-            location = TapLocationSource(navLocation) { fix -> if (!navLocation.isSimulated) recording.onFix(fix) },
+            location = TapLocationSource(navLocation) { fix ->
+                if (!navLocation.isSimulated) {
+                    recording.onFix(fix)
+                    tripLog.onFix(fix, navigation.state.value)
+                }
+            },
             store = NavStateStore(File(noBackupFilesDir, "navigation/state.bin")),
             environment = SimulationAwareEnvironment(AndroidNavEnvironment(this), navLocation),
             routes = CoreRouteProvider(this),
@@ -461,6 +477,7 @@ class MapasApp : Application() {
             reroutes = CoreRouteProvider(this),
         ).also {
             it.addSink(VoiceNavSink(this))
+            it.addSink(tripLog)
             it.addSink(AlertNavSink { if (alertsStarted) cameraAlerts else null })
         }
     }

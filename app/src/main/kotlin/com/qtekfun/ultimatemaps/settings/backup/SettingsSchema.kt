@@ -297,6 +297,8 @@ object SettingsSchema {
      * Everything here is private, device-specific, or must be accepted again by the owner.
      */
     val excluded: Map<String, String> = mapOf(
+        "${PrefsNavSettingsStore.PREFS}/${PrefsNavSettingsStore.KEY_RECORD_TRIPS}" to
+            "keeps on this phone where the user goes, to look into a problem; a restored file must not start it on another one",
         "${com.qtekfun.ultimatemaps.nav.SharedNavUiPrefs.PREFS}/${com.qtekfun.ultimatemaps.nav.LiveUpdateAsk.KEY_ASKS}" to
             "how often this phone was asked about its own system setting for the status bar chip; another phone has another setting",
         "${com.qtekfun.ultimatemaps.nav.SharedNavUiPrefs.PREFS}/${com.qtekfun.ultimatemaps.nav.LiveUpdateAsk.KEY_DECLINED}" to "the answer about this phone's system setting (see above)",
