@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- **The `play` build can be packaged for Google Play** (`scripts/play-bundle.sh`), for its internal testing track. Nothing changes in the app or in the GitHub and F-Droid releases.
+- The privacy policy now describes the optional live traffic of TomTom and every permission of the `play` build.
+
 ## [1.1.0-rc.14] - 2026-12-28
 
 ### Added

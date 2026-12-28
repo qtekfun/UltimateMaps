@@ -93,6 +93,10 @@ android {
         }
     }
 
+    // Google Play cuts the bundle into pieces per phone. All the languages stay together: the app offers them in the system
+    // settings, and one that Play did not send would not be there without a connection.
+    bundle { language { enableSplit = false } }
+
     buildFeatures { compose = true }
 
     compileOptions {
