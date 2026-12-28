@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     name: check the feeds
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 15
     permissions:
       contents: read
