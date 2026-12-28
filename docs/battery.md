@@ -95,6 +95,6 @@ The navigation cost is the per-frame render itself; the only things that move it
 ## 6. How to measure again
 
 ```
-./gradlew :app:assembleFossBench      # installs next to the signed app as com.qtekfun.ultimatemaps.bench
+./gradlew :app:assembleFossBench      # installs next to the signed app as com.alforjadigital.ultimatemaps.bench
 # per-thread CPU over N s (device shell):  see scripts/battery/cpu.sh
 ```

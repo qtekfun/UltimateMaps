@@ -37,7 +37,7 @@ An Android maps and navigation app that works 100% on the device (map, search an
 
 ## Open questions
 
-1. App name and package identifier (for example `com.qtekfun.<name>`).
+1. App name and package identifier (for example `com.alforjadigital.<name>`).
 2. `minSdk`: 26 (Android 8.0) is proposed until there is data from the test devices.
 3. Design of the Nextcloud sync: GPX/JSON files over WebDAV (proposed) or the Nextcloud Maps API.
 4. How to implement twisty routes, which none of the candidate engines provides out of the box (evaluated in the spike).

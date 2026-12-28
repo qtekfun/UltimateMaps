@@ -27,7 +27,7 @@ Date: 2026-10-08. Status: plan only, no app code written. Author: research agent
 ## 1. Summary and recommendation
 
 1. Use the **Car App Library** (`androidx.car.app`, Apache-2.0) in the existing single `foss` flavor. It needs no Google Play Services on the app side and its POMs pull no GMS artifact **[doc]**. The earlier assumption in `docs/mapas-03-arquitectura.md` ("a `gms` flavor if the Car App Library is needed") does not hold; the file should be updated when stage 0 lands.
-2. Keep the glue isolated (package `com.qtekfun.ultimatemaps.auto` plus a pure-Kotlin model module), so that removing Android Auto is one dependency, one manifest block and one package.
+2. Keep the glue isolated (package `com.alforjadigital.ultimatemaps.auto` plus a pure-Kotlin model module), so that removing Android Auto is one dependency, one manifest block and one package.
 3. Reuse the existing navigation: `NavigationController.state` (`NavState`), `NavScreenController.begin(...)`, the foreground `NavigationService`, `VoiceGuide` and the CoMaps routing/search engines. The car side only observes `NavState` and renders templates. No second navigation engine.
 4. **Fast path to the DHU this afternoon:** stage 0 (about 3 to 4 hours of work if nothing surprises us): dependency + manifest + `CarAppService` + `Session` + one list screen (saved places and recent searches) that starts a **simulated** navigation and then shows a `NavigationTemplate` with live maneuver, distance and ETA. No map yet (stage 1 adds it). Exact files and commands in section 6.
 5. **The biggest risk is not technical, it is distribution.** The docs say Car App Library apps are not covered by Android Auto's "Unknown sources" developer option, and that testing in a real car requires installing from a trusted source such as Google Play (internal test track or Internal App Sharing) **[doc]**. An F-Droid or GitHub-APK build may therefore never show up in a real car's launcher. The DHU is expected to work with an adb-installed debug build (all Google samples are run that way) but this is **[unverified]** here. The owner needs to decide whether a Google Play track (developer account, one-time fee, i.e. spending money, rule 4 of the project rules) is acceptable only for car testing or at all.
@@ -142,7 +142,7 @@ Template restrictions (task stack depth, refresh limits) are described in the li
 - Voice: `VoiceModule` (singleton), `VoiceGuide`, `SpeechDirector`; prompts come from `NavigationController.announcements`, so they play whether the UI is the phone or the car.
 - Map: `MapEngine` / `MapLibreEngine` (see 2.7). The native routing/search core runs in its own process `:core` (`native-comaps/.../AndroidManifest.xml`), so a car session in the main process adds no native-core cost.
 
-### 3.2 Components (package `com.qtekfun.ultimatemaps.auto`, in `:app`)
+### 3.2 Components (package `com.alforjadigital.ultimatemaps.auto`, in `:app`)
 
 ```
 UltimateMapsCarAppService : CarAppService
@@ -223,7 +223,7 @@ Files and changes (branch `feat/android-auto-stage0`):
    ```
    (No `foregroundServiceType` on the car service: the sample declares it only on its own navigation service, and ours is the existing `NavigationService`. Do not add `FEATURE_CLUSTER` yet.)
 3. `app/src/main/res/xml/automotive_app_desc.xml`: `<automotiveApp><uses name="template" /></automotiveApp>`.
-4. `app/src/main/kotlin/com/qtekfun/ultimatemaps/auto/UltimateMapsCarAppService.kt`: `CarAppService` with `createHostValidator()` (`HostValidator.ALLOW_ALL_HOSTS_VALIDATOR` **only when `BuildConfig.DEBUG`**, otherwise `HostValidator.Builder(this).addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample)`; check the exact API for 1.7.0 with context7 before coding, I did not verify it) and `onCreateSession()`.
+4. `app/src/main/kotlin/com/alforjadigital/ultimatemaps/auto/UltimateMapsCarAppService.kt`: `CarAppService` with `createHostValidator()` (`HostValidator.ALLOW_ALL_HOSTS_VALIDATOR` **only when `BuildConfig.DEBUG`**, otherwise `HostValidator.Builder(this).addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample)`; check the exact API for 1.7.0 with context7 before coding, I did not verify it) and `onCreateSession()`.
 5. `auto/CarSession.kt`: `Session`; `onCreateScreen` returns `HomeScreen`.
 6. `auto/HomeScreen.kt`: `PlaceListNavigationTemplate` listing up to 6 places from `PlacesRepository` (Home/Work first) plus one fixed row "Demo: simulate drive" for when there are no places; click calls the route planner then `app.navScreen.begin(plan, via, trip, simulate = true)` and pushes `NavigationScreen`. Needs the template to show a loading state while the route is computed (`setLoading(true)`).
 7. `auto/CarRouteStarter.kt` (stage 0 version of the planner): origin from `AndroidLocationSource` last fix (or the demo origin) to the destination via the `CoreRouteProvider.route(...)` call; this skips `RouteRunner` retries on purpose. Stage 2 replaces it.
@@ -315,7 +315,7 @@ DHU checklist (manual, owner or agent with permission), stored in `docs/phase2/a
 2. Home screen: favourites, recents, Search action.
 3. Search by text with results; open a result; preview shows ETA; Start.
 4. Simulated drive: maneuver icon, distance, street, lanes, ETA update; reroute shows loading; arrival screen.
-5. `adb shell dumpsys activity service com.qtekfun.ultimatemaps.auto.UltimateMapsCarAppService AUTO_DRIVE` starts a simulated trip.
+5. `adb shell dumpsys activity service com.alforjadigital.ultimatemaps.auto.UltimateMapsCarAppService AUTO_DRIVE` starts a simulated trip.
 6. `night` and `day` in the DHU console switch the map theme.
 7. Disconnecting the DHU mid-trip leaves the phone navigation running; reconnecting returns to `NavigationScreen`.
 8. Stop from the car stops the phone navigation, voice and notification.

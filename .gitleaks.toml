@@ -8,6 +8,6 @@ useDefault = true
 [[allowlists]]
 description = "Public SHA-256 of the signing certificate, which F-Droid pins (not a secret)"
 condition = "AND"
-paths = ['''^fdroid/com\.qtekfun\.[a-z]+\.yml$''']
+paths = ['''^fdroid/com\.alforjadigital\.[a-z]+\.yml$''']
 regexTarget = "line"
 regexes = ['''AllowedAPKSigningKeys''']

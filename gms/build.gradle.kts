@@ -11,7 +11,7 @@ java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
 kotlin { compilerOptions { jvmTarget = JvmTarget.JVM_21 } }
 
 android {
-    namespace = "com.qtekfun.ultimatemaps.gms"
+    namespace = "com.alforjadigital.ultimatemaps.gms"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
