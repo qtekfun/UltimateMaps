@@ -1494,3 +1494,10 @@ zoom 13; 85 % flowing, mostly minor roads, dense curves). Median of 7 runs after
 - **The car keeps its rules:** its heading is reliable and the streets it can take are far apart.
 - **The chip:** ColorOS draws the icon of the app instead of the one of the notification (seen on ColorOS 16), so on OPPO, OnePlus and realme the arrow is a character before the distance.
 - **Recording trips:** off by default, three trips, only on the phone. Real walks are the only way to check the estimate against real streets.
+
+## 2026-12-28 · AARE may draw the car screens (release 1.1.0-rc.14)
+- **Cause:** on a phone with GrapheneOS, Google's Android Auto does not show Maps: it only trusts the Play Store as origin when Google's own package installer did the installation, and that system has Android's.
+- **Decision:** the `play` build also accepts AARE (`net.prototux.aare`), an open source app that does the phone side of Android Auto, by the SHA-256 of the certificate of its releases.
+- **Discarded:** accepting any host. The car session gives the position and the saved places to whoever draws it.
+- **Consequence:** if AARE changes its signing key, or is built by somebody else, Maps refuses it until the value is updated.
+- **Revert:** remove `addAllowedHost` in `carHosts` (`CarService.kt`).

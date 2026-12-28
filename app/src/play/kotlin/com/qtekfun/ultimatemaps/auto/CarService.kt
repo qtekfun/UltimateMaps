@@ -2,6 +2,7 @@ package com.qtekfun.ultimatemaps.auto
 
 import android.Manifest
 import android.content.Intent
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -52,16 +53,26 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** AARE, an open source replacement for Android Auto on the phone: its package and the SHA-256 of the certificate of its releases. */
+internal const val AARE_PACKAGE = "net.prototux.aare"
+internal const val AARE_CERTIFICATE = "63ef0de1db2c09bb7fb25ce7ea4adc3538af423b885278b59df2889c7f18286f"
+
+/** The apps that may draw our templates on a car screen, each only with its own signature: Google's and AARE. */
+internal fun carHosts(context: Context): HostValidator = HostValidator.Builder(context)
+    .addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample)
+    .addAllowedHost(AARE_PACKAGE, AARE_CERTIFICATE)
+    .build()
+
 /**
- * The door for the Android Auto app (Google's, on the same phone), which draws our templates on the car screen. Only its known
- * signatures may bind; a debug build also accepts any host, for the desktop simulator.
+ * The door for the app on the same phone (Google's Android Auto or AARE) that draws our templates on the car screen. Only the known
+ * signatures of [carHosts] may bind; a debug build also accepts any host, for the desktop simulator.
  */
 class CarService : CarAppService() {
     override fun createHostValidator(): HostValidator =
         if (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
         } else {
-            HostValidator.Builder(applicationContext).addAllowedHosts(androidx.car.app.R.array.hosts_allowlist_sample).build()
+            carHosts(applicationContext)
         }
 
     @Deprecated("The library's own replacement calls this one", ReplaceWith("onCreateSession(sessionInfo)"))
