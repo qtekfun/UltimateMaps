@@ -36,6 +36,10 @@ Without those variables, `./gradlew :app:assembleFossRelease` produces an **unsi
    ```
 4. The workflow checks that the tag matches `appVersion` and that there are notes, runs `test` and `lintFossRelease`, builds the signed APKs and publishes the Release with `UltimateMaps-X.Y.Z.apk` (the `foss` build, the one for F-Droid) and `UltimateMaps-X.Y.Z-play.apk` (the optional `play` build that uses Google Play Services when the phone has it; application id `com.qtekfun.ultimatemaps.play`, installs next to the other one), each with its `.sha256`, both signed with the same key. Release candidates (`-rc.N`) are published as pre-releases.
 
+## Google Play
+
+The `play` build also goes to the internal testing track of Google Play as an app bundle: `scripts/play-bundle.sh`, by hand. Keys, steps, texts and forms are in [`docs/google-play.md`](docs/google-play.md).
+
 ## Releases are signed with the project key only (owner decision, 2026-10-08)
 
 From `0.1.0-rc.10` on, only APKs signed with the project key are published: a `vX.Y.Z-rc.N` tag (published as a pre-release) or `vX.Y.Z`. The earlier test builds (`test-v0.1.0-rc.1` to `rc.9`) were pre-releases signed with the debug key; they cannot be updated to a build signed with the project key, so those users must uninstall first. No more debug-signed test builds are published.
