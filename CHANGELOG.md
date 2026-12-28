@@ -4,6 +4,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.14] - 2026-12-28
+
+### Added
+- **The car screens also work with [AARE](https://github.com/prototux/AARE)**, an open source replacement for Android Auto on the phone, in the `play` build. Maps used to accept only Google's Android Auto. It accepts AARE by the signature of its official releases, and still no other app.
+
+### Tested and not tested
+- Tested: unit tests of which apps may connect.
+- Not tested yet: a trip with AARE on a car screen.
+
 ## [1.1.0-rc.13] - 2026-12-27
 
 ### Changed
