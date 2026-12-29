@@ -28,8 +28,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Shared map viewer submodule
-        run: git submodule update --init --depth 1 ultimate-mapcore
+      - uses: ./.github/actions/mapcore
+        with:
+          key: ${{ secrets.MAPCORE_DEPLOY_KEY }}
 
       - name: No proprietary dependencies (Play Services, Firebase)
         run: |
@@ -83,8 +84,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - name: Shared map viewer submodule
-        run: git submodule update --init --depth 1 ultimate-mapcore
+      - uses: ./.github/actions/mapcore
+        with:
+          key: ${{ secrets.MAPCORE_DEPLOY_KEY }}
 
       - uses: ./.github/actions/comaps
 
@@ -150,10 +152,12 @@ jobs:
 
       - uses: ./.github/actions/comaps
 
+      - uses: ./.github/actions/mapcore
+        with:
+          key: ${{ secrets.MAPCORE_DEPLOY_KEY }}
+
       - name: Prepare the CoMaps core
-        run: |
-          git submodule update --init ultimate-mapcore
-          bash scripts/comaps-prepare.sh
+        run: bash scripts/comaps-prepare.sh
 
       - name: Release APK
         run: ./gradlew "-Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" -Pkotlin.daemon.jvmargs=-Xmx3g :app:assembleFossRelease

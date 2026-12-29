@@ -35,10 +35,12 @@ jobs:
 
       # The CoMaps core is a submodule (pinned tag) and its generated data is not versioned.
       # The script initializes only the nested submodules it needs (requires network and PyPI).
+      - uses: ./.github/actions/mapcore
+        with:
+          key: ${{ secrets.MAPCORE_DEPLOY_KEY }}
+
       - name: Prepare the CoMaps core
-        run: |
-          git submodule update --init ultimate-mapcore
-          bash scripts/comaps-prepare.sh
+        run: bash scripts/comaps-prepare.sh
 
       - name: Check that the tag matches appVersion
         run: |
