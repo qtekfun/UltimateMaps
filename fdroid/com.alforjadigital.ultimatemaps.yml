@@ -10,7 +10,7 @@ AutoName: UltimateMaps
 
 RepoType: git
 Repo: https://github.com/qtekfun/UltimateMaps.git
-AllowedAPKSigningKeys: 3d6fcda74644ca3d45635f4082ee56ecc386c3cf3d69a3ec081e9821ec48bdf8
+AllowedAPKSigningKeys: 0bcf82c63ceecbcf8c3cceccbac1e422eb4707f76a916300e634ce7867ffa292
 
 Binaries:
   https://github.com/qtekfun/UltimateMaps/releases/download/v%v/UltimateMaps-%v.apk
