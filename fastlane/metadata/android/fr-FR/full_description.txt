@@ -11,4 +11,4 @@ Il s'agit d'une version candidate d'un MVP, pas d'une application terminée. Ce 
 
 Pas encore disponible : la navigation vocale pas à pas, le guidage par voie et les limitations de vitesse, un profil moto et les routes sinueuses, l'enregistrement de traces, la synchronisation Nextcloud, l'import Google Takeout, Android Auto.
 
-Seule l'Espagne est disponible pour le moment. Les données cartographiques proviennent d'OpenStreetMap (© contributeurs d'OpenStreetMap, ODbL) et ne sont téléchargées que sur votre demande. Logiciel libre, GPL-3.0-or-later.
+Seule l'Espagne est disponible pour le moment. Les données cartographiques proviennent d'OpenStreetMap (© contributeurs d'OpenStreetMap, ODbL) et ne sont téléchargées que sur votre demande.

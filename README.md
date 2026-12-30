@@ -46,4 +46,4 @@ Start with [`docs/mapas-README.md`](docs/mapas-README.md). Decisions and their r
 
 ## Licence
 
-GPL-3.0-or-later. It uses CoMaps code (Apache-2.0, compatible) and OpenStreetMap data © OpenStreetMap contributors (ODbL).
+Proprietary, all rights reserved: see [LICENSE](LICENSE). I would love to give the app away, but one has to make a living. Versions up to 1.1.0-rc.15 were GPL-3.0-or-later. It uses CoMaps code (Apache-2.0) and OpenStreetMap data © OpenStreetMap contributors (ODbL).

@@ -57,7 +57,7 @@ The descriptions in `fastlane/metadata` are for the F-Droid build, which has no 
 >
 > Los mapas se generan para España. Las rutas muy largas entre muchas regiones pueden tardar unos segundos en calcularse. La información de radares, tráfico y precios puede estar incompleta o desactualizada: respeta siempre las señales.
 >
-> Software libre (GPL-3.0-or-later). Datos de mapas © colaboradores de OpenStreetMap (ODbL).
+> Datos de mapas © colaboradores de OpenStreetMap (ODbL).
 
 **Notas de la versión:** `Primera versión en Google Play, con Android Auto. Es una versión de prueba: cuéntanos qué falla.`
 
@@ -80,7 +80,7 @@ The descriptions in `fastlane/metadata` are for the F-Droid build, which has no 
 >
 > Maps are built for Spain. Very long routes across many regions can take a while to calculate. Cameras, traffic and prices may be incomplete or out of date: always follow the road signs.
 >
-> Free software (GPL-3.0-or-later). Map data © OpenStreetMap contributors (ODbL).
+> Map data © OpenStreetMap contributors (ODbL).
 
 **Release notes:** `First version on Google Play, with Android Auto. It is a test version: tell us what fails.`
 

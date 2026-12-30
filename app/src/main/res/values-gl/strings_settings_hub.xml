@@ -49,7 +49,7 @@
     <!-- About -->
     <string name="hub_about_version_title">Versión</string>
     <string name="hub_about_license_title">Licenza</string>
-    <string name="hub_about_license_body">Software libre baixo a Licenza Pública Xeral GNU v3 (GPLv3).</string>
+    <string name="hub_about_license_body">© 2026 Alforja Digital. Todos os dereitos reservados. Encantaríame regalar a app, pero hai que vivir de algo.\n\nAs partes doutros autores conservan as súas propias licenzas, que tes máis abaixo.</string>
     <string name="about_notice_title">Avisos de terceiros</string>
     <string name="about_notice_show">Amosar as licenzas do software incluído</string>
     <string name="about_notice_hide">Agochar as licenzas</string>
