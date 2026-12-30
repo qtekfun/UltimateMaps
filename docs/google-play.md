@@ -88,7 +88,7 @@ The descriptions in `fastlane/metadata` are for the F-Droid build, which has no 
 
 Drafts taken from `PRIVACY.md` and the code. The owner answers them and is responsible for them: read each question again, since Google changes the wording.
 
-- **Privacy policy:** `https://github.com/qtekfun/UltimateMaps/blob/master/PRIVACY.md`
+- **Privacy policy:** `https://github.com/alforjadigital/UltimateMaps/blob/master/PRIVACY.md`
 - **Ads:** no. **Access to the app:** everything is available without an account; the traffic and the weather warnings need the user's own free key.
 - **Target audience:** 18 and over is the simplest answer; the app is not aimed at children.
 - **Category:** Maps & Navigation.

@@ -110,7 +110,7 @@ class PhotonGeocoder(
 
         /** The user agent the public instance asks for: the application name and version, and where to find the project. */
         fun userAgent(versionName: String?): String =
-            "UltimateMaps/${versionName?.takeIf { it.isNotBlank() } ?: "unknown"} (+https://github.com/qtekfun/UltimateMaps)"
+            "UltimateMaps/${versionName?.takeIf { it.isNotBlank() } ?: "unknown"} (+https://github.com/alforjadigital/UltimateMaps)"
 
         /** The results of a Photon GeoJSON answer, or null when it is not one. Features without a name or a point are skipped. */
         fun parse(body: String, limit: Int): List<SearchResult>? {

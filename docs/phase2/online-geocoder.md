@@ -16,7 +16,7 @@ Owner decision of 2026-10-12 (see `docs/decisions.md`). `play` flavor only; `fos
     cancels it.
 - **What is sent:** `q` (the typed text, at most 200 characters), `lat`/`lon` = the **map centre rounded to 0.01 degree** (about 1 km;
   `OnlineSearch.roundBias`; never the live GPS position), `lang` (only `en`, `de`, `fr` or `it`, the languages the public instance
-  accepts; never for Spanish or "local names"), `limit` (8), and a `User-Agent` of `UltimateMaps/<version> (+https://github.com/qtekfun/UltimateMaps)`
+  accepts; never for Spanish or "local names"), `limit` (8), and a `User-Agent` of `UltimateMaps/<version> (+https://github.com/alforjadigital/UltimateMaps)`
   as the public instance's fair-use policy asks. No cookies, no identifiers, no history.
 - **Rate limit:** `PhotonGeocoder` keeps at least 1 s between requests (a later one waits, on the monotonic clock).
 - **Results:** listed after the offline results (before them when the offline ones are only streets of a missing number), each with the
