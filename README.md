@@ -24,14 +24,14 @@ Motorcycle profile and curvy routes, Nextcloud sync. Android Auto is an experime
 
 ## Data
 
-Map data (OpenStreetMap, ODbL) is downloaded by region from [`ultimate-maps-data`](https://github.com/qtekfun/ultimate-maps-data). Spain is built every week; other countries are built by hand when needed (China is available: `docs/phase2/china.md`). The app does not connect to anything until you open "Mapas" ("Maps") or download a region.
+Map data (OpenStreetMap, ODbL) is downloaded by region from [`ultimate-maps-data`](https://github.com/alforjadigital/ultimate-maps-data). Spain is built every week; other countries are built by hand when needed (China is available: `docs/phase2/china.md`). The app does not connect to anything until you open "Mapas" ("Maps") or download a region.
 
 ## Building
 
 Requirements: JDK 21, Android SDK (platform 37), NDK 28.2.13676358, CMake 3.31.6, Git, Python 3 and `jq`.
 
 ```sh
-git clone https://github.com/qtekfun/UltimateMaps.git && cd UltimateMaps
+git clone https://github.com/alforjadigital/UltimateMaps.git && cd UltimateMaps
 git submodule update --init third_party/comaps
 scripts/comaps-prepare.sh            # once: ~2 GB, needs network and PyPI
 ./gradlew assembleFossDebug -Dorg.gradle.workers.max=2
@@ -46,4 +46,4 @@ Start with [`docs/mapas-README.md`](docs/mapas-README.md). Decisions and their r
 
 ## Licence
 
-GPL-3.0-or-later. It uses CoMaps code (Apache-2.0, compatible) and OpenStreetMap data © OpenStreetMap contributors (ODbL).
+Proprietary, all rights reserved: see [LICENSE](LICENSE). I would love to give the app away, but one has to make a living. Versions up to 1.1.0-rc.15 were GPL-3.0-or-later. It uses CoMaps code (Apache-2.0) and OpenStreetMap data © OpenStreetMap contributors (ODbL).

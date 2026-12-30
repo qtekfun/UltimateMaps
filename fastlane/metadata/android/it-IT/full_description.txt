@@ -11,4 +11,4 @@ Questa è una release candidate di un MVP, non un'app finita. Cosa funziona oggi
 
 Non ancora disponibili: la navigazione vocale passo passo, le indicazioni di corsia e i limiti di velocità, un profilo moto e i percorsi tortuosi, la registrazione delle tracce, la sincronizzazione con Nextcloud, l'importazione da Google Takeout, Android Auto.
 
-Per ora è disponibile solo la Spagna. I dati della mappa provengono da OpenStreetMap (© collaboratori di OpenStreetMap, ODbL) e vengono scaricati solo quando lo chiedi. Software libero, GPL-3.0-or-later.
+Per ora è disponibile solo la Spagna. I dati della mappa provengono da OpenStreetMap (© collaboratori di OpenStreetMap, ODbL) e vengono scaricati solo quando lo chiedi.

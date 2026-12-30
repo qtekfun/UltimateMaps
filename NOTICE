@@ -1,10 +1,9 @@
 UltimateMaps
-Copyright (C) 2026 qtekfun and the UltimateMaps contributors
-Licensed under the GNU General Public License, version 3 or (at your option) any later version (see LICENSE).
+Copyright (C) 2026 Alforja Digital (qtekfun). All rights reserved (see LICENSE).
 
 This file lists the third-party software and data that the UltimateMaps application (APK) contains or links, with the
 notices and licence texts that their licences ask to be distributed with binaries. The full list of dependencies, their
-versions and their compatibility with the GPL is in LICENSES.md. This file is shown in the app (Settings, About).
+versions and their licences is in LICENSES.md. This file is shown in the app (Settings, About).
 
 Map data is (c) OpenStreetMap contributors, available under the Open Database Licence (ODbL 1.0); it is not part of the
 APK, it is downloaded when the user asks for it.

@@ -11,4 +11,4 @@ Hau MVP baten bertsio hautagaia da, ez amaitutako aplikazioa. Gaur egun funtzion
 
 Oraindik ez dago: biraz birako ahots-nabigazioa, erreien gidaritza eta abiadura-mugak, motorrerako profila eta bihurguneko ibilbideak, ibilbide-grabaketa, Nextcloud sinkronizazioa, Google Takeout inportazioa, Android Auto.
 
-Oraingoz Espainia bakarrik dago eskuragarri. Mapa-datuak OpenStreetMap-etik datoz (© OpenStreetMap-eko laguntzaileak, ODbL) eta zuk eskatzean bakarrik deskargatzen dira. Software librea, GPL-3.0-or-later.
+Oraingoz Espainia bakarrik dago eskuragarri. Mapa-datuak OpenStreetMap-etik datoz (© OpenStreetMap-eko laguntzaileak, ODbL) eta zuk eskatzean bakarrik deskargatzen dira.

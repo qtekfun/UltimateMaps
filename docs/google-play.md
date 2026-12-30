@@ -57,7 +57,7 @@ The descriptions in `fastlane/metadata` are for the F-Droid build, which has no 
 >
 > Los mapas se generan para España. Las rutas muy largas entre muchas regiones pueden tardar unos segundos en calcularse. La información de radares, tráfico y precios puede estar incompleta o desactualizada: respeta siempre las señales.
 >
-> Software libre (GPL-3.0-or-later). Datos de mapas © colaboradores de OpenStreetMap (ODbL).
+> Datos de mapas © colaboradores de OpenStreetMap (ODbL).
 
 **Notas de la versión:** `Primera versión en Google Play, con Android Auto. Es una versión de prueba: cuéntanos qué falla.`
 
@@ -80,7 +80,7 @@ The descriptions in `fastlane/metadata` are for the F-Droid build, which has no 
 >
 > Maps are built for Spain. Very long routes across many regions can take a while to calculate. Cameras, traffic and prices may be incomplete or out of date: always follow the road signs.
 >
-> Free software (GPL-3.0-or-later). Map data © OpenStreetMap contributors (ODbL).
+> Map data © OpenStreetMap contributors (ODbL).
 
 **Release notes:** `First version on Google Play, with Android Auto. It is a test version: tell us what fails.`
 
@@ -88,7 +88,7 @@ The descriptions in `fastlane/metadata` are for the F-Droid build, which has no 
 
 Drafts taken from `PRIVACY.md` and the code. The owner answers them and is responsible for them: read each question again, since Google changes the wording.
 
-- **Privacy policy:** `https://github.com/qtekfun/UltimateMaps/blob/master/PRIVACY.md`
+- **Privacy policy:** `https://github.com/alforjadigital/UltimateMaps/blob/master/PRIVACY.md`
 - **Ads:** no. **Access to the app:** everything is available without an account; the traffic and the weather warnings need the user's own free key.
 - **Target audience:** 18 and over is the simplest answer; the app is not aimed at children.
 - **Category:** Maps & Navigation.

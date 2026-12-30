@@ -50,7 +50,7 @@
     <!-- About -->
     <string name="hub_about_version_title">Versão</string>
     <string name="hub_about_license_title">Licença</string>
-    <string name="hub_about_license_body">Software livre sob a Licença Pública Geral GNU v3 (GPLv3).</string>
+    <string name="hub_about_license_body">© 2026 Alforja Digital. Todos os direitos reservados. Adoraria oferecer a app, mas é preciso viver de alguma coisa.\n\nAs partes de outros autores mantêm as suas próprias licenças, indicadas mais abaixo.</string>
     <string name="about_notice_title">Avisos de terceiros</string>
     <string name="about_notice_show">Mostrar as licenças do software incluído</string>
     <string name="about_notice_hide">Ocultar licenças</string>
@@ -65,5 +65,4 @@
     <string name="about_diag_clear_title">Limpar as notas de diagnóstico?</string>
     <string name="about_diag_clear_body">As notas guardadas neste telefone sobre falhas serão apagadas. Não é possível desfazer. Copie-as antes se quiser mantê-las para um relatório de erro.</string>
     <string name="about_diag_clear_cancel">Cancelar</string>
-    <string name="hub_about_source">Código-fonte: github.com/qtekfun/UltimateMaps</string>
 </resources>

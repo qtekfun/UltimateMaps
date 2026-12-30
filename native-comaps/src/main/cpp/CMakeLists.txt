@@ -35,6 +35,7 @@ include(OmimTesting)
 
 add_compile_options(-ffast-math -O2 -g0 -DRELEASE
   -ffile-prefix-map=${OMIM_ROOT}=.
+  -ffile-prefix-map=${UM_ROOT}=um  # our own sources too: the path of the build machine must not end in the library
   -Wno-extern-c-compat -Wno-deprecated-declarations)
 add_link_options("LINKER:--build-id=sha1")
 

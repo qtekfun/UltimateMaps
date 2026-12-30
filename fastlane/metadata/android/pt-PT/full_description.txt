@@ -11,4 +11,4 @@ Esta é uma versão candidata de um MVP, não uma aplicação terminada. O que f
 
 Ainda não há: navegação por voz passo a passo, orientação por faixas e limites de velocidade, um perfil de mota e rotas de curvas, gravação de trajetos, sincronização com o Nextcloud, importação do Google Takeout, Android Auto.
 
-Por agora só está disponível Espanha. Os dados do mapa vêm do OpenStreetMap (© colaboradores do OpenStreetMap, ODbL) e só são transferidos quando o pedires. Software livre, GPL-3.0-or-later.
+Por agora só está disponível Espanha. Os dados do mapa vêm do OpenStreetMap (© colaboradores do OpenStreetMap, ODbL) e só são transferidos quando o pedires.

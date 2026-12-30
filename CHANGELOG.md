@@ -4,6 +4,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.16] - 2026-12-30
+
+### Changed
+- The map catalog uses the new address of the project, `github.com/alforjadigital`. The old one only worked through a redirect.
+- The online search tells the Photon server the website of the project, instead of a repository that is not public.
+- **UltimateMaps is no longer free software.** I would love to give the app away, but one has to make a living. Versions up to 1.1.0-rc.15 keep the GPL. The parts by other authors keep their licences, listed in *Settings > About*.
+
+### Removed
+- The link to the source code in *Settings > About*: the repository is not public.
+
+### Fixed
+- The search and route library no longer contains the folder of the computer that built it.
+
 ## [1.1.0-rc.15] - 2026-12-29
 
 ### Changed

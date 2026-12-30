@@ -50,7 +50,7 @@
     <!-- About -->
     <string name="hub_about_version_title">Versió</string>
     <string name="hub_about_license_title">Llicència</string>
-    <string name="hub_about_license_body">Programari lliure sota la Llicència Pública General GNU v3 (GPLv3).</string>
+    <string name="hub_about_license_body">© 2026 Alforja Digital. Tots els drets reservats. M\'encantaria regalar l\'app, però s\'ha de viure d\'alguna cosa.\n\nLes parts d\'altres autors conserven les seves pròpies llicències, que tens més avall.</string>
     <string name="about_notice_title">Avisos de tercers</string>
     <string name="about_notice_show">Mostra les llicències del programari inclòs</string>
     <string name="about_notice_hide">Amaga les llicències</string>
@@ -65,5 +65,4 @@
     <string name="about_diag_clear_title">Vols esborrar les notes de diagnòstic?</string>
     <string name="about_diag_clear_body">S\'esborraran les notes guardades en aquest telèfon sobre errors. No es pot desfer. Copia-les abans si vols conservar-les per a un informe d\'error.</string>
     <string name="about_diag_clear_cancel">Cancel·la</string>
-    <string name="hub_about_source">Codi font: github.com/qtekfun/UltimateMaps</string>
 </resources>
