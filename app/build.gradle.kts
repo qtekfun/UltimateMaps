@@ -23,13 +23,13 @@ fun versionCodeOf(version: String): Int {
 val releaseKeystore: String? = System.getenv("UM_KEYSTORE_FILE")
 
 android {
-    namespace = "com.qtekfun.ultimatemaps"
+    namespace = "com.alforjadigital.ultimatemaps"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimatemaps"
+        applicationId = "com.alforjadigital.ultimatemaps"
         minSdk = 26
         targetSdk = 36
         versionCode = versionCodeOf(appVersion)

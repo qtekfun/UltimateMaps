@@ -4,4 +4,4 @@
 	ignore = untracked
 [submodule "ultimate-mapcore"]
 	path = ultimate-mapcore
-	url = https://github.com/qtekfun/ultimate-mapcore
+	url = https://github.com/alforjadigital/ultimate-mapcore

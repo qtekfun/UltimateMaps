@@ -77,9 +77,9 @@ The bench activity takes `--es perf <tokens>` and `--ei runs <n>` (default 1) to
 matrix perf=<mode> run=<i> Madrid->Barcelona code=0 ms=... km=... m=... s=... pts=... absent=[] stats[perf=... engine_mode=3 total_ms=... leaps_ms=... leaps_routes=... candidates=... candidates_ms=... legs_pruned=... final_ms=... subroutes=... subroutes_cached=... graphs_reused=0]
 ```
 
-Suggested sequence (each run is a fresh `am start`, which restarts the process only if it was killed; use `am force-stop` first so the first route of each run is cold). The activity id is `com.qtekfun.ultimatemaps/.bench.CoreBenchActivity`; the Pixel 8 rules in the project rules apply (permission, `flock /tmp/pixel-device.lock`, foreground check):
+Suggested sequence (each run is a fresh `am start`, which restarts the process only if it was killed; use `am force-stop` first so the first route of each run is cold). The activity id is `com.alforjadigital.ultimatemaps/.bench.CoreBenchActivity`; the Pixel 8 rules in the project rules apply (permission, `flock /tmp/pixel-device.lock`, foreground check):
 
-1. Baseline: `am force-stop com.qtekfun.ultimatemaps && am start -n com.qtekfun.ultimatemaps/.bench.CoreBenchActivity --ez matrix true --ei runs 2`
+1. Baseline: `am force-stop com.alforjadigital.ultimatemaps && am start -n com.alforjadigital.ultimatemaps/.bench.CoreBenchActivity --ez matrix true --ei runs 2`
 2. Safe switches: same with `--es perf safe`. Check that `m=` and `s=` equal the baseline for every pair (identical routes) and that `run=1` (the second route of each pair) shows `graphs_reused=1`.
 3. One option at a time to attribute the gain: `--es perf prune`, `--es perf cache --ei runs 2`, `--es perf quiet`.
 4. Quality-for-time options: `--es perf cand8`, `--es perf cand5`, `--es perf tmo5`, `--es perf fast`. Compare `m=` and `s=` with the baseline: a larger `s=` means a worse route.

@@ -37,7 +37,7 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-CORE = "src/main/kotlin/com/qtekfun/ultimatemaps/core"
+CORE = "src/main/kotlin/com/alforjadigital/ultimatemaps/core"
 
 ATTEMPTS = 3
 RETRY_WAIT_S = 10
@@ -105,7 +105,7 @@ def app_urls():
     urls = {
         "incidents": constant(f"core-cameras/{CORE}/cameras/IncidentDataManager.kt", r'const val DGT_INCIDENTS_URL = "([^"]+)"'),
         "fuel": constant(fuel, r'const val DEFAULT_SOURCE_URL = "([^"]+)"'),
-        "catalog": constant("app/src/main/kotlin/com/qtekfun/ultimatemaps/regions/RegionsController.kt", r'const val DEFAULT_CATALOG_URL = "([^"]+)"'),
+        "catalog": constant("app/src/main/kotlin/com/alforjadigital/ultimatemaps/regions/RegionsController.kt", r'const val DEFAULT_CATALOG_URL = "([^"]+)"'),
         "photon": constant(f"core-search/{CORE}/search/OnlineGeocoder.kt", r'const val DEFAULT_PHOTON_URL = "([^"]+)"'),
     }
     for system in ("bicing", "bicimad"):

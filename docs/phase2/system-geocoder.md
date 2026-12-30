@@ -238,11 +238,11 @@ Use a `playDebug` build on a phone with Play Services, and only with the owner's
 sends every query to the phone's geocoder service.
 
 ```
-am start -n com.qtekfun.ultimatemaps.play/com.qtekfun.ultimatemaps.bench.SystemGeocoderBenchActivity \
+am start -n com.alforjadigital.ultimatemaps.play/com.alforjadigital.ultimatemaps.bench.SystemGeocoderBenchActivity \
   --es q "<queries separated by |>" --es near "40.4168,-3.7038" --ei radius 30000
 adb logcat -s UMBENCH   # lines start with "geocoder"
 ```
-(The application id of the play debug build is `com.qtekfun.ultimatemaps.play`; confirm with
+(The application id of the play debug build is `com.alforjadigital.ultimatemaps.play`; confirm with
 `adb shell pm list packages | grep ultimatemaps`.) `--ez probe true` runs only the probe. Run each query once with
 `near` and once without; compare latency and the first result with Photon later.
 

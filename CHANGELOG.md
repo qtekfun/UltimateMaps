@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.15] - 2026-12-29
+
+### Changed
+- New package name: `com.alforjadigital.ultimatemaps` (`.play` at the end in the Google Play build). Android sees a new app: it installs next to the old one and does not take its data.
+
 ### Added
 - **The `play` build can be packaged for Google Play** (`scripts/play-bundle.sh`), for its internal testing track. Nothing changes in the app or in the GitHub and F-Droid releases.
 - The privacy policy now describes the optional live traffic of TomTom and every permission of the `play` build.

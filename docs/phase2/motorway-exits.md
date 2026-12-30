@@ -45,6 +45,6 @@ No CoMaps patch: the core already exposes everything (patches 0001 and 0004 are 
 
 The native part cannot be tested on the JVM. With the debug build and the Spain maps, run the bench (with permission, as always):
 
-`am start -n com.qtekfun.ultimatemaps/.bench.CoreBenchActivity --ez exits true`, then read the `UMBENCH` lines tagged `exits`. It routes Madrid centre to Alcalá de Henares (A-2), to Toledo (A-42) and to Guadalajara (A-2) and logs, for every exit maneuver (and every maneuver with exit data), `exitRef`, `towardRef` and `towardName`.
+`am start -n com.alforjadigital.ultimatemaps/.bench.CoreBenchActivity --ez exits true`, then read the `UMBENCH` lines tagged `exits`. It routes Madrid centre to Alcalá de Henares (A-2), to Toledo (A-42) and to Guadalajara (A-2) and logs, for every exit maneuver (and every maneuver with exit data), `exitRef`, `towardRef` and `towardName`.
 
 Expected: `withExitData` greater than 0 and the exit maneuvers carry at least a toward road; compare the values with the real signs. If everything is null the maps lack the tags (then the fix is in the data build, not in the app). Then drive or simulate the same route and check the banner badge, the instruction line, the "Then" line and the voice.

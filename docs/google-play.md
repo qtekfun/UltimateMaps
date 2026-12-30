@@ -1,6 +1,6 @@
 # Google Play
 
-How the `play` build (`com.qtekfun.ultimatemaps.play`) goes to Google Play, first to the **internal testing** track. The GitHub releases and F-Droid do not change.
+How the `play` build (`com.alforjadigital.ultimatemaps.play`) goes to Google Play, first to the **internal testing** track. The GitHub releases and F-Droid do not change.
 
 **Why:** Android Auto only shows a navigation app whose origin it trusts, and Google Play is that origin. Internal testing reaches up to 100 invited people, has no review for cars and does not need the 12 testers during 14 days that Google asks of new personal accounts before publishing for everybody. Whether it is enough on GrapheneOS has **not been tested**.
 

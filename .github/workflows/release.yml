@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, alforja]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,10 +35,12 @@ jobs:
 
       # The CoMaps core is a submodule (pinned tag) and its generated data is not versioned.
       # The script initializes only the nested submodules it needs (requires network and PyPI).
+      - uses: ./.github/actions/mapcore
+        with:
+          key: ${{ secrets.MAPCORE_DEPLOY_KEY }}
+
       - name: Prepare the CoMaps core
-        run: |
-          git submodule update --init ultimate-mapcore
-          bash scripts/comaps-prepare.sh
+        run: bash scripts/comaps-prepare.sh
 
       - name: Check that the tag matches appVersion
         run: |

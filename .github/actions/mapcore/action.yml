@@ -1,0 +1,20 @@
+name: Shared map viewer
+description: Fetches the private submodule ultimate-mapcore with its read-only deploy key.
+inputs:
+  key:
+    description: The deploy key (secret MAPCORE_DEPLOY_KEY).
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        KEY: ${{ inputs.key }}
+      run: |
+        install -d -m 700 ~/.ssh
+        (umask 077; printf '%s\n' "$KEY" > ~/.ssh/mapcore)
+        echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+        git config --global core.sshCommand "ssh -i ~/.ssh/mapcore -o IdentitiesOnly=yes"
+        git config --global --add url."ssh://git@github.com/alforjadigital/ultimate-mapcore".insteadOf https://github.com/alforjadigital/ultimate-mapcore
+        git config --global --add url."ssh://git@github.com/alforjadigital/ultimate-mapcore".insteadOf https://github.com/qtekfun/ultimate-mapcore
+        git submodule update --init --depth 1 ultimate-mapcore
