@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], application = Application::class)
+@Config(sdk = [34], application = Application::class)
 class CarHostsTest {
     private val hosts = carHosts(ApplicationProvider.getApplicationContext()).allowedHosts
 
