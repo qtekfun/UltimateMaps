@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0-rc.17] - 2026-12-30
+
+### Added
+- *Settings > About* links to the privacy policy, published at `alforjadigital.com`. Google Play asks for it inside the app.
+
 ## [1.1.0-rc.16] - 2026-12-30
 
 ### Changed
