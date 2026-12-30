@@ -32,7 +32,7 @@ class AboutSettingsEnv(
     val onlineSearchCredit: Boolean = false,
 )
 
-/** Category "About": version, licence, source code and every attribution the app owes (map data, petrol prices, transit data). */
+/** Category "About": version, licence and every attribution the app owes (map data, petrol prices, transit data). */
 @Composable
 fun AboutSettingsSection(env: AboutSettingsEnv) {
     if (env.version.isNotBlank()) {
@@ -46,12 +46,6 @@ fun AboutSettingsSection(env: AboutSettingsEnv) {
     SectionTitle(stringResource(R.string.hub_about_license_title))
     Card("about_license_card") {
         BasicText(stringResource(R.string.hub_about_license_body), style = Mapas.typography.callout.copy(color = Mapas.colors.label))
-        Spacer(Modifier.height(4.dp))
-        BasicText(
-            stringResource(R.string.hub_about_source),
-            style = Mapas.typography.callout.copy(color = Mapas.colors.secondaryLabel),
-            modifier = Modifier.testTag("about_source"),
-        )
     }
     SectionTitle(stringResource(R.string.about_title))
     Card("about_data_card") {

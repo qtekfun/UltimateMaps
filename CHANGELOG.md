@@ -7,7 +7,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ## [1.1.0-rc.16] - 2026-12-30
 
 ### Changed
-- The map catalog and the links of the app use the new address of the project, `github.com/alforjadigital`. The old one only worked through a redirect.
+- The map catalog uses the new address of the project, `github.com/alforjadigital`. The old one only worked through a redirect.
+- The online search tells the Photon server the website of the project, instead of a repository that is not public.
+
+### Removed
+- The link to the source code in *Settings > About*: the repository is not public.
 
 ### Fixed
 - The search and route library no longer contains the folder of the computer that built it.

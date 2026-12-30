@@ -206,8 +206,8 @@ class PhotonGeocoderTest {
 
     @Test
     fun theUserAgentNamesTheAppAndItsVersionOnly() {
-        assertEquals("UltimateMaps/0.1.0-rc.26-play (+https://github.com/alforjadigital/UltimateMaps)", PhotonGeocoder.userAgent("0.1.0-rc.26-play"))
-        assertEquals("UltimateMaps/unknown (+https://github.com/alforjadigital/UltimateMaps)", PhotonGeocoder.userAgent(null))
+        assertEquals("UltimateMaps/0.1.0-rc.26-play (+https://alforjadigital.com)", PhotonGeocoder.userAgent("0.1.0-rc.26-play"))
+        assertEquals("UltimateMaps/unknown (+https://alforjadigital.com)", PhotonGeocoder.userAgent(null))
         assertNull(PhotonGeocoder.parse("not json", 8))
         assertEquals(2, PhotonGeocoder.parse(sample, 8)?.size)
         assertEquals(1, PhotonGeocoder.parse(sample, 1)?.size)
