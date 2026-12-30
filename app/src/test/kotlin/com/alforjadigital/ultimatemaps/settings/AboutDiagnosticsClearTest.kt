@@ -38,7 +38,7 @@ class AboutDiagnosticsClearTest {
 
     private fun openNotes() {
         rule.onNodeWithTag("about_diag_toggle").performScrollTo().performClick()
-        rule.onNodeWithTag("about_diag_text").assertIsDisplayed()
+        rule.onNodeWithTag("about_diag_text").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun tappingClearAsksFirstAndDoesNotClear() {
