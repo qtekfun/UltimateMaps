@@ -24,9 +24,20 @@ So the Play version and the `-play.apk` of GitHub have different signatures: to 
 
 **Checked in every new kind of bundle:** the search core opens its data inside the installed package and needs it **uncompressed** in the base APK; the languages are not split; libraries are aligned to 16 KB. To repeat it, `bundletool build-apks` with the device specification of a phone and `unzip -v` on `base-master.apk`.
 
-## Steps in the Play Console
+## Every later release goes by itself
 
-1. **Create app:** name `UltimateMaps`, default language Spanish (Spain), app, free.
+The first bundle was sent by hand, as Google requires. From then on, the last step of `release.yml` builds the bundle, signs it with the upload key and sends it to **internal testing** with `scripts/play-upload.py`, with the release notes of `fastlane/metadata`. It never touches production. Without the secrets it sends nothing, and if Google refuses, the GitHub release is already out.
+
+| Secret | What it is |
+|---|---|
+| `PLAY_UPLOAD_KEYSTORE_BASE64`, `PLAY_UPLOAD_PASSWORD` | The upload key. Google can reset it if it leaks. |
+| `PLAY_SERVICE_ACCOUNT_JSON` | The key of a Google Cloud service account, with the Google Play Android Developer API enabled. In *Users and permissions* it is invited to this app only, with permission to release to testing tracks and nothing else. |
+
+Until the app is published for the first time, Google may take only **drafts** through the API. The script then leaves a draft and warns: open it in the Play Console and roll it out.
+
+## Steps in the Play Console, the first time
+
+1. **Create app:** name `UltimateMaps`, default language Spanish (Spain), app, **paid**: a paid app can become free later, never the other way round, and internal testers do not pay.
 2. **Test and release > Testing > Internal testing > Create new release.** Keep the signing key that Google offers. Upload the `.aab`. Android Auto turns on by itself: the bundle declares it.
 3. **Release notes:** the ones below.
 4. **Testers:** a list with the Google account used in the Play Store of the phone. Save, publish the release and copy the link.
