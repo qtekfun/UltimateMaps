@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,7 @@ class AboutSettingsEnv(
     val onlineSearchCredit: Boolean = false,
 )
 
-/** Category "About": version, licence and every attribution the app owes (map data, petrol prices, transit data). */
+/** Category "About": version, licence, privacy policy and every attribution the app owes (map data, petrol prices, transit data). */
 @Composable
 fun AboutSettingsSection(env: AboutSettingsEnv) {
     if (env.version.isNotBlank()) {
@@ -47,6 +48,7 @@ fun AboutSettingsSection(env: AboutSettingsEnv) {
     Card("about_license_card") {
         BasicText(stringResource(R.string.hub_about_license_body), style = Mapas.typography.callout.copy(color = Mapas.colors.label))
     }
+    PrivacyPolicyBlock()
     SectionTitle(stringResource(R.string.about_title))
     Card("about_data_card") {
         BasicText(
@@ -78,6 +80,27 @@ fun AboutSettingsSection(env: AboutSettingsEnv) {
     }
     DiagnosticsBlock(env.diagnostics, env.clearDiagnostics)
     NoticeBlock(env.notice)
+}
+
+/** Opens the published privacy policy in the browser. Google Play asks for this link inside the app. */
+@Composable
+private fun PrivacyPolicyBlock() {
+    SectionTitle(stringResource(R.string.settings_privacy_title))
+    Card("about_privacy_card") {
+        val url = stringResource(R.string.about_privacy_url)
+        val uriHandler = LocalUriHandler.current
+        var noBrowser by remember { mutableStateOf(false) }
+        TextButton(stringResource(R.string.about_privacy_open), "about_privacy_open") {
+            noBrowser = runCatching { uriHandler.openUri(url) }.isFailure
+        }
+        if (noBrowser) {
+            BasicText(
+                stringResource(R.string.about_privacy_no_browser, url),
+                style = Mapas.typography.callout.copy(color = Mapas.colors.secondaryLabel),
+                modifier = Modifier.testTag("about_privacy_no_browser"),
+            )
+        }
+    }
 }
 
 /**

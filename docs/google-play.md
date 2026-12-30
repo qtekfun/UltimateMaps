@@ -88,7 +88,7 @@ The descriptions in `fastlane/metadata` are for the F-Droid build, which has no 
 
 Drafts taken from `PRIVACY.md` and the code. The owner answers them and is responsible for them: read each question again, since Google changes the wording.
 
-- **Privacy policy:** `https://github.com/alforjadigital/UltimateMaps/blob/master/PRIVACY.md`
+- **Privacy policy:** `https://alforjadigital.com/apps/maps/privacidad/` (English: `https://alforjadigital.com/en/apps/maps/privacy/`). The app links to it in *Settings > About*.
 - **Ads:** no. **Access to the app:** everything is available without an account; the traffic and the weather warnings need the user's own free key.
 - **Target audience:** 18 and over is the simplest answer; the app is not aimed at children.
 - **Category:** Maps & Navigation.
@@ -101,7 +101,6 @@ Drafts taken from `PRIVACY.md` and the code. The owner answers them and is respo
 
 ## Before going beyond internal testing
 
-- A link to the privacy policy inside the app: Google asks for it in the app as well as in the listing.
 - Screenshots of the car screen, and the quality review for cars.
 - With a new personal account, 12 testers during 14 days in closed testing.
 - Decide on the physical activity permission (above).
