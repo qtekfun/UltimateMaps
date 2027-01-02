@@ -4,6 +4,25 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-02
+
+Everything since 1.0.4, tried in seventeen test versions. Their sections, below, have the details.
+
+### Changed
+- **UltimateMaps is free software again:** GPL-3.0 or later, with its code at `github.com/alforjadigital/UltimateMaps`.
+- New package name, `com.alforjadigital.ultimatemaps`. Coming from 1.0.4, Android installs it as another app: save a copy in Settings and restore it in the new one.
+- On foot, the arrow shows the street you are on, and a new route starts from there.
+
+### Added
+- **Android Auto** in the `play` build: search, places nearby, traffic, cameras and warnings on the car's screen.
+- **Routes around the traffic**, calculated on the phone, and times by the real speed of each road. It is optional and needs your own TomTom key.
+- **Opening hours of supermarket chains**, and "Open now" in shops, pharmacies, restaurants and petrol stations.
+- The arrow of the next turn in the status bar chip.
+- Recording of the last trips to report a wrong route, off by default. Nothing is sent.
+
+### Fixed
+- Less battery on a trip when you are standing still, and no new routes from a wrong place on foot between buildings.
+
 ## [1.1.0-rc.17] - 2026-12-30
 
 ### Added

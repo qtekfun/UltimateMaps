@@ -1,6 +1,6 @@
 # Dependency licences
 
-The project is proprietary since 1.1.0-rc.16 (see `LICENSE`); it was GPL-3.0-or-later before. **No dependency under the GPL, AGPL or LGPL of another author may be added.** Every dependency must allow use in a closed app and be listed here before it is added. The column about GPLv3 comes from the earlier licence.
+The project is under GPLv3. Every dependency must be compatible and be listed here before it is added. The only exception is Google Play services, in the `play` build: an additional permission (GPLv3, section 7, stated in `README.md` and `NOTICE`) allows that combination.
 
 | Dependency | Version | Licence | Compatible with GPLv3 | Use |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ The project is proprietary since 1.1.0-rc.16 (see `LICENSE`); it was GPL-3.0-or-
 | Kotlin stdlib | 2.4.20 | Apache-2.0 | Yes | All modules |
 | JUnit Jupiter / Platform | 6.1.3 | EPL-2.0 | Yes (tests only, not distributed) | Tests |
 | MapLibre Native Android (`org.maplibre.gl:android-sdk`) | 13.6.1 | BSD-2-Clause | Yes | `:app`, map rendering and local PMTiles reading |
-| `ultimate-mapcore` (`:mapcore`, git submodule, github.com/alforjadigital/ultimate-mapcore) | master | AGPL-3.0 (sources, same author); assets: Noto Sans OFL-1.1, Protomaps style/sprites permissive; data ODbL | Yes. The module stays AGPL-3.0 for everybody else (UltimateGadget needs it); its only author, who also owns this app, allows its use here outside the AGPL. Code of other people may not be merged into it without their written agreement | `:app`, shared MapLibre + PMTiles viewer; map view, lifecycle, style loading and camera callbacks of `MapLibreEngine` |
+| `ultimate-mapcore` (`:mapcore`, git submodule, github.com/alforjadigital/ultimate-mapcore) | master | AGPL-3.0 (sources, same author); assets: Noto Sans OFL-1.1, Protomaps style/sprites permissive; data ODbL | Yes (AGPL-3.0 and GPLv3 may be combined, AGPL section 13); network clause applies to the library part | `:app`, shared MapLibre + PMTiles viewer; map view, lifecycle, style loading and camera callbacks of `MapLibreEngine` |
 | Google Play Services Location (`com.google.android.gms:play-services-location`, with `-base`, `-basement`, `-tasks`) | 21.3.0 | Proprietary (Android Software Development Kit License Agreement); **not GPL-compatible as part of the work, so it is never in the source tree or in the `foss` flavor** | Only as an optional separate build: `:gms` is a dependency of the `play` flavor alone (GitHub, application id suffix `.play`); `verifyFossHasNoGms` fails any foss build that gets it | `:gms`: Fused Location and activity recognition when the phone has Play Services (owner's decision, 2026-10-10) |
 | AndroidX Compose (BOM) and Activity Compose | 2026.09.00 / 1.13.0 | Apache-2.0 | Yes | `:app`, UI (only `ui` and `foundation`; no Material) |
 | AndroidX WindowManager (`androidx.window:window`, with `window-core`) | 1.5.0 | Apache-2.0 | Yes | `:app`, fold posture (hinge position, half-open state) for the foldable layouts; talks to the platform window extensions, no Google Play Services (it was already on the classpath through AndroidX; now declared) |

@@ -1,0 +1,7 @@
+New:
+- Free software again (GPL-3.0).
+- On foot, the arrow shows the street you are on.
+- Optional live traffic: routes around the jams, calculated on the phone.
+- Opening hours of supermarket chains, and "Open now" nearby.
+- Android Auto in the Google Play version.
+- Less battery when you stand still on a trip.

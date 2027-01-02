@@ -11,4 +11,4 @@ Esta é unha versión candidata dun MVP, non unha aplicación rematada. O que fu
 
 Aínda non hai: a navegación por voz xiro a xiro, a guía de carrís e os límites de velocidade, un perfil de moto e rutas de curvas, a gravación de tracks, a sincronización con Nextcloud, a importación de Google Takeout, Android Auto.
 
-Polo momento só está España. Os datos do mapa veñen de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) e só se descargan cando o pides.
+Polo momento só está España. Os datos do mapa veñen de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) e só se descargan cando o pides. Software libre, GPL-3.0-or-later.

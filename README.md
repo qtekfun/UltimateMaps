@@ -10,7 +10,7 @@ An Android maps and navigation app that is **offline and private**: map, search 
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateMaps"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
 </p>
 
-> **Status: 1.0.0, the first stable release.** The app is young: it has been road-tested only by its author and some parts are not finished (see below).  See [`CHANGELOG.md`](CHANGELOG.md) for what exists and what is missing, and [`docs/mvp-plan.md`](docs/mvp-plan.md) for the plan.
+> **Status: 1.1.0.** The app is young: it has been road-tested only by its author and some parts are not finished (see below).  See [`CHANGELOG.md`](CHANGELOG.md) for what exists and what is missing, and [`docs/mvp-plan.md`](docs/mvp-plan.md) for the plan.
 
 ## What it does today
 
@@ -54,4 +54,4 @@ Start with [`docs/mapas-README.md`](docs/mapas-README.md). Decisions and their r
 
 ## Licence
 
-Proprietary, all rights reserved: see [LICENSE](LICENSE). I would love to give the app away, but one has to make a living. Versions up to 1.1.0-rc.15 were GPL-3.0-or-later. It uses CoMaps code (Apache-2.0) and OpenStreetMap data © OpenStreetMap contributors (ODbL).
+GPL-3.0-or-later, see [LICENSE](LICENSE). As an additional permission under section 7 of the GPL, you may combine UltimateMaps with the Google Play services libraries that the `play` build uses, and distribute the result. It uses CoMaps code (Apache-2.0, compatible) and OpenStreetMap data © OpenStreetMap contributors (ODbL).
