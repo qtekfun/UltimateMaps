@@ -2,6 +2,14 @@
 
 An Android maps and navigation app that is **offline and private**: map, search and routes are computed on the device, with no accounts and no telemetry (the F-Droid build has no live traffic; the optional `play` build can show it with your own TomTom key). It works without Google Play Services. Free software (GPLv3).
 
+[![CI](https://github.com/alforjadigital/UltimateMaps/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateMaps/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateMaps?sort=semver)](https://github.com/alforjadigital/UltimateMaps/releases/latest)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateMaps/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateMaps"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
+
 > **Status: 1.0.0, the first stable release.** The app is young: it has been road-tested only by its author and some parts are not finished (see below).  See [`CHANGELOG.md`](CHANGELOG.md) for what exists and what is missing, and [`docs/mvp-plan.md`](docs/mvp-plan.md) for the plan.
 
 ## What it does today
