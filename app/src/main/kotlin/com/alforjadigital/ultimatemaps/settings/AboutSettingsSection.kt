@@ -33,7 +33,9 @@ class AboutSettingsEnv(
     val onlineSearchCredit: Boolean = false,
 )
 
-/** Category "About": version, licence, privacy policy and every attribution the app owes (map data, petrol prices, transit data). */
+private const val SOURCE_URL = "https://github.com/alforjadigital/UltimateMaps"
+
+/** Category "About": version, licence, source code, privacy policy and every attribution the app owes (map data, petrol prices, transit data). */
 @Composable
 fun AboutSettingsSection(env: AboutSettingsEnv) {
     if (env.version.isNotBlank()) {
@@ -47,6 +49,14 @@ fun AboutSettingsSection(env: AboutSettingsEnv) {
     SectionTitle(stringResource(R.string.hub_about_license_title))
     Card("about_license_card") {
         BasicText(stringResource(R.string.hub_about_license_body), style = Mapas.typography.callout.copy(color = Mapas.colors.label))
+        val uriHandler = LocalUriHandler.current
+        var noBrowser by remember { mutableStateOf(false) }
+        TextButton(stringResource(R.string.hub_about_source), "about_source") {
+            noBrowser = runCatching { uriHandler.openUri(SOURCE_URL) }.isFailure
+        }
+        if (noBrowser) {
+            BasicText(SOURCE_URL.removePrefix("https://"), style = Mapas.typography.callout.copy(color = Mapas.colors.secondaryLabel))
+        }
     }
     PrivacyPolicyBlock()
     SectionTitle(stringResource(R.string.about_title))

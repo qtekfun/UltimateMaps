@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- A link to the source code, in *Settings > About*.
+
 ## [1.1.0] - 2027-01-02
 
 Everything since 1.0.4, tried in seventeen test versions. Their sections, below, have the details.

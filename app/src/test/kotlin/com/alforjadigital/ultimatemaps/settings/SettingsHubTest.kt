@@ -208,6 +208,7 @@ class SettingsHubTest {
         rule.onNodeWithTag("about_version").assertTextEquals("1.2.3")
         rule.onNodeWithTag("about_osm").assertIsDisplayed()
         rule.onNodeWithTag("about_fuel").assertIsDisplayed()
+        rule.onNodeWithTag("about_source").assertExists()
         rule.onNodeWithTag("about_transit").assertIsDisplayed()
     }
 
