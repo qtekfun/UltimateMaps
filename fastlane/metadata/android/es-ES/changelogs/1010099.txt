@@ -1,0 +1,7 @@
+Novedades:
+- Vuelve a ser software libre (GPL-3.0).
+- A pie, la flecha muestra la calle en la que estás.
+- Tráfico en directo opcional: rutas que evitan los atascos, calculadas en el teléfono.
+- Horarios de cadenas de supermercados y "Abierto ahora" cerca de ti.
+- Android Auto en la versión de Google Play.
+- Menos batería si estás parado durante un viaje.

@@ -11,4 +11,4 @@ Aquesta és una versió candidata d'un MVP, no una aplicació acabada. El que fu
 
 Encara no hi és: la navegació per veu revolt a revolt, la guia de carrils i els límits de velocitat, un perfil de moto i rutes de revolts, l'enregistrament de tracks, la sincronització amb Nextcloud, la importació de Google Takeout, Android Auto.
 
-De moment només hi ha Espanya. Les dades del mapa vénen d'OpenStreetMap (© col·laboradors d'OpenStreetMap, ODbL) i només es baixen quan ho demanes.
+De moment només hi ha Espanya. Les dades del mapa vénen d'OpenStreetMap (© col·laboradors d'OpenStreetMap, ODbL) i només es baixen quan ho demanes. Programari lliure, GPL-3.0-or-later.

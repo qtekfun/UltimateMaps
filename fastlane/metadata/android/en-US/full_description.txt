@@ -11,4 +11,4 @@ This is the first stable release; the app is young and some parts are not finish
 
 Not there yet: a motorcycle profile and twisty routes, Nextcloud sync, Android Auto. Very long routes across many regions can take 20 to 40 seconds to calculate.
 
-Only Spain is available for now. Map data comes from OpenStreetMap (© OpenStreetMap contributors, ODbL) and is downloaded only when you ask.
+Only Spain is available for now. Map data comes from OpenStreetMap (© OpenStreetMap contributors, ODbL) and is downloaded only when you ask. Free software, GPL-3.0-or-later.

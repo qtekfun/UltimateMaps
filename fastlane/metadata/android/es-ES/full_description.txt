@@ -11,4 +11,4 @@ Es la primera versión estable; la app es joven y algunas partes no están termi
 
 Todavía no: perfil de moto y rutas con curvas, sincronización con Nextcloud, Android Auto. Las rutas muy largas entre muchas regiones pueden tardar de 20 a 40 segundos en calcularse.
 
-Por ahora solo está disponible España. Los datos de mapas son de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) y se descargan solo cuando lo pides.
+Por ahora solo está disponible España. Los datos de mapas son de OpenStreetMap (© colaboradores de OpenStreetMap, ODbL) y se descargan solo cuando lo pides. Software libre, GPL-3.0-or-later.

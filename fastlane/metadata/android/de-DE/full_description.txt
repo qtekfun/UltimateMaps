@@ -11,4 +11,4 @@ Dies ist ein Release Candidate eines MVP, keine fertige App. Was heute funktioni
 
 Noch nicht vorhanden: Sprachnavigation mit Abbiegehinweisen, Spurführung und Tempolimits, ein Motorradprofil und kurvige Routen, Track-Aufzeichnung, Nextcloud-Synchronisierung, Google-Takeout-Import, Android Auto.
 
-Vorerst ist nur Spanien verfügbar. Die Kartendaten stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL) und werden nur auf deinen Wunsch heruntergeladen.
+Vorerst ist nur Spanien verfügbar. Die Kartendaten stammen von OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL) und werden nur auf deinen Wunsch heruntergeladen. Freie Software, GPL-3.0-or-later.
