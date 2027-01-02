@@ -38,7 +38,7 @@ Without those variables, `./gradlew :app:assembleFossRelease` produces an **unsi
 
 ## Google Play
 
-The `play` build also goes to the internal testing track of Google Play as an app bundle: the last step of the Release workflow sends it when its secrets exist. Keys, steps, texts and forms are in [`docs/google-play.md`](docs/google-play.md).
+The `play` build also goes to Google Play as an app bundle, to internal testing and, once a person has released a first version in closed testing, there too: the last step of the Release workflow sends it when its secrets exist. Keys, steps, texts and forms are in [`docs/google-play.md`](docs/google-play.md).
 
 ## Releases are signed with the project key only (owner decision, 2026-10-08)
 

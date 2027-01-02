@@ -125,7 +125,7 @@ jobs:
           FILE: ${{ steps.bundle.outputs.file }}
         run: gh release upload "$GITHUB_REF_NAME" "$FILE" "$FILE.sha256" --clobber
 
-      - name: Send the bundle to the internal testing of Google Play
+      - name: Send the bundle to the testing tracks of Google Play
         if: steps.bundle.outputs.file != ''
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}

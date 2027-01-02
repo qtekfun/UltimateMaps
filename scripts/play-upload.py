@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Sends an app bundle to the internal testing track of Google Play. Never touches any other track.
+"""Sends an app bundle to the testing tracks of Google Play: internal, and closed once it is in use.
+
+Closed testing is in use when a person has released a first version there. Open testing and production are never touched.
 
     PLAY_SERVICE_ACCOUNT_JSON='<key of the service account>' scripts/play-upload.py <bundle.aab> <versionCode>
 
@@ -19,7 +21,8 @@ import urllib.parse
 import urllib.request
 
 PACKAGE = "com.alforjadigital.ultimatemaps.play"
-TRACK = "internal"
+INTERNAL = "internal"
+CLOSED = "alpha"  # the closed testing track that every app has; the ones made by hand are left alone
 HOST = "https://androidpublisher.googleapis.com"
 APP = f"/androidpublisher/v3/applications/{PACKAGE}"
 NOTES = pathlib.Path(__file__).resolve().parent.parent / "fastlane/metadata/android"
@@ -73,8 +76,14 @@ def release_notes(version_code, languages, root=NOTES):
     return notes
 
 
+def released(track):
+    """Version codes that testers of this track get. A draft does not count: nobody has released it yet."""
+    return [code for release in track.get("releases", []) if release.get("status") in ("completed", "inProgress")
+            for code in release.get("versionCodes", [])]
+
+
 def publish(bundle, version_code, bearer, send=http, notes_root=NOTES):
-    """Returns the status of the release: completed (testers get it) or draft (someone has to press the button)."""
+    """Returns the status of the release, completed (testers get it) or draft (someone has to press the button), and its tracks."""
     def call(method, path, body=None, content="application/json", upload=False):
         data = body if isinstance(body, bytes) else None if body is None else json.dumps(body).encode()
         return send(method, HOST + ("/upload" if upload else "") + APP + path, data,
@@ -89,11 +98,14 @@ def publish(bundle, version_code, bearer, send=http, notes_root=NOTES):
         # Only the languages of the store listing: others may be refused.
         languages = {item["language"] for item in call("GET", f"{edit}/listings").get("listings", [])}
         languages.add(call("GET", f"{edit}/details").get("defaultLanguage", "es-ES"))
-        call("PUT", f"{edit}/tracks/{TRACK}", {"track": TRACK, "releases": [
-            {"versionCodes": [str(version_code)], "status": status,
-             "releaseNotes": release_notes(version_code, languages, notes_root)}]})
+        found = call("GET", f"{edit}/tracks").get("tracks", [])
+        tracks = [INTERNAL] + [CLOSED for track in found if track["track"] == CLOSED and released(track)]
+        for track in tracks:
+            call("PUT", f"{edit}/tracks/{track}", {"track": track, "releases": [
+                {"versionCodes": [str(version_code)], "status": status,
+                 "releaseNotes": release_notes(version_code, languages, notes_root)}]})
         call("POST", f"{edit}:commit")
-        return status
+        return status, tracks
 
     try:
         return attempt("completed")
@@ -110,13 +122,13 @@ def main(argv):
     bundle, version_code = argv[1], int(argv[2])
     try:
         account = json.loads(os.environ["PLAY_SERVICE_ACCOUNT_JSON"])
-        status = publish(bundle, version_code, access_token(account))
+        status, tracks = publish(bundle, version_code, access_token(account))
     except (PlayError, urllib.error.URLError) as error:
         sys.exit(f"::error::Google Play: {error}")
     if status == "draft":
-        print(f"::warning::{version_code} is a draft in internal testing: open it in the Play Console and roll it out")
+        print(f"::warning::{version_code} is a draft ({', '.join(tracks)}): open it in the Play Console and roll it out")
     else:
-        print(f"{version_code} is out for the internal testers")
+        print(f"{version_code} is sent to: {', '.join(tracks)}")
 
 
 if __name__ == "__main__":
