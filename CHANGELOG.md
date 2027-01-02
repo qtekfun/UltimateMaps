@@ -7,6 +7,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 ### Added
 
 - A link to the source code, in *Settings > About*.
+- Every release also carries the app bundle for Google Play (`.aab`), signed with the upload key. It cannot be
+  installed on a phone: use the APK.
 
 ## [1.1.0] - 2027-01-02
 
