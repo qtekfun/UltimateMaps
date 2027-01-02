@@ -26,7 +26,7 @@ So the Play version and the `-play.apk` of GitHub have different signatures: to 
 
 ## Every later release goes by itself
 
-The first bundle was sent by hand, as Google requires. From then on, the last step of `release.yml` builds the bundle, signs it with the upload key and sends it with `scripts/play-upload.py` and the release notes of `fastlane/metadata`: to **internal testing** and, once a person has released a first version in **closed testing** (the *Alpha* track that every app has), there too. It also keeps the bundle in the GitHub release. It never touches open testing or production. Without the secrets it sends nothing, and if Google refuses, the GitHub release is already out.
+The first bundle was sent by hand, as Google requires. From then on, the last step of `release.yml` builds the bundle, signs it with the upload key and sends it to **internal testing** with `scripts/play-upload.py`, with the release notes of `fastlane/metadata`. It never touches production. Without the secrets it sends nothing, and if Google refuses, the GitHub release is already out.
 
 | Secret | What it is |
 |---|---|
