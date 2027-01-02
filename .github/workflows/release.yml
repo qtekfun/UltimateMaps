@@ -95,15 +95,16 @@ jobs:
           case "$version" in *-rc.*) prerelease="--prerelease" ;; esac
           gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" "$playApk" "$playApk.sha256" --title "Mapas $version" --notes-file notes.md $prerelease
 
-      # Last on purpose: if Google Play fails, the GitHub release is already out. Without the secrets, nothing is sent.
-      - name: Send the bundle to the internal testing of Google Play
+      # From here on, the release is already out: if something fails, it stays.
+      # The bundle for Google Play, signed with the upload key. Without the key there is none.
+      - name: Build and sign the bundle for Google Play
+        id: bundle
         env:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
           UPLOAD_PASSWORD: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
-          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
-          if [ -z "$UPLOAD_KEYSTORE_BASE64" ] || [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
-            echo "::notice::Not sent to Google Play: its secrets are missing"
+          if [ -z "$UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "::notice::No bundle for Google Play: the upload key is missing"
             exit 0
           fi
           export UM_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks" UM_UPLOAD_PASS_FILE="$RUNNER_TEMP/upload.pass"
@@ -111,9 +112,31 @@ jobs:
           umask 077
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$UM_UPLOAD_KEYSTORE"
           printf '%s' "$UPLOAD_PASSWORD" > "$UM_UPLOAD_PASS_FILE"
+          env -u UPLOAD_PASSWORD -u UPLOAD_KEYSTORE_BASE64 scripts/play-bundle.sh
+          file="UltimateMaps-${GITHUB_REF_NAME#v}-play.aab"
+          cp "build/google-play/$file" "$file"
+          sha256sum "$file" > "$file.sha256"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the bundle in the release
+        if: steps.bundle.outputs.file != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.bundle.outputs.file }}
+        run: gh release upload "$GITHUB_REF_NAME" "$FILE" "$FILE.sha256" --clobber
+
+      - name: Send the bundle to the internal testing of Google Play
+        if: steps.bundle.outputs.file != ''
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          FILE: ${{ steps.bundle.outputs.file }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::notice::Not sent to Google Play: its service account is missing"
+            exit 0
+          fi
           version="${GITHUB_REF_NAME#v}"
-          env -u PLAY_SERVICE_ACCOUNT_JSON -u UPLOAD_PASSWORD -u UPLOAD_KEYSTORE_BASE64 scripts/play-bundle.sh
           # Same formula as RELEASING.md: (MAJOR*10000 + MINOR*100 + PATCH) * 100 + N, with N = 99 for a final release.
           IFS=. read -r major minor patch <<< "${version%%-rc.*}"
           n=99; case "$version" in *-rc.*) n=${version##*-rc.} ;; esac
-          python3 scripts/play-upload.py "build/google-play/UltimateMaps-$version-play.aab" $(( (major * 10000 + minor * 100 + patch) * 100 + n ))
+          python3 scripts/play-upload.py "$FILE" $(( (major * 10000 + minor * 100 + patch) * 100 + n ))
