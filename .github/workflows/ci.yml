@@ -21,7 +21,7 @@ jobs:
   # Fast gate: the pure-JVM modules and the "no proprietary dependency" rule. No native code, no submodule.
   core:
     name: core (JVM modules)
-    runs-on: [self-hosted, alforja]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,7 +70,7 @@ jobs:
   # Full gate: prepares the CoMaps core (submodule, generated files), then the app tests and lint.
   app:
     name: app (tests and lint)
-    runs-on: [self-hosted, alforja]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -131,7 +131,7 @@ jobs:
   # the pull requests of a branch with "security" in its name; not in every pull request.
   apk-security:
     if: github.event_name != 'pull_request' || contains(github.head_ref, 'security')
-    runs-on: [self-hosted, alforja]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -174,7 +174,7 @@ jobs:
           retention-days: 7
 
   secrets:
-    runs-on: [self-hosted, alforja]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
