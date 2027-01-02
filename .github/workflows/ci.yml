@@ -128,9 +128,11 @@ jobs:
           tools/security/scan-deps.sh build/scan/dependencies.txt
 
   # The APK takes twenty minutes because of its native core, so it is built and scanned on master, once a week, and in
-  # the pull requests of a branch with "security" in its name; not in every pull request.
+  # the pull requests of Dependabot or of a branch with "security" in its name; not in every pull request.
   apk-security:
-    if: github.event_name != 'pull_request' || contains(github.head_ref, 'security')
+    if: >-
+      github.event_name != 'pull_request' || contains(github.head_ref, 'security')
+      || github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
