@@ -9,7 +9,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 Everything since 1.0.4, tried in seventeen test versions. Their sections, below, have the details.
 
 ### Changed
-- **UltimateMaps is free software again:** GPL-3.0 or later, with its code at `github.com/alforjadigital/UltimateMaps`.
+- **UltimateMaps is free software again:** GPL-3.0 or later, with its code at `github.com/alforjadigital/UltimateMaps`, linked again from *Settings > About*.
 - New package name, `com.alforjadigital.ultimatemaps`. Coming from 1.0.4, Android installs it as another app: save a copy in Settings and restore it in the new one.
 - On foot, the arrow shows the street you are on, and a new route starts from there.
 

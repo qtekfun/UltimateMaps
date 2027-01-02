@@ -24,7 +24,7 @@
     <string name="hub_data_searches">Bilaketak: %1$s</string>
     <string name="hub_data_recording">Grabaketa: %1$s</string>
     <string name="hub_about_title">Honi buruz</string>
-    <string name="hub_about_keywords">bertsioa lizentzia atribuzioa openstreetmap kredituak pribatutasun-politika</string>
+    <string name="hub_about_keywords">bertsioa lizentzia atribuzioa openstreetmap iturburu-kodea kredituak pribatutasun-politika</string>
     <string name="hub_about_summary">%1$s bertsioa</string>
     <string name="hub_about_summary_plain">Lizentzia eta atribuzioak</string>
     <string name="hub_on">aktibatuta</string>
@@ -50,6 +50,7 @@
     <string name="hub_about_version_title">Bertsioa</string>
     <string name="hub_about_license_title">Lizentzia</string>
     <string name="hub_about_license_body">Software librea GNU General Public License v3 (GPLv3) lizentziapean.</string>
+    <string name="hub_about_source">Iturburu-kodea</string>
     <string name="about_privacy_open">Irakurri pribatutasun-politika</string>
     <string name="about_privacy_url">https://alforjadigital.com/apps/maps/privacidad/</string>
     <string name="about_privacy_no_browser">Ez dago nabigatzailerik telefono honetan. Politika hemen dago: %1$s</string>

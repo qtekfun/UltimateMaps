@@ -24,7 +24,7 @@
     <string name="hub_data_searches">Buscas: %1$s</string>
     <string name="hub_data_recording">Gravación: %1$s</string>
     <string name="hub_about_title">Acerca de</string>
-    <string name="hub_about_keywords">versión licenza atribución openstreetmap créditos política de privacidade</string>
+    <string name="hub_about_keywords">versión licenza atribución openstreetmap código fonte créditos política de privacidade</string>
     <string name="hub_about_summary">Versión %1$s</string>
     <string name="hub_about_summary_plain">Licenza e atribucións</string>
     <string name="hub_on">activado</string>
@@ -50,6 +50,7 @@
     <string name="hub_about_version_title">Versión</string>
     <string name="hub_about_license_title">Licenza</string>
     <string name="hub_about_license_body">Software libre baixo a Licenza Pública Xeral GNU v3 (GPLv3).</string>
+    <string name="hub_about_source">Código fonte</string>
     <string name="about_privacy_open">Ler a política de privacidade</string>
     <string name="about_privacy_url">https://alforjadigital.com/apps/maps/privacidad/</string>
     <string name="about_privacy_no_browser">Non hai ningún navegador neste teléfono. A política está en %1$s</string>
